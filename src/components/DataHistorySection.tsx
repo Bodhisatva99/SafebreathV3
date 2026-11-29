@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
-import { RefreshCw, Download, AlertCircle, Clock } from 'lucide-react';
+import { RefreshCw, Download, AlertCircle, Clock, Check } from 'lucide-react';
 import { supabase, SensorLogRow } from '../lib/supabase';
+import { triggerTextDownload } from '../lib/downloadHelper';
 import {
   evaluateTelemetrySafety,
   formatUtcAndLocalDateTime,
@@ -31,6 +32,7 @@ export const DataHistorySection: React.FC = () => {
   const [isLoadingOlder, setIsLoadingOlder] = useState<boolean>(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [totalLedgerCount, setTotalLedgerCount] = useState<number>(0);
+  const [csvExported, setCsvExported] = useState<boolean>(false);
 
   const logsRef = useRef<SensorLogRow[]>([]);
   logsRef.current = logs;
@@ -193,7 +195,6 @@ export const DataHistorySection: React.FC = () => {
       .slice(0, 6);
   }, [logs]);
 
-  // Keep Inspector synchronized with active visible filter results
   useEffect(() => {
     if (visibleLogs.length === 0) {
       setSelectedRow(null);
@@ -203,6 +204,14 @@ export const DataHistorySection: React.FC = () => {
       setSelectedRow(visibleLogs[0]);
     }
   }, [visibleLogs, selectedRow]);
+
+  const csvCell = (val: unknown): string => {
+    const str = String(val ?? '');
+    if (str.includes(',') || str.includes('"') || str.includes('\n')) {
+      return `"${str.replace(/"/g, '""')}"`;
+    }
+    return str;
+  };
 
   const handleExportCsv = () => {
     if (visibleLogs.length === 0) return;
@@ -251,18 +260,16 @@ export const DataHistorySection: React.FC = () => {
         r.system_fault ?? 'null',
         r.system_degraded ?? 'null',
         r.data_age_ms,
-      ].join(',');
+      ]
+        .map(csvCell)
+        .join(',');
     });
     const csvContent = [headers.join(','), ...rows].join('\n');
-    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `safebreath-loaded-logs-${filterState}-${new Date().toISOString().slice(0, 10)}.csv`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
+    const filename = `safebreath-loaded-logs-${filterState}-${new Date().toISOString().slice(0, 10)}.csv`;
+    if (triggerTextDownload(filename, csvContent, 'text/csv;charset=utf-8;')) {
+      setCsvExported(true);
+      window.setTimeout(() => setCsvExported(false), 2500);
+    }
   };
 
   const renderValidBadge = (flag: boolean | undefined) => {
@@ -286,27 +293,27 @@ export const DataHistorySection: React.FC = () => {
     : null;
 
   return (
-    <div className="bg-[#F5F5F7] rounded-[28px] border border-black/[0.06] p-5 sm:p-8 space-y-5">
+    <div className="bg-slate-50 rounded-2xl border border-slate-200 p-5 sm:p-7 space-y-5">
       {/* Toolbar */}
-      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 pb-4 border-b border-black/[0.08]">
-        <div className="text-xs font-mono text-[#6E6E73] space-y-1">
+      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 pb-4 border-b border-slate-200">
+        <div className="text-xs font-mono text-slate-600 space-y-1">
           <div>
-            Showing <strong className="text-[#1D1D1F] tabular-nums">{visibleLogs.length}</strong>{' '}
+            Showing <strong className="text-slate-950 tabular-nums">{visibleLogs.length}</strong>{' '}
             matching rows (from {logs.length} loaded ·{' '}
-            <strong className="text-[#1D1D1F] tabular-nums">{totalLedgerCount.toLocaleString()}</strong>{' '}
+            <strong className="text-slate-950 tabular-nums">{totalLedgerCount.toLocaleString()}</strong>{' '}
             total ledger records)
           </div>
-          <div className="text-[11px] text-[#86868B]">
+          <div className="text-[11px] text-slate-500">
             {availableDevices.length > 0 ? (
               <>
                 Multi-device stream active ({availableDevices.length}{' '}
-                <code className="font-mono text-[#6E6E73]">device_id</code> values detected).
+                <code className="font-mono text-slate-700">device_id</code> values detected).
               </>
             ) : (
               <>
                 Schema currently logs shared node stream (
-                <code className="font-mono text-[#6E6E73]">session_id</code> tracking); optional{' '}
-                <code className="font-mono text-[#6E6E73]">device_id</code> column supported when populated.
+                <code className="font-mono text-slate-700">session_id</code> tracking); optional{' '}
+                <code className="font-mono text-slate-700">device_id</code> column supported when populated.
               </>
             )}
           </div>
@@ -314,12 +321,12 @@ export const DataHistorySection: React.FC = () => {
 
         <div className="flex flex-wrap items-center gap-2">
           {/* Status Filter */}
-          <div className="flex items-center gap-1 p-1 bg-white rounded-full border border-black/[0.08]">
+          <div className="flex items-center gap-1 p-1 bg-white rounded-lg border border-slate-200">
             <button
               type="button"
               onClick={() => setFilterState('all')}
-              className={`px-3 py-1.5 text-xs font-medium rounded-full transition-colors whitespace-nowrap cursor-pointer ${
-                filterState === 'all' ? 'bg-[#1D1D1F] text-white font-semibold' : 'text-[#6E6E73] hover:text-[#1D1D1F]'
+              className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer ${
+                filterState === 'all' ? 'bg-slate-950 text-white font-semibold' : 'text-slate-600 hover:text-slate-950'
               }`}
             >
               All
@@ -327,8 +334,8 @@ export const DataHistorySection: React.FC = () => {
             <button
               type="button"
               onClick={() => setFilterState('alerts')}
-              className={`px-3 py-1.5 text-xs font-medium rounded-full transition-colors whitespace-nowrap cursor-pointer ${
-                filterState === 'alerts' ? 'bg-[#1D1D1F] text-white font-semibold' : 'text-[#6E6E73] hover:text-[#1D1D1F]'
+              className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer ${
+                filterState === 'alerts' ? 'bg-slate-950 text-white font-semibold' : 'text-slate-600 hover:text-slate-950'
               }`}
             >
               Alerts &amp; Faults
@@ -336,8 +343,8 @@ export const DataHistorySection: React.FC = () => {
             <button
               type="button"
               onClick={() => setFilterState('normal')}
-              className={`px-3 py-1.5 text-xs font-medium rounded-full transition-colors whitespace-nowrap cursor-pointer ${
-                filterState === 'normal' ? 'bg-[#1D1D1F] text-white font-semibold' : 'text-[#6E6E73] hover:text-[#1D1D1F]'
+              className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer ${
+                filterState === 'normal' ? 'bg-slate-950 text-white font-semibold' : 'text-slate-600 hover:text-slate-950'
               }`}
             >
               Verified Normal
@@ -349,7 +356,7 @@ export const DataHistorySection: React.FC = () => {
             aria-label="Filter by date range"
             value={timeRange}
             onChange={(e) => setTimeRange(e.target.value as TimeRangeFilter)}
-            className="px-3 py-2 rounded-full border border-black/[0.08] bg-white text-xs font-medium text-[#1D1D1F] cursor-pointer"
+            className="px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-950 cursor-pointer"
           >
             <option value="all">All Dates</option>
             <option value="1h">Last 1 Hour</option>
@@ -357,13 +364,13 @@ export const DataHistorySection: React.FC = () => {
             <option value="7d">Last 7 Days</option>
           </select>
 
-          {/* Device Filter (when device_id column is populated) */}
+          {/* Device Filter */}
           {availableDevices.length > 0 && (
             <select
               aria-label="Filter by device ID"
               value={deviceFilter}
               onChange={(e) => setDeviceFilter(e.target.value)}
-              className="px-3 py-2 rounded-full border border-black/[0.08] bg-white text-xs font-mono text-[#1D1D1F] cursor-pointer"
+              className="px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs font-mono text-slate-950 cursor-pointer"
             >
               <option value="all">All Devices</option>
               {availableDevices.map((did) => (
@@ -379,7 +386,7 @@ export const DataHistorySection: React.FC = () => {
             aria-label="Filter by session ID"
             value={sessionFilter}
             onChange={(e) => setSessionFilter(e.target.value)}
-            className="px-3 py-2 rounded-full border border-black/[0.08] bg-white text-xs font-mono text-[#1D1D1F] cursor-pointer"
+            className="px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs font-mono text-slate-950 cursor-pointer"
           >
             <option value="all">All Sessions</option>
             {availableSessions.map((sid) => (
@@ -394,18 +401,22 @@ export const DataHistorySection: React.FC = () => {
             type="button"
             onClick={handleExportCsv}
             disabled={visibleLogs.length === 0}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-black/[0.08] bg-white text-xs font-semibold text-[#1D1D1F] hover:bg-black/5 disabled:opacity-40 transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-950 hover:bg-slate-100 disabled:opacity-40 transition-colors cursor-pointer"
             title="Export loaded visible Supabase database rows to CSV"
           >
-            <Download className="w-3.5 h-3.5" />
-            <span>Export Loaded CSV</span>
+            {csvExported ? (
+              <Check className="w-3.5 h-3.5 text-emerald-700" />
+            ) : (
+              <Download className="w-3.5 h-3.5" />
+            )}
+            <span>{csvExported ? 'Exported CSV' : 'Export CSV'}</span>
           </button>
 
           <button
             type="button"
             onClick={fetchRealLogs}
             disabled={isLoading}
-            className="p-2 rounded-full border border-black/[0.08] bg-white text-[#1D1D1F] hover:bg-black/5 transition-colors shrink-0 min-h-[36px] min-w-[36px] flex items-center justify-center cursor-pointer"
+            className="p-2 rounded-lg border border-slate-200 bg-white text-slate-950 hover:bg-slate-100 transition-colors shrink-0 min-h-[36px] min-w-[36px] flex items-center justify-center cursor-pointer"
             title="Refresh records"
             aria-label="Refresh records"
           >
@@ -416,7 +427,7 @@ export const DataHistorySection: React.FC = () => {
 
       {/* Explicit Query Error Banner */}
       {errorMsg && (
-        <div className="rounded-2xl bg-rose-50 border border-rose-200 px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-rose-800">
+        <div className="rounded-xl bg-rose-50 border border-rose-200 px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-rose-800">
           <div className="flex items-center gap-2">
             <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
             <span>Database query error: {errorMsg}</span>
@@ -424,7 +435,7 @@ export const DataHistorySection: React.FC = () => {
           <button
             type="button"
             onClick={fetchRealLogs}
-            className="px-3 py-1.5 rounded-full bg-rose-700 text-white font-semibold hover:bg-rose-800 cursor-pointer"
+            className="px-3 py-1.5 rounded-lg bg-rose-700 text-white font-semibold hover:bg-rose-800 cursor-pointer"
           >
             Retry Query
           </button>
@@ -433,9 +444,9 @@ export const DataHistorySection: React.FC = () => {
 
       {/* Recent Incident Timeline Strip */}
       {incidentTimeline.length > 0 && (
-        <div className="bg-white rounded-2xl border border-black/[0.06] p-4 space-y-2.5">
-          <div className="flex items-center justify-between text-xs font-mono text-[#6E6E73]">
-            <span className="font-semibold text-[#1D1D1F] flex items-center gap-1.5">
+        <div className="bg-white rounded-xl border border-slate-200 p-4 space-y-2.5">
+          <div className="flex items-center justify-between text-xs font-mono text-slate-500">
+            <span className="font-semibold text-slate-950 flex items-center gap-1.5">
               <Clock className="w-3.5 h-3.5 text-amber-600" />
               Recent Elevated / Fault Incident Timeline
             </span>
@@ -452,10 +463,10 @@ export const DataHistorySection: React.FC = () => {
                     setFilterState('all');
                     setSelectedRow(inc);
                   }}
-                  className="text-left px-3 py-1.5 rounded-xl bg-[#F5F5F7] hover:bg-black/[0.06] border border-black/[0.05] text-[11px] font-mono transition-colors cursor-pointer"
+                  className="text-left px-3 py-1.5 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200 text-[11px] font-mono transition-colors cursor-pointer"
                 >
-                  <span className="font-bold text-[#1D1D1F]">#{inc.id}</span>{' '}
-                  <span className="text-[#6E6E73]">{formatUtcAndLocalDateTime(inc.created_at)}</span>{' '}
+                  <span className="font-bold text-slate-950">#{inc.id}</span>{' '}
+                  <span className="text-slate-600">{formatUtcAndLocalDateTime(inc.created_at)}</span>{' '}
                   <span className="text-rose-700 font-semibold">· {ev.status}</span>
                 </button>
               );
@@ -465,11 +476,11 @@ export const DataHistorySection: React.FC = () => {
       )}
 
       {/* Table + Row Inspector */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <div className="lg:col-span-7 border border-black/[0.06] rounded-2xl overflow-hidden bg-white">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <div className="lg:col-span-7 border border-slate-200 rounded-xl overflow-hidden bg-white">
           <div className="overflow-x-auto max-h-[420px] overflow-y-auto">
             <table className="w-full text-left text-xs font-mono">
-              <thead className="sticky top-0 bg-[#FBFBFD] border-b border-black/[0.06] text-[#6E6E73] text-[11px]">
+              <thead className="sticky top-0 bg-slate-50 border-b border-slate-200 text-slate-600 text-[11px]">
                 <tr>
                   <th className="py-3 px-3.5 font-semibold">ID</th>
                   <th className="py-3 px-3.5 font-semibold">Date &amp; Time</th>
@@ -479,10 +490,10 @@ export const DataHistorySection: React.FC = () => {
                   <th className="py-3 px-3.5 font-semibold">State</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-black/[0.05] text-[#1D1D1F]">
+              <tbody className="divide-y divide-slate-200 text-slate-900">
                 {visibleLogs.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="py-10 px-4 text-center text-[#86868B] space-y-2.5">
+                    <td colSpan={6} className="py-10 px-4 text-center text-slate-500 space-y-2.5">
                       <div>
                         {isLoading ? 'Querying telemetry ledger…' : 'No records match the active filter criteria.'}
                       </div>
@@ -499,7 +510,7 @@ export const DataHistorySection: React.FC = () => {
                               setSessionFilter('all');
                               setDeviceFilter('all');
                             }}
-                            className="px-3.5 py-1.5 rounded-full bg-[#F5F5F7] hover:bg-black/[0.06] border border-black/[0.08] text-xs font-sans font-semibold text-[#1D1D1F] cursor-pointer"
+                            className="px-3.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-200 text-xs font-sans font-semibold text-slate-950 cursor-pointer"
                           >
                             Reset Filters
                           </button>
@@ -515,20 +526,20 @@ export const DataHistorySection: React.FC = () => {
                         key={row.id}
                         onClick={() => setSelectedRow(row)}
                         className={`cursor-pointer transition-colors ${
-                          isSelected ? 'bg-emerald-50/70 font-semibold' : 'hover:bg-[#F5F5F7]/70'
+                          isSelected ? 'bg-emerald-50/70 font-semibold' : 'hover:bg-slate-50'
                         }`}
                       >
                         <td className="py-2.5 px-3.5 font-bold whitespace-nowrap tabular-nums">
                           #{row.id}
                         </td>
-                        <td className="py-2.5 px-3.5 text-[#6E6E73] whitespace-nowrap tabular-nums">
+                        <td className="py-2.5 px-3.5 text-slate-600 whitespace-nowrap tabular-nums">
                           {formatUtcAndLocalDateTime(row.created_at)}
                         </td>
                         <td className="py-2.5 px-3.5 tabular-nums">{row.co_ppm}</td>
                         <td className="py-2.5 px-3.5 tabular-nums">{row.voc_ppm}</td>
                         <td className="py-2.5 px-3.5 tabular-nums">{row.lpg_ppm}</td>
                         <td className="py-2.5 px-3.5">
-                          <span className={`px-2 py-0.5 rounded-full text-[10px] border whitespace-nowrap ${getSafetyBadgeClasses(ev.status)}`}>
+                          <span className={`px-2 py-0.5 rounded-md text-[10px] border whitespace-nowrap ${getSafetyBadgeClasses(ev.status)}`}>
                             {ev.status}
                           </span>
                         </td>
@@ -541,12 +552,12 @@ export const DataHistorySection: React.FC = () => {
           </div>
 
           {hasMoreOlder && logs.length > 0 && (
-            <div className="p-3 bg-[#FBFBFD] border-t border-black/[0.06] flex justify-center">
+            <div className="p-3 bg-slate-50 border-t border-slate-200 flex justify-center">
               <button
                 type="button"
                 onClick={loadOlderLogs}
                 disabled={isLoading || isLoadingOlder}
-                className="px-4 py-1.5 rounded-full bg-white border border-black/[0.08] text-xs font-semibold text-[#1D1D1F] hover:bg-black/5 cursor-pointer disabled:opacity-50"
+                className="px-4 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-slate-950 hover:bg-slate-100 cursor-pointer disabled:opacity-50"
               >
                 {isLoadingOlder ? 'Loading Older Page…' : 'Load Older Records (+50 Cursor)'}
               </button>
@@ -555,47 +566,47 @@ export const DataHistorySection: React.FC = () => {
         </div>
 
         {/* Row Inspector */}
-        <div className="lg:col-span-5 bg-white rounded-2xl border border-black/[0.06] p-6 space-y-5">
+        <div className="lg:col-span-5 bg-white rounded-xl border border-slate-200 p-6 space-y-5">
           {selectedRow && selectedEvaluation ? (
             <>
-              <div className="flex items-start justify-between gap-2 pb-3 border-b border-black/[0.06]">
+              <div className="flex items-start justify-between gap-2 pb-3 border-b border-slate-200">
                 <div>
-                  <span className="text-xs font-mono text-[#6E6E73] block">
+                  <span className="text-xs font-mono text-slate-500 block">
                     Record #{selectedRow.id} · Seq #{selectedRow.seq_id} · Node {selectedRow.device_id || 'Unscoped'}
                   </span>
-                  <div className="text-sm font-bold text-[#1D1D1F] mt-0.5">
+                  <div className="text-sm font-bold text-slate-950 mt-0.5">
                     {formatUtcAndLocalDateTime(selectedRow.created_at)}
                   </div>
                 </div>
-                <span className={`px-2.5 py-1 rounded-full text-xs font-mono border shrink-0 ${getSafetyBadgeClasses(selectedEvaluation.status)}`}>
+                <span className={`px-2.5 py-1 rounded-md text-xs font-mono border shrink-0 ${getSafetyBadgeClasses(selectedEvaluation.status)}`}>
                   {selectedEvaluation.status}
                 </span>
               </div>
 
-              <div className="text-xs text-[#6E6E73] bg-[#F5F5F7] rounded-xl px-3.5 py-2.5 border border-black/[0.04]">
+              <div className="text-xs text-slate-600 bg-slate-50 rounded-lg px-3.5 py-2.5 border border-slate-200">
                 {selectedEvaluation.reason}
               </div>
 
               <div className="grid grid-cols-3 gap-3 text-center font-mono">
-                <div className="p-3 rounded-xl bg-[#F5F5F7] border border-black/[0.04]">
-                  <span className="text-[10px] text-[#6E6E73] block">CO</span>
-                  <span className="text-base font-bold text-[#1D1D1F] mt-0.5 block tabular-nums">
+                <div className="p-3 rounded-lg bg-slate-50 border border-slate-200">
+                  <span className="text-[10px] text-slate-500 block">CO</span>
+                  <span className="text-base font-bold text-slate-950 mt-0.5 block tabular-nums">
                     {selectedRow.co_ppm} ppm
                   </span>
                   {renderValidBadge(selectedRow.co_valid)}
                 </div>
 
-                <div className="p-3 rounded-xl bg-[#F5F5F7] border border-black/[0.04]">
-                  <span className="text-[10px] text-[#6E6E73] block">VOC ind.</span>
-                  <span className="text-base font-bold text-[#1D1D1F] mt-0.5 block tabular-nums">
+                <div className="p-3 rounded-lg bg-slate-50 border border-slate-200">
+                  <span className="text-[10px] text-slate-500 block">VOC ind.</span>
+                  <span className="text-base font-bold text-slate-950 mt-0.5 block tabular-nums">
                     {selectedRow.voc_ppm}
                   </span>
                   {renderValidBadge(selectedRow.voc_valid)}
                 </div>
 
-                <div className="p-3 rounded-xl bg-[#F5F5F7] border border-black/[0.04]">
-                  <span className="text-[10px] text-[#6E6E73] block">LPG</span>
-                  <span className="text-base font-bold text-[#1D1D1F] mt-0.5 block tabular-nums">
+                <div className="p-3 rounded-lg bg-slate-50 border border-slate-200">
+                  <span className="text-[10px] text-slate-500 block">LPG</span>
+                  <span className="text-base font-bold text-slate-950 mt-0.5 block tabular-nums">
                     {selectedRow.lpg_ppm} ppm
                   </span>
                   {renderValidBadge(selectedRow.lpg_valid)}
@@ -603,57 +614,57 @@ export const DataHistorySection: React.FC = () => {
               </div>
 
               <div className="grid grid-cols-2 gap-3 text-xs font-mono">
-                <div className="p-3 rounded-xl bg-[#F5F5F7] border border-black/[0.04] flex items-center justify-between">
+                <div className="p-3 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-between">
                   <div>
-                    <span className="text-[10px] text-[#6E6E73] block">Ambient Temp</span>
-                    <span className="text-sm font-bold text-[#1D1D1F] block mt-0.5 tabular-nums">{selectedRow.temp} °C</span>
+                    <span className="text-[10px] text-slate-500 block">Ambient Temp</span>
+                    <span className="text-sm font-bold text-slate-950 block mt-0.5 tabular-nums">{selectedRow.temp} °C</span>
                   </div>
                   {renderValidBadge(selectedRow.dht_valid)}
                 </div>
-                <div className="p-3 rounded-xl bg-[#F5F5F7] border border-black/[0.04] flex items-center justify-between">
+                <div className="p-3 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-between">
                   <div>
-                    <span className="text-[10px] text-[#6E6E73] block">Humidity</span>
-                    <span className="text-sm font-bold text-[#1D1D1F] block mt-0.5 tabular-nums">{selectedRow.hum} %</span>
+                    <span className="text-[10px] text-slate-500 block">Humidity</span>
+                    <span className="text-sm font-bold text-slate-950 block mt-0.5 tabular-nums">{selectedRow.hum} %</span>
                   </div>
                   {renderValidBadge(selectedRow.dht_valid)}
                 </div>
               </div>
 
-              <div className="pt-3 border-t border-black/[0.06] text-xs font-mono space-y-2 text-[#6E6E73]">
+              <div className="pt-3 border-t border-slate-200 text-xs font-mono space-y-2 text-slate-600">
                 <div className="flex justify-between">
                   <span>Session / Dev Seq</span>
-                  <span className="font-bold text-[#1D1D1F] tabular-nums">
+                  <span className="font-bold text-slate-950 tabular-nums">
                     #{selectedRow.session_id} / #{selectedRow.dev_seq_id || '—'}
                   </span>
                 </div>
                 <div className="flex justify-between">
                   <span>Data Age / Uptime</span>
-                  <span className="text-[#1D1D1F] tabular-nums">
+                  <span className="text-slate-950 tabular-nums">
                     {selectedRow.data_age_ms ?? '—'} ms / {Math.floor((selectedRow.uptime_ms || 0) / 1000)}s
                   </span>
                 </div>
                 <div className="flex justify-between">
                   <span>Alarm / Fault / Degraded</span>
-                  <span className="text-[#1D1D1F]">
+                  <span className="text-slate-950">
                     {selectedRow.system_alarm ? 'Alarm' : 'No'} · {selectedRow.system_fault === true ? 'Fault' : selectedRow.system_fault === false ? 'No' : 'Unknown'} · {selectedRow.system_degraded ? 'Degraded' : 'No'}
                   </span>
                 </div>
                 <div className="flex justify-between">
                   <span>Event Loss / Dropped</span>
-                  <span className="text-[#1D1D1F] tabular-nums">
+                  <span className="text-slate-950 tabular-nums">
                     {selectedRow.ev_loss ? 'Yes' : 'No'} ({selectedRow.dropped_events ?? 0})
                   </span>
                 </div>
                 <div className="flex justify-between">
                   <span>Controllers</span>
-                  <span className="text-[#1D1D1F]">
+                  <span className="text-slate-950">
                     Nano: {formatSubsystemText(selectedRow.nano_online)} · ZE07: {formatSubsystemText(selectedRow.ze07_online)}
                   </span>
                 </div>
               </div>
             </>
           ) : (
-            <div className="py-12 text-center text-[#86868B] text-xs">
+            <div className="py-12 text-center text-slate-500 text-xs">
               Select any log entry to inspect device telemetry details.
             </div>
           )}

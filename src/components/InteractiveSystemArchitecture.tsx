@@ -26,7 +26,7 @@ export const InteractiveSystemArchitecture: React.FC = () => {
         'Liquefied Petroleum Gas (LPG)',
         'DHT22 Ambient Temp (°C) & RH (%)',
       ],
-      icon: <Wind className="w-5 h-5 text-sky-600" />,
+      icon: <Wind className="w-4 h-4 text-slate-700" />,
       delayMs: 'Continuous Exposure',
     },
     {
@@ -41,7 +41,7 @@ export const InteractiveSystemArchitecture: React.FC = () => {
         'MQ-6 (300–10k ppm LPG · >=48h preheat)',
         'DHT22 (-40 to +80°C ±0.5°C · D2)',
       ],
-      icon: <Activity className="w-5 h-5 text-emerald-600" />,
+      icon: <Activity className="w-4 h-4 text-slate-700" />,
       delayMs: 'Sensor T90: up to 60 s',
     },
     {
@@ -56,7 +56,7 @@ export const InteractiveSystemArchitecture: React.FC = () => {
         'MQ-135 (A0), MQ-6 (A1), DHT22 (D2)',
         '115200 Baud -> ESP32 UART0 (1/3)',
       ],
-      icon: <Cpu className="w-5 h-5 text-slate-800" />,
+      icon: <Cpu className="w-4 h-4 text-slate-800" />,
       delayMs: '500 ms Frame Cycle',
     },
     {
@@ -71,7 +71,7 @@ export const InteractiveSystemArchitecture: React.FC = () => {
         '5x TTP223: 25, 26, 27, 32, 33',
         'Offline Buzzer Alarm on GPIO 13',
       ],
-      icon: <ShieldCheck className="w-5 h-5 text-amber-600" />,
+      icon: <ShieldCheck className="w-4 h-4 text-emerald-700" />,
       delayMs: '< 10 ms Design Target',
     },
     {
@@ -86,7 +86,7 @@ export const InteractiveSystemArchitecture: React.FC = () => {
         'esp_camera Not Initialized in F3.0',
         '802.11 b/g/n Wi-Fi Cloud Sync',
       ],
-      icon: <HardDrive className="w-5 h-5 text-indigo-600" />,
+      icon: <HardDrive className="w-4 h-4 text-slate-700" />,
       delayMs: 'Periodic Cloud Sync',
     },
     {
@@ -101,7 +101,7 @@ export const InteractiveSystemArchitecture: React.FC = () => {
         'Audit History & CSV Export',
         'Read-Only Public Dashboard View',
       ],
-      icon: <Database className="w-5 h-5 text-emerald-700" />,
+      icon: <Database className="w-4 h-4 text-slate-700" />,
       delayMs: 'Cloud Ingest (~150 ms)',
     },
     {
@@ -116,7 +116,7 @@ export const InteractiveSystemArchitecture: React.FC = () => {
         'FCM Client Support (Backend Push Req.)',
         'Direct Release APK Packaging',
       ],
-      icon: <Smartphone className="w-5 h-5 text-purple-600" />,
+      icon: <Smartphone className="w-4 h-4 text-slate-700" />,
       delayMs: 'Network-Dependent',
     },
   ];
@@ -124,9 +124,9 @@ export const InteractiveSystemArchitecture: React.FC = () => {
   const current = layers[activeLayer];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       {/* Top 7-Stage Pipeline Ribbon */}
-      <div className="bg-white rounded-2xl border border-black/[0.06] p-4 sm:p-5 overflow-x-auto">
+      <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 overflow-x-auto">
         <div className="flex items-center min-w-[680px] justify-between">
           {layers.map((layer, idx) => {
             const isSelected = activeLayer === idx;
@@ -137,25 +137,25 @@ export const InteractiveSystemArchitecture: React.FC = () => {
                   onClick={() => setActiveLayer(idx)}
                   className={`flex flex-col items-center gap-1.5 px-3 py-2.5 rounded-xl text-center transition-colors cursor-pointer ${
                     isSelected
-                      ? 'bg-emerald-50 border border-emerald-600 text-[#1D1D1F]'
-                      : 'hover:bg-[#F5F5F7] border border-transparent'
+                      ? 'bg-emerald-50/70 border border-emerald-700 text-slate-950'
+                      : 'hover:bg-slate-50 border border-transparent'
                   }`}
                 >
                   <div
                     className={`w-9 h-9 rounded-lg flex items-center justify-center ${
-                      isSelected ? 'bg-white text-emerald-800 border border-emerald-200' : 'bg-[#F5F5F7] text-[#6E6E73]'
+                      isSelected ? 'bg-white text-emerald-700 border border-emerald-200' : 'bg-slate-100 text-slate-600'
                     }`}
                   >
                     {layer.icon}
                   </div>
-                  <span className="text-[11px] font-semibold text-[#1D1D1F] whitespace-nowrap">
+                  <span className="text-[11px] font-semibold text-slate-900 whitespace-nowrap">
                     {layer.name.split(' ')[0]}
                   </span>
-                  <span className="text-[10px] font-mono text-[#86868B]">STAGE {layer.number}</span>
+                  <span className="text-[10px] font-mono text-slate-500">Stage {layer.number}</span>
                 </button>
 
                 {idx < layers.length - 1 && (
-                  <ChevronRight className="w-4 h-4 text-black/20 shrink-0" />
+                  <ChevronRight className="w-4 h-4 text-slate-300 shrink-0" />
                 )}
               </React.Fragment>
             );
@@ -164,48 +164,47 @@ export const InteractiveSystemArchitecture: React.FC = () => {
       </div>
 
       {/* Stage Details */}
-      <div className="bg-white rounded-2xl border border-black/[0.06] p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <div className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         <div className="lg:col-span-7 space-y-4">
           <div className="flex flex-wrap items-center gap-3 text-xs font-mono">
             <span className="font-bold text-emerald-700 uppercase tracking-wider">
-              STAGE {current.number} OF 07
+              Stage {current.number} of 07
             </span>
-            <span className="text-black/20">·</span>
-            <span className="text-[#6E6E73] uppercase tracking-wider">{current.subtitle}</span>
+            <span className="text-slate-300">·</span>
+            <span className="text-slate-500 uppercase tracking-wider">{current.subtitle}</span>
           </div>
 
-          <h3 className="text-2xl font-bold text-[#1D1D1F] tracking-tight">{current.name}</h3>
+          <h3 className="text-2xl font-bold text-slate-950 tracking-tight">{current.name}</h3>
 
-          <p className="text-[#6E6E73] text-sm leading-relaxed">{current.desc}</p>
+          <p className="text-slate-600 text-sm leading-relaxed">{current.desc}</p>
 
           <div className="space-y-2 pt-2">
-            <span className="text-xs font-semibold text-[#1D1D1F] uppercase tracking-wider block">
+            <span className="text-xs font-semibold text-slate-900 uppercase tracking-wider block">
               Stage Specifications
             </span>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               {current.metrics.map((m, i) => (
                 <div
                   key={i}
-                  className="flex items-center gap-2 p-2.5 rounded-xl bg-[#F5F5F7] border border-black/[0.05] text-xs font-mono text-[#1D1D1F]"
+                  className="p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs font-mono text-slate-800"
                 >
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 shrink-0" />
-                  <span>{m}</span>
+                  {m}
                 </div>
               ))}
             </div>
           </div>
         </div>
 
-        <div className="lg:col-span-5 bg-[#F5F5F7] rounded-2xl border border-black/[0.06] p-5 space-y-4 text-xs font-mono">
-          <div className="flex items-center justify-between pb-2.5 border-b border-black/[0.06] text-[#6E6E73]">
-            <span className="font-bold text-[#1D1D1F]">STAGE TIMING &amp; BOUNDARY</span>
+        <div className="lg:col-span-5 bg-slate-50 rounded-xl border border-slate-200 p-5 space-y-4 text-xs font-mono">
+          <div className="flex items-center justify-between pb-2.5 border-b border-slate-200 text-slate-500">
+            <span className="font-bold text-slate-950">STAGE TIMING &amp; BOUNDARY</span>
             <span className="text-emerald-700 font-semibold">FIRMWARE F3.0</span>
           </div>
 
-          <div className="space-y-2.5 text-[#6E6E73]">
+          <div className="space-y-2.5 text-slate-600">
             <div className="flex justify-between">
               <span>Stage Timing</span>
-              <span className="font-bold text-[#1D1D1F]">{current.delayMs}</span>
+              <span className="font-bold text-slate-950">{current.delayMs}</span>
             </div>
             <div className="flex justify-between">
               <span>Internet Dependent</span>
@@ -213,7 +212,7 @@ export const InteractiveSystemArchitecture: React.FC = () => {
                 className={`font-bold ${
                   ['env', 'sensors', 'nano', 'esp32'].includes(current.id)
                     ? 'text-emerald-700'
-                    : 'text-[#1D1D1F]'
+                    : 'text-slate-950'
                 }`}
               >
                 {['env', 'sensors', 'nano', 'esp32'].includes(current.id)
@@ -223,11 +222,11 @@ export const InteractiveSystemArchitecture: React.FC = () => {
             </div>
             <div className="flex justify-between">
               <span>Frame Verification</span>
-              <span className="text-[#1D1D1F]">CRC-16 Verified</span>
+              <span className="text-slate-950">CRC-16 Verified</span>
             </div>
           </div>
 
-          <div className="p-3 rounded-xl bg-white border border-black/[0.06] text-xs font-sans text-[#6E6E73] leading-relaxed">
+          <div className="p-3 rounded-lg bg-white border border-slate-200 text-xs font-sans text-slate-600 leading-relaxed">
             {current.id === 'esp32'
               ? 'Note: < 10 ms refers to MCU decision & GPIO 13 driver trigger latency once a valid sensor packet arrives; chemical gas reaction still depends on ZE07/MQ physical response curves (up to 60 s T90).'
               : 'Distinct timing layers prevent sensor chemical equilibration time from being confused with microcontroller alarm latency.'}

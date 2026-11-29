@@ -217,12 +217,12 @@ export const CircuitDiagramViewer: React.FC = () => {
 
   const getNetBadge = (net: WireNet) => {
     switch (net) {
-      case 'power': return 'bg-red-50 text-red-700 border-red-200';
-      case 'uart': return 'bg-amber-50 text-amber-800 border-amber-200';
-      case 'spi': return 'bg-purple-50 text-purple-800 border-purple-200';
-      case 'analog': return 'bg-emerald-50 text-emerald-800 border-emerald-200';
-      case 'digital': return 'bg-blue-50 text-blue-800 border-blue-200';
-      default: return 'bg-slate-100 text-slate-700 border-slate-200';
+      case 'power': return 'text-rose-700';
+      case 'uart': return 'text-amber-700';
+      case 'spi': return 'text-indigo-700';
+      case 'analog': return 'text-emerald-700';
+      case 'digital': return 'text-sky-700';
+      default: return 'text-slate-700';
     }
   };
 
@@ -231,14 +231,14 @@ export const CircuitDiagramViewer: React.FC = () => {
   };
 
   return (
-    <div className={`space-y-6 ${isFullscreen ? 'fixed inset-0 z-50 bg-[#090d16] text-white p-6 overflow-y-auto' : ''}`}>
+    <div className={`space-y-5 ${isFullscreen ? 'fixed inset-0 z-50 bg-[#090d16] text-white p-6 overflow-y-auto' : ''}`}>
       {/* Header & Controls Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-3 border-b border-slate-200">
         <div>
-          <div className="text-xs font-mono font-semibold text-emerald-800 uppercase tracking-wider">
-            SAFEBREATH V3 CAD SCHEMATIC · FIRMWARE F3.0
+          <div className="text-xs font-mono font-semibold text-emerald-700 uppercase tracking-wider">
+            SafeBreath V3 CAD Schematic · Firmware F3.0
           </div>
-          <h3 className="text-xl sm:text-2xl font-bold text-slate-900 mt-1">
+          <h3 className="text-xl sm:text-2xl font-bold text-slate-950 mt-1">
             F3.0 Circuit Diagram &amp; Crossed UART Pinout
           </h3>
           <p className="text-xs sm:text-sm text-slate-600">
@@ -317,20 +317,19 @@ export const CircuitDiagramViewer: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
         {/* Left: Vector CAD Circuit Schematic Canvas (8 Cols) */}
-        <div className="lg:col-span-8 bg-[#070b14] rounded-2xl border border-slate-800 p-4 sm:p-6 shadow-xl relative overflow-hidden">
+        <div className="lg:col-span-8 bg-[#0b0e14] rounded-2xl border border-slate-800 p-4 sm:p-6 relative overflow-hidden">
 
           {/* Schematic Title Block */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-400 pb-3 mb-3 border-b border-slate-800 font-mono">
             <div className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-emerald-400" />
-              <span className="text-white font-bold tracking-wider">DWG: SAFEBREATH-V3-F3.0-SCHEMATIC</span>
+              <span className="text-emerald-400 font-bold tracking-wider">DWG · SAFEBREATH-V3-F3.0-SCHEMATIC</span>
             </div>
             <div className="text-[11px] text-slate-400 flex items-center gap-2">
-              <span className="lg:hidden text-emerald-400 bg-emerald-950/80 px-2 py-0.5 rounded border border-emerald-800">
-                ← Swipe / Drag Schematic →
+              <span className="lg:hidden text-emerald-400">
+                Swipe / Drag Schematic
               </span>
               <span className="hidden lg:inline text-slate-500">
-                CLICK COMPONENT TO INSPECT PINOUT
+                Click any IC block to inspect pinout
               </span>
             </div>
           </div>
@@ -343,13 +342,24 @@ export const CircuitDiagramViewer: React.FC = () => {
             >
               <svg className="w-full h-full absolute inset-0 pointer-events-none" viewBox="0 0 900 740">
                 <defs>
-                  {/* Subtle Grid Background */}
                   <pattern id="cad-grid" width="20" height="20" patternUnits="userSpaceOnUse">
-                    <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#1e293b" strokeWidth="0.5" />
+                    <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#161c28" strokeWidth="0.6" />
                   </pattern>
                 </defs>
 
                 <rect width="100%" height="100%" fill="url(#cad-grid)" />
+                {/* CAD Engineering Frame Border & Zone Markers */}
+                <rect x="6" y="6" width="888" height="728" fill="none" stroke="#1e293b" strokeWidth="1" />
+                {['A', 'B', 'C', 'D', 'E'].map((col, idx) => (
+                  <text key={col} x={95 + idx * 178} y="15" textAnchor="middle" fill="#334155" fontSize="8" fontFamily="JetBrains Mono, monospace">
+                    {col}
+                  </text>
+                ))}
+                {['1', '2', '3', '4'].map((row, idx) => (
+                  <text key={row} x="13" y={95 + idx * 180} textAnchor="middle" fill="#334155" fontSize="8" fontFamily="JetBrains Mono, monospace">
+                    {row}
+                  </text>
+                ))}
 
                 {/* 1. MQ-135 AO to Arduino Nano A0 */}
                 {(activeNet === 'all' || activeNet === 'analog') && (
@@ -546,21 +556,21 @@ export const CircuitDiagramViewer: React.FC = () => {
                 >
                   <div className="flex items-center justify-between">
                     <span className="font-mono font-bold text-slate-900">{pin.pin}</span>
-                    <span className={`text-[10px] font-mono px-2 py-0.5 rounded border ${getNetBadge(pin.net)}`}>
-                      {pin.net.toUpperCase()}
+                    <span className={`text-[10px] font-mono font-semibold uppercase ${getNetBadge(pin.net)}`}>
+                      {pin.net}
                     </span>
                   </div>
                   <div className="flex items-center justify-between text-[11px] text-slate-500">
                     <span>{pin.label}</span>
-                    <span className="font-mono text-emerald-800">{pin.voltage}</span>
+                    <span className="font-mono text-slate-700">{pin.voltage}</span>
                   </div>
                   {pin.targetComponent && pin.targetComponent !== 'power-rail' && pin.targetComponent !== 'internal' && (
-                    <div className="text-[10px] font-mono text-slate-600 pt-0.5">
-                      → Connects to: <strong className="text-slate-800">{pin.targetComponent}</strong> ({pin.targetPin})
+                    <div className="text-[10px] font-mono text-slate-500 pt-0.5">
+                      → <strong className="text-slate-800">{pin.targetComponent}</strong> ({pin.targetPin})
                     </div>
                   )}
                   {pin.note && (
-                    <div className="text-[10px] text-amber-800 bg-amber-50/70 px-2 py-0.5 rounded border border-amber-200/70">
+                    <div className="text-[10px] text-slate-600 bg-slate-50 px-2 py-1 rounded border border-slate-200/80">
                       {pin.note}
                     </div>
                   )}

@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Download, CheckCircle2 } from 'lucide-react';
-import { APP_DOWNLOAD_URL } from '../lib/supabase';
+import { Download, Loader2 } from 'lucide-react';
+import { useLatestRelease } from '../lib/useLatestRelease';
 
 interface DownloadAppButtonProps {
   variant?: 'hero' | 'header' | 'mobile-nav' | 'card' | 'footer' | 'inline';
@@ -13,10 +13,7 @@ export const DownloadAppButton: React.FC<DownloadAppButtonProps> = ({
 }) => {
   const [downloading, setDownloading] = useState(false);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  const downloadUrl =
-    APP_DOWNLOAD_URL ||
-    'https://github.com/Bodhisatva99/SafebreathV3/releases/latest/download/SafeBreathV3.apk';
+  const release = useLatestRelease();
 
   useEffect(() => {
     return () => {
@@ -27,31 +24,32 @@ export const DownloadAppButton: React.FC<DownloadAppButtonProps> = ({
   const handleDownloadClick = () => {
     setDownloading(true);
     if (timerRef.current) clearTimeout(timerRef.current);
-    timerRef.current = setTimeout(() => setDownloading(false), 3000);
+    timerRef.current = setTimeout(() => setDownloading(false), 3500);
   };
 
+  // Same-origin /api/download-apk proxy streams the GitHub APK with
+  // Content-Disposition: attachment and no X-Frame-Options restriction,
+  // triggering an immediate in-page download without opening another tab.
   const sharedAnchorProps = {
-    href: downloadUrl,
-    download: 'SafeBreathV3.apk',
-    target: '_blank',
-    rel: 'noopener noreferrer',
+    href: '/api/download-apk',
+    download: release.apkName,
     onClick: handleDownloadClick,
-    title: 'Download SafeBreath V3 for Android (APK)',
-    'aria-label': 'Download SafeBreath V3 for Android (APK)',
+    title: `Download ${release.apkName} (${release.tagName} · ${release.sizeLabel})`,
+    'aria-label': `Download SafeBreath Android APK ${release.tagName}`,
   };
 
   if (variant === 'header') {
     return (
       <a
         {...sharedAnchorProps}
-        className={`hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#1D1D1F] hover:bg-black text-white transition-colors text-xs font-semibold shrink-0 whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600/40 min-h-[36px] cursor-pointer ${className}`}
+        className={`hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-slate-950 hover:bg-slate-800 text-white transition-colors text-xs font-semibold shrink-0 whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600/40 min-h-[36px] cursor-pointer ${className}`}
       >
         {downloading ? (
-          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+          <Loader2 className="w-3.5 h-3.5 text-emerald-400 animate-spin shrink-0" />
         ) : (
           <Download className="w-3.5 h-3.5 text-white shrink-0" />
         )}
-        <span>{downloading ? 'Starting Download...' : 'Download App'}</span>
+        <span>{downloading ? 'Downloading…' : 'Download App'}</span>
       </a>
     );
   }
@@ -60,14 +58,14 @@ export const DownloadAppButton: React.FC<DownloadAppButtonProps> = ({
     return (
       <a
         {...sharedAnchorProps}
-        className={`w-full flex items-center justify-center gap-2 px-4 py-3 rounded-full bg-[#1D1D1F] hover:bg-black text-white font-semibold text-sm transition-colors min-h-[44px] whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600/40 cursor-pointer ${className}`}
+        className={`w-full flex items-center justify-center gap-2 px-4 py-3 rounded-lg bg-slate-950 hover:bg-slate-800 text-white font-semibold text-sm transition-colors min-h-[44px] whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600/40 cursor-pointer ${className}`}
       >
         {downloading ? (
-          <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+          <Loader2 className="w-4 h-4 text-emerald-400 animate-spin shrink-0" />
         ) : (
           <Download className="w-4 h-4 shrink-0" />
         )}
-        <span>{downloading ? 'Starting APK Download...' : 'Download Android App (APK)'}</span>
+        <span>{downloading ? 'Downloading…' : `Download Android APK (${release.tagName})`}</span>
       </a>
     );
   }
@@ -76,14 +74,18 @@ export const DownloadAppButton: React.FC<DownloadAppButtonProps> = ({
     return (
       <a
         {...sharedAnchorProps}
-        className={`inline-flex items-center justify-center gap-2.5 px-6 py-3 rounded-full bg-[#1D1D1F] hover:bg-black text-white font-semibold text-xs sm:text-sm transition-colors min-h-[46px] whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600/40 cursor-pointer ${className}`}
+        className={`inline-flex items-center justify-center gap-2.5 px-5 py-3 rounded-lg bg-slate-950 hover:bg-slate-800 text-white font-semibold text-xs sm:text-sm transition-colors min-h-[44px] whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600/40 cursor-pointer ${className}`}
       >
         {downloading ? (
-          <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+          <Loader2 className="w-4 h-4 text-emerald-400 animate-spin shrink-0" />
         ) : (
           <Download className="w-4 h-4 text-white shrink-0" />
         )}
-        <span>{downloading ? 'Starting APK Download...' : 'Download SafeBreath for Android'}</span>
+        <span>
+          {downloading
+            ? 'Downloading…'
+            : `Download APK (${release.tagName} · ${release.sizeLabel})`}
+        </span>
       </a>
     );
   }
@@ -92,14 +94,14 @@ export const DownloadAppButton: React.FC<DownloadAppButtonProps> = ({
     return (
       <a
         {...sharedAnchorProps}
-        className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#1D1D1F] hover:bg-black text-white text-xs font-semibold transition-colors whitespace-nowrap min-h-[40px] focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600/40 cursor-pointer ${className}`}
+        className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-slate-950 hover:bg-slate-800 text-white text-xs font-semibold transition-colors whitespace-nowrap min-h-[40px] focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600/40 cursor-pointer ${className}`}
       >
         {downloading ? (
-          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+          <Loader2 className="w-3.5 h-3.5 text-emerald-400 animate-spin shrink-0" />
         ) : (
           <Download className="w-3.5 h-3.5 text-white shrink-0" />
         )}
-        <span>{downloading ? 'Starting APK Download...' : 'Download Android App (APK)'}</span>
+        <span>{downloading ? 'Downloading…' : `Download APK (${release.tagName})`}</span>
       </a>
     );
   }
@@ -111,11 +113,11 @@ export const DownloadAppButton: React.FC<DownloadAppButtonProps> = ({
         className={`inline-flex items-center gap-2 text-emerald-700 hover:text-emerald-800 font-semibold text-xs transition-colors whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600/40 rounded cursor-pointer ${className}`}
       >
         {downloading ? (
-          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+          <Loader2 className="w-3.5 h-3.5 text-emerald-700 animate-spin shrink-0" />
         ) : (
           <Download className="w-3.5 h-3.5 shrink-0" />
         )}
-        <span>{downloading ? 'Starting APK Download...' : 'Download SafeBreath for Android (APK)'}</span>
+        <span>{downloading ? 'Downloading…' : `Download SafeBreath APK (${release.tagName})`}</span>
       </a>
     );
   }
@@ -124,14 +126,14 @@ export const DownloadAppButton: React.FC<DownloadAppButtonProps> = ({
   return (
     <a
       {...sharedAnchorProps}
-      className={`px-7 py-3.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm transition-all shadow-sm flex items-center justify-center gap-2.5 group whitespace-nowrap min-h-[48px] focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600/40 cursor-pointer ${className}`}
+      className={`px-6 py-3 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-sm transition-colors shadow-xs flex items-center justify-center gap-2 group whitespace-nowrap min-h-[46px] focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600/40 cursor-pointer ${className}`}
     >
       {downloading ? (
-        <CheckCircle2 className="w-4 h-4 text-white shrink-0" />
+        <Loader2 className="w-4 h-4 text-white animate-spin shrink-0" />
       ) : (
         <Download className="w-4 h-4 group-hover:translate-y-0.5 transition-transform shrink-0" />
       )}
-      <span>{downloading ? 'Starting APK Download...' : 'Download Android App'}</span>
+      <span>{downloading ? 'Downloading…' : `Download Android App`}</span>
     </a>
   );
 };

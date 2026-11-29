@@ -3,14 +3,16 @@ import { NavSection } from '../types';
 import { ArrowUpRight } from 'lucide-react';
 import { DownloadAppButton } from './DownloadAppButton';
 import { SafeBreathLogo } from './SafeBreathLogo';
+import { useLatestRelease } from '../lib/useLatestRelease';
 
 interface FooterProps {
   onNavigate: (section: NavSection) => void;
 }
 
 export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
+  const release = useLatestRelease();
   return (
-    <footer className="border-t border-black/[0.08] bg-[#F5F5F7] text-[#6E6E73] text-xs py-16 px-4 sm:px-6 lg:px-8">
+    <footer className="border-t border-slate-200 bg-slate-50 text-slate-600 text-xs py-16 px-4 sm:px-6 lg:px-8">
       <div className="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 mb-12">
         <div className="space-y-4 sm:col-span-2 lg:col-span-1">
           <button
@@ -21,7 +23,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
           >
             <SafeBreathLogo width={160} variant="light" className="w-[152px] h-auto" />
           </button>
-          <p className="text-[#6E6E73] text-xs leading-relaxed">
+          <p className="text-slate-600 text-xs leading-relaxed">
             Connected multi-gas safety and atmospheric telemetry uniting factory-calibrated electrochemical CO sensing, baseline-normalized gas indicators, autonomous physical alarms, offline MicroSD archiving, and real-time cloud observability.
           </p>
           <div className="pt-1">
@@ -30,27 +32,27 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
         </div>
 
         <div>
-          <h4 className="text-[#1D1D1F] font-semibold text-xs mb-4">
+          <h4 className="text-slate-950 font-semibold text-xs mb-4">
             Hardware Platform
           </h4>
-          <ul className="space-y-2.5 text-xs text-[#6E6E73]">
+          <ul className="space-y-2.5 text-xs text-slate-600">
             <li>
-              <button type="button" onClick={() => onNavigate('technology')} className="hover:text-[#1D1D1F] transition-colors cursor-pointer">
+              <button type="button" onClick={() => onNavigate('technology')} className="hover:text-slate-950 transition-colors cursor-pointer">
                 ZE07-CO Electrochemical Cell
               </button>
             </li>
             <li>
-              <button type="button" onClick={() => onNavigate('technology')} className="hover:text-[#1D1D1F] transition-colors cursor-pointer">
+              <button type="button" onClick={() => onNavigate('technology')} className="hover:text-slate-950 transition-colors cursor-pointer">
                 MQ-135 VOC Ind. &amp; MQ-6 LPG
               </button>
             </li>
             <li>
-              <button type="button" onClick={() => onNavigate('technology')} className="hover:text-[#1D1D1F] transition-colors cursor-pointer">
+              <button type="button" onClick={() => onNavigate('technology')} className="hover:text-slate-950 transition-colors cursor-pointer">
                 ESP32 DevKit V1 &amp; Arduino Nano
               </button>
             </li>
             <li>
-              <button type="button" onClick={() => onNavigate('technology')} className="hover:text-[#1D1D1F] transition-colors cursor-pointer">
+              <button type="button" onClick={() => onNavigate('technology')} className="hover:text-slate-950 transition-colors cursor-pointer">
                 ESP32-CAM &amp; SD_MMC Gateway
               </button>
             </li>
@@ -58,27 +60,27 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
         </div>
 
         <div>
-          <h4 className="text-[#1D1D1F] font-semibold text-xs mb-4">
+          <h4 className="text-slate-950 font-semibold text-xs mb-4">
             Safety &amp; Telemetry
           </h4>
-          <ul className="space-y-2.5 text-xs text-[#6E6E73]">
+          <ul className="space-y-2.5 text-xs text-slate-600">
             <li>
-              <button type="button" onClick={() => onNavigate('safety')} className="hover:text-[#1D1D1F] transition-colors cursor-pointer">
+              <button type="button" onClick={() => onNavigate('safety')} className="hover:text-slate-950 transition-colors cursor-pointer">
                 Autonomous Local Safety Loop
               </button>
             </li>
             <li>
-              <button type="button" onClick={() => onNavigate('safety')} className="hover:text-[#1D1D1F] transition-colors cursor-pointer">
+              <button type="button" onClick={() => onNavigate('safety')} className="hover:text-slate-950 transition-colors cursor-pointer">
                 Hysteresis &amp; Ambient Thresholds
               </button>
             </li>
             <li>
-              <button type="button" onClick={() => onNavigate('data')} className="hover:text-[#1D1D1F] transition-colors cursor-pointer">
+              <button type="button" onClick={() => onNavigate('data')} className="hover:text-slate-950 transition-colors cursor-pointer">
                 Live Cloud Telemetry Stream
               </button>
             </li>
             <li>
-              <button type="button" onClick={() => onNavigate('app')} className="hover:text-[#1D1D1F] transition-colors cursor-pointer">
+              <button type="button" onClick={() => onNavigate('app')} className="hover:text-slate-950 transition-colors cursor-pointer">
                 Android Companion Client
               </button>
             </li>
@@ -86,10 +88,10 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
         </div>
 
         <div>
-          <h4 className="text-[#1D1D1F] font-semibold text-xs mb-4">
+          <h4 className="text-slate-950 font-semibold text-xs mb-4">
             Engineering Tools
           </h4>
-          <ul className="space-y-2.5 text-xs text-[#6E6E73]">
+          <ul className="space-y-2.5 text-xs text-slate-600">
             <li>
               <button
                 type="button"
@@ -101,23 +103,23 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
               </button>
             </li>
             <li>
-              <button type="button" onClick={() => onNavigate('technology')} className="hover:text-[#1D1D1F] transition-colors cursor-pointer">
+              <button type="button" onClick={() => onNavigate('technology')} className="hover:text-slate-950 transition-colors cursor-pointer">
                 F3.0 CAD Schematic &amp; Pinout
               </button>
             </li>
             <li>
-              <button type="button" onClick={() => onNavigate('data')} className="hover:text-[#1D1D1F] transition-colors cursor-pointer">
+              <button type="button" onClick={() => onNavigate('data')} className="hover:text-slate-950 transition-colors cursor-pointer">
                 Historical Sensor Logs
               </button>
             </li>
             <li>
               <a
-                href="https://github.com/Bodhisatva99/SafebreathV3/releases"
+                href={release.htmlUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="hover:text-[#1D1D1F] inline-flex items-center gap-1 transition-colors"
+                className="hover:text-slate-950 inline-flex items-center gap-1 transition-colors"
               >
-                <span>Android APK Releases</span>
+                <span>Android APK Releases ({release.tagName})</span>
                 <ArrowUpRight className="w-3 h-3" />
               </a>
             </li>
@@ -125,16 +127,16 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto pt-8 border-t border-black/[0.08] space-y-3 text-[11px] text-[#86868B]">
+      <div className="max-w-7xl mx-auto pt-8 border-t border-slate-200 space-y-3 text-[11px] text-slate-500">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
           <div>
             Copyright © {new Date().getFullYear()} SafeBreath Atmospheric Safety Systems · Firmware F3.0.
           </div>
-          <div className="font-mono text-[#86868B]">
+          <div className="font-mono text-slate-500">
             CO · VOC Ind. · LPG · DHT22 · ST7789 · 5x TTP223
           </div>
         </div>
-        <p className="text-[10.5px] leading-relaxed text-[#86868B]">
+        <p className="text-[10.5px] leading-relaxed text-slate-500">
           Operational Notice: SafeBreath V3 is an early-warning environmental telemetry unit. Always follow emergency ventilation and gas shutoff procedures when hazardous concentrations are detected, and verify periodic sensor calibration against manufacturer specifications.
         </p>
       </div>

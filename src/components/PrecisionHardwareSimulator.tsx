@@ -310,19 +310,19 @@ export const PrecisionHardwareSimulator: React.FC = () => {
   const ipsPageLabels = ['PG 1/3 · LIVE GAS', 'PG 2/3 · DHT22 ENV', 'PG 3/3 · F3.0 PINOUT'] as const;
 
   return (
-    <div className="bg-[#F5F5F7] text-[#1D1D1F] rounded-[28px] border border-black/[0.06] p-5 sm:p-8 space-y-6">
+    <div className="bg-slate-50 text-slate-950 rounded-2xl border border-slate-200 p-5 sm:p-7 space-y-6">
       {/* Control Header with Explicit SIMULATION MODE Clarity */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-black/[0.08]">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-slate-200">
         <div>
           <div className="flex flex-wrap items-center gap-2 text-xs font-mono">
-            <span className="font-bold text-amber-800 bg-amber-100 border border-amber-300 px-2.5 py-0.5 rounded-full">
+            <span className="font-bold text-amber-800 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-md">
               SIMULATION MODE
             </span>
-            <span className="text-[#6E6E73]">
+            <span className="text-slate-600">
               Browser-Side Logic Model · Does Not Dispatch Cloud Alerts
             </span>
           </div>
-          <h3 className="text-xl sm:text-2xl font-bold text-[#1D1D1F] tracking-tight mt-2">
+          <h3 className="text-xl sm:text-2xl font-bold text-slate-950 tracking-tight mt-2">
             SafeBreath Interactive Safety Logic Simulator
           </h3>
         </div>
@@ -331,25 +331,25 @@ export const PrecisionHardwareSimulator: React.FC = () => {
           <button
             type="button"
             onClick={() => setIsPlaying(!isPlaying)}
-            className="px-4 py-2 rounded-full text-xs font-semibold bg-white border border-black/[0.08] text-[#1D1D1F] hover:bg-black/5 flex items-center gap-2 transition-colors whitespace-nowrap min-h-[40px] cursor-pointer"
+            className="px-4 py-2 rounded-lg text-xs font-semibold bg-white border border-slate-200 text-slate-950 hover:bg-slate-100 flex items-center gap-2 transition-colors whitespace-nowrap min-h-[40px] cursor-pointer"
           >
-            {isPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5 fill-current text-emerald-600" />}
+            {isPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5 fill-current text-emerald-700" />}
             <span>{isPlaying ? 'Pause Simulation' : 'Resume Simulation'}</span>
           </button>
 
           <button
             type="button"
             onClick={() => setSoundEnabled(!soundEnabled)}
-            className={`px-4 py-2 rounded-full text-xs font-semibold flex items-center gap-2 border transition-colors whitespace-nowrap min-h-[40px] cursor-pointer ${
+            className={`px-4 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 border transition-colors whitespace-nowrap min-h-[40px] cursor-pointer ${
               soundEnabled
                 ? 'bg-amber-50 text-amber-900 border-amber-300'
-                : 'bg-white text-[#1D1D1F] border-black/[0.08] hover:bg-black/5'
+                : 'bg-white text-slate-950 border-slate-200 hover:bg-slate-100'
             }`}
           >
             {soundEnabled ? (
               <Volume2 className="w-3.5 h-3.5 text-amber-600" />
             ) : (
-              <VolumeX className="w-3.5 h-3.5 text-[#86868B]" />
+              <VolumeX className="w-3.5 h-3.5 text-slate-400" />
             )}
             <span>{soundEnabled ? 'Simulated Tone: ON' : 'Simulated Tone: MUTED'}</span>
           </button>
@@ -357,7 +357,7 @@ export const PrecisionHardwareSimulator: React.FC = () => {
           <button
             type="button"
             onClick={() => applyPreset('nominal')}
-            className="px-4 py-2 rounded-full text-xs font-semibold bg-[#1D1D1F] text-white hover:bg-black flex items-center gap-1.5 transition-colors whitespace-nowrap min-h-[40px] cursor-pointer"
+            className="px-4 py-2 rounded-lg text-xs font-semibold bg-slate-950 text-white hover:bg-slate-800 flex items-center gap-1.5 transition-colors whitespace-nowrap min-h-[40px] cursor-pointer"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             <span>Reset Baseline</span>
@@ -367,48 +367,48 @@ export const PrecisionHardwareSimulator: React.FC = () => {
 
       {/* Scenario Presets */}
       <div className="flex items-center gap-2 overflow-x-auto pb-1">
-        <span className="text-xs font-mono text-[#6E6E73] shrink-0 mr-1">
+        <span className="text-xs font-mono text-slate-500 shrink-0 mr-1">
           Test Scenarios:
         </span>
         <button
           type="button"
           onClick={() => applyPreset('nominal')}
-          className="px-3.5 py-1.5 rounded-full text-xs font-medium bg-white border border-black/[0.08] text-[#1D1D1F] hover:bg-black/5 whitespace-nowrap shrink-0 cursor-pointer"
+          className="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-white border border-slate-200 text-slate-950 hover:bg-slate-100 whitespace-nowrap shrink-0 cursor-pointer"
         >
           Nominal Baseline
         </button>
         <button
           type="button"
           onClick={() => applyPreset('lpg')}
-          className="px-3.5 py-1.5 rounded-full text-xs font-medium bg-white border border-rose-200 text-rose-700 hover:bg-rose-50 whitespace-nowrap shrink-0 cursor-pointer"
+          className="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-white border border-rose-200 text-rose-700 hover:bg-rose-50 whitespace-nowrap shrink-0 cursor-pointer"
         >
           LPG Leak (1,820 ppm)
         </button>
         <button
           type="button"
           onClick={() => applyPreset('co')}
-          className="px-3.5 py-1.5 rounded-full text-xs font-medium bg-white border border-rose-200 text-rose-700 hover:bg-rose-50 whitespace-nowrap shrink-0 cursor-pointer"
+          className="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-white border border-rose-200 text-rose-700 hover:bg-rose-50 whitespace-nowrap shrink-0 cursor-pointer"
         >
           CO Surge (86 ppm)
         </button>
         <button
           type="button"
           onClick={() => applyPreset('voc')}
-          className="px-3.5 py-1.5 rounded-full text-xs font-medium bg-white border border-amber-200 text-amber-700 hover:bg-amber-50 whitespace-nowrap shrink-0 cursor-pointer"
+          className="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-white border border-amber-200 text-amber-700 hover:bg-amber-50 whitespace-nowrap shrink-0 cursor-pointer"
         >
           MQ-135 Spike (510 ind.)
         </button>
         <button
           type="button"
           onClick={() => applyPreset('thermal')}
-          className="px-3.5 py-1.5 rounded-full text-xs font-medium bg-white border border-rose-200 text-rose-700 hover:bg-rose-50 whitespace-nowrap shrink-0 cursor-pointer"
+          className="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-white border border-rose-200 text-rose-700 hover:bg-rose-50 whitespace-nowrap shrink-0 cursor-pointer"
         >
           High Ambient Temp (48 °C)
         </button>
         <button
           type="button"
           onClick={() => applyPreset('fault')}
-          className="px-3.5 py-1.5 rounded-full text-xs font-medium bg-white border border-rose-200 text-rose-700 hover:bg-rose-50 whitespace-nowrap shrink-0 cursor-pointer"
+          className="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-white border border-rose-200 text-rose-700 hover:bg-rose-50 whitespace-nowrap shrink-0 cursor-pointer"
         >
           Inject Pin Fault
         </button>
@@ -417,16 +417,16 @@ export const PrecisionHardwareSimulator: React.FC = () => {
       {/* Main Console Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-5 items-start">
         {/* Left: Input Sliders */}
-        <div className="md:col-span-1 lg:col-span-4 bg-white rounded-2xl border border-black/[0.06] p-5 space-y-5 shadow-[0_2px_10px_rgba(0,0,0,0.02)]">
-          <div className="flex items-center justify-between pb-3 border-b border-black/[0.06] text-xs font-mono text-[#6E6E73]">
-            <span className="font-semibold text-[#1D1D1F]">Simulated Sensor Inputs</span>
+        <div className="md:col-span-1 lg:col-span-4 bg-white rounded-xl border border-slate-200 p-5 space-y-5">
+          <div className="flex items-center justify-between pb-3 border-b border-slate-200 text-xs font-mono text-slate-500">
+            <span className="font-semibold text-slate-950">Simulated Sensor Inputs</span>
             <span>2 Hz Logic Tick</span>
           </div>
 
           <div className="space-y-2">
             <div className="flex justify-between text-xs font-mono">
-              <span className="text-[#1D1D1F] font-semibold">ZE07-CO</span>
-              <span className={`font-bold tabular-nums ${coState === 'DANGER' ? 'text-rose-600' : coState === 'WARNING' ? 'text-amber-600' : 'text-emerald-700'}`}>
+              <span className="text-slate-950 font-semibold">ZE07-CO</span>
+              <span className={`font-bold tabular-nums ${coState === 'DANGER' ? 'text-rose-700' : coState === 'WARNING' ? 'text-amber-700' : 'text-emerald-700'}`}>
                 {coPpm} ppm
               </span>
             </div>
@@ -436,9 +436,9 @@ export const PrecisionHardwareSimulator: React.FC = () => {
               max="120"
               value={coPpm}
               onChange={(e) => updateCo(Number(e.target.value))}
-              className="w-full h-2 bg-[#F5F5F7] rounded-lg appearance-none cursor-pointer"
+              className="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer"
             />
-            <div className="flex justify-between text-[10px] font-mono text-[#86868B]">
+            <div className="flex justify-between text-[10px] font-mono text-slate-400">
               <span>0</span>
               <span>Warn: 35</span>
               <span>Danger: 70</span>
@@ -448,8 +448,8 @@ export const PrecisionHardwareSimulator: React.FC = () => {
 
           <div className="space-y-2">
             <div className="flex justify-between text-xs font-mono">
-              <span className="text-[#1D1D1F] font-semibold">MQ-135 (VOC Ind.)</span>
-              <span className={`font-bold tabular-nums ${vocState === 'DANGER' ? 'text-rose-600' : vocState === 'WARNING' ? 'text-amber-600' : 'text-sky-700'}`}>
+              <span className="text-slate-950 font-semibold">MQ-135 (VOC Ind.)</span>
+              <span className={`font-bold tabular-nums ${vocState === 'DANGER' ? 'text-rose-700' : vocState === 'WARNING' ? 'text-amber-700' : 'text-emerald-700'}`}>
                 {vocPpm} ind.
               </span>
             </div>
@@ -460,9 +460,9 @@ export const PrecisionHardwareSimulator: React.FC = () => {
               step="5"
               value={vocPpm}
               onChange={(e) => updateVoc(Number(e.target.value))}
-              className="w-full h-2 bg-[#F5F5F7] rounded-lg appearance-none cursor-pointer"
+              className="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer"
             />
-            <div className="flex justify-between text-[10px] font-mono text-[#86868B]">
+            <div className="flex justify-between text-[10px] font-mono text-slate-400">
               <span>10</span>
               <span>Warn: 200</span>
               <span>Danger: 400</span>
@@ -472,8 +472,8 @@ export const PrecisionHardwareSimulator: React.FC = () => {
 
           <div className="space-y-2">
             <div className="flex justify-between text-xs font-mono">
-              <span className="text-[#1D1D1F] font-semibold">MQ-6 (LPG)</span>
-              <span className={`font-bold tabular-nums ${lpgState === 'DANGER' ? 'text-rose-600' : lpgState === 'WARNING' ? 'text-amber-600' : 'text-amber-700'}`}>
+              <span className="text-slate-950 font-semibold">MQ-6 (LPG)</span>
+              <span className={`font-bold tabular-nums ${lpgState === 'DANGER' ? 'text-rose-700' : lpgState === 'WARNING' ? 'text-amber-700' : 'text-emerald-700'}`}>
                 {lpgPpm} ppm
               </span>
             </div>
@@ -484,9 +484,9 @@ export const PrecisionHardwareSimulator: React.FC = () => {
               step="25"
               value={lpgPpm}
               onChange={(e) => updateLpg(Number(e.target.value))}
-              className="w-full h-2 bg-[#F5F5F7] rounded-lg appearance-none cursor-pointer"
+              className="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer"
             />
-            <div className="flex justify-between text-[10px] font-mono text-[#86868B]">
+            <div className="flex justify-between text-[10px] font-mono text-slate-400">
               <span>50</span>
               <span>Warn: 500</span>
               <span>Danger: 1500</span>
@@ -494,11 +494,11 @@ export const PrecisionHardwareSimulator: React.FC = () => {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-4 pt-3 border-t border-black/[0.06]">
+          <div className="grid grid-cols-2 gap-4 pt-3 border-t border-slate-200">
             <div className="space-y-1.5">
               <div className="flex justify-between text-xs font-mono">
-                <span className="text-[#6E6E73]">Ambient Temp</span>
-                <span className="font-bold text-[#1D1D1F] tabular-nums">{tempC} °C</span>
+                <span className="text-slate-600">Ambient Temp</span>
+                <span className="font-bold text-slate-950 tabular-nums">{tempC} °C</span>
               </div>
               <input
                 type="range"
@@ -506,14 +506,14 @@ export const PrecisionHardwareSimulator: React.FC = () => {
                 max="60"
                 value={tempC}
                 onChange={(e) => updateTemp(Number(e.target.value))}
-                className="w-full h-2 bg-[#F5F5F7] rounded-lg appearance-none cursor-pointer"
+                className="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer"
               />
             </div>
 
             <div className="space-y-1.5">
               <div className="flex justify-between text-xs font-mono">
-                <span className="text-[#6E6E73]">Humidity</span>
-                <span className="font-bold text-[#1D1D1F] tabular-nums">{humidity} %</span>
+                <span className="text-slate-600">Humidity</span>
+                <span className="font-bold text-slate-950 tabular-nums">{humidity} %</span>
               </div>
               <input
                 type="range"
@@ -521,31 +521,31 @@ export const PrecisionHardwareSimulator: React.FC = () => {
                 max="95"
                 value={humidity}
                 onChange={(e) => setHumidity(Number(e.target.value))}
-                className="w-full h-2 bg-[#F5F5F7] rounded-lg appearance-none cursor-pointer"
+                className="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer"
               />
             </div>
           </div>
 
-          <div className="pt-3 border-t border-black/[0.06] space-y-2">
-            <span className="text-[11px] font-mono text-[#6E6E73] block">Fault Injection Scenarios</span>
+          <div className="pt-3 border-t border-slate-200 space-y-2">
+            <span className="text-[11px] font-mono text-slate-500 block">Fault Injection Scenarios</span>
 
-            <label className="flex items-center justify-between text-xs text-[#1D1D1F] p-2.5 rounded-xl bg-[#F5F5F7] border border-black/[0.04] cursor-pointer">
+            <label className="flex items-center justify-between text-xs text-slate-950 p-2.5 rounded-lg bg-slate-50 border border-slate-200 cursor-pointer">
               <span>Simulate MQ-6 Open Circuit</span>
               <input
                 type="checkbox"
                 checked={sensorFault}
                 onChange={(e) => setSensorFault(e.target.checked)}
-                className="rounded text-emerald-600"
+                className="rounded text-emerald-700"
               />
             </label>
 
-            <label className="flex items-center justify-between text-xs text-[#1D1D1F] p-2.5 rounded-xl bg-[#F5F5F7] border border-black/[0.04] cursor-pointer">
+            <label className="flex items-center justify-between text-xs text-slate-950 p-2.5 rounded-lg bg-slate-50 border border-slate-200 cursor-pointer">
               <span>Simulate Stale UART (&gt;3500 ms)</span>
               <input
                 type="checkbox"
                 checked={staleTimeout}
                 onChange={(e) => setStaleTimeout(e.target.checked)}
-                className="rounded text-emerald-600"
+                className="rounded text-emerald-700"
               />
             </label>
           </div>
@@ -553,17 +553,17 @@ export const PrecisionHardwareSimulator: React.FC = () => {
 
         {/* Center: Simulated 1.3" ST7789 IPS Preview, 5x TTP223 Touch Keys & Simulated Buzzer Decision */}
         <div className="md:col-span-1 lg:col-span-5 space-y-5">
-          <div className="bg-white rounded-2xl border border-black/[0.06] p-5 space-y-3.5 shadow-[0_2px_10px_rgba(0,0,0,0.02)]">
-            <div className="flex items-center justify-between text-xs font-mono text-[#6E6E73] pb-2 border-b border-black/[0.06]">
-              <span className="flex items-center gap-2 text-[#1D1D1F] font-semibold">
+          <div className="bg-white rounded-xl border border-slate-200 p-5 space-y-3.5">
+            <div className="flex items-center justify-between text-xs font-mono text-slate-500 pb-2 border-b border-slate-200">
+              <span className="flex items-center gap-2 text-slate-950 font-semibold">
                 <SafeBreathShieldSymbol size={16} />
                 1.3&quot; ST7789 IPS Preview (240&times;240 SPI)
               </span>
-              <span className="text-[11px] font-mono text-sky-700 font-semibold">{ipsPageLabels[ipsPage]}</span>
+              <span className="text-[11px] font-mono text-slate-700 font-semibold">{ipsPageLabels[ipsPage]}</span>
             </div>
 
             {/* Simulated ST7789 RGB565 IPS Canvas */}
-            <div className="bg-[#090D16] rounded-xl p-4 font-mono text-xs text-slate-100 min-h-[205px] flex flex-col justify-between border-2 border-slate-800 shadow-inner">
+            <div className="bg-[#090d14] rounded-xl p-4 font-mono text-xs text-slate-100 min-h-[205px] flex flex-col justify-between border border-slate-800 shadow-inner">
               <div className="flex items-center justify-between border-b border-white/10 pb-1.5 text-[11px]">
                 <span className="font-bold tracking-wider text-emerald-400">SAFEBREATH F3.0</span>
                 <div className="flex items-center gap-1.5">
@@ -572,7 +572,7 @@ export const PrecisionHardwareSimulator: React.FC = () => {
                       ACK/MUTED
                     </span>
                   )}
-                  <span className="text-[10px] text-sky-300">ST7789 SIM</span>
+                  <span className="text-[10px] text-slate-300">ST7789 SIM</span>
                 </div>
               </div>
 
@@ -587,7 +587,7 @@ export const PrecisionHardwareSimulator: React.FC = () => {
                   <div className="text-center py-3 text-amber-300 font-bold space-y-1 bg-amber-950/40 rounded-lg border border-amber-500/40">
                     <div className="text-sm text-amber-400">*** COMM TIMEOUT ***</div>
                     <div className="text-[11px]">DATA AGE &gt; 3500 MS</div>
-                    <div className="text-[10px] text-sky-300">WAITING NANO UART0...</div>
+                    <div className="text-[10px] text-slate-300">WAITING NANO UART0...</div>
                   </div>
                 ) : ipsPage === 0 ? (
                   <div className="grid grid-cols-3 gap-2 text-center">
@@ -597,10 +597,10 @@ export const PrecisionHardwareSimulator: React.FC = () => {
                           ? 'bg-rose-600 text-white border-rose-400 font-bold'
                           : coState === 'WARNING'
                           ? 'bg-amber-500/20 text-amber-200 border-amber-400/50'
-                          : 'bg-slate-900 border-sky-500/30'
+                          : 'bg-slate-900 border-slate-700'
                       }`}
                     >
-                      <div className={`text-[9px] ${coState === 'DANGER' ? 'text-rose-100' : 'text-sky-400'}`}>CO ppm</div>
+                      <div className={`text-[9px] ${coState === 'DANGER' ? 'text-rose-100' : 'text-slate-400'}`}>CO ppm</div>
                       <div className="text-base font-bold tabular-nums">{coPpm}</div>
                     </div>
 
@@ -623,10 +623,10 @@ export const PrecisionHardwareSimulator: React.FC = () => {
                           ? 'bg-rose-600 text-white border-rose-400 font-bold'
                           : lpgState === 'WARNING'
                           ? 'bg-amber-500/20 text-amber-200 border-amber-400/50'
-                          : 'bg-slate-900 border-amber-500/30'
+                          : 'bg-slate-900 border-slate-700'
                       }`}
                     >
-                      <div className={`text-[9px] ${lpgState === 'DANGER' ? 'text-rose-100' : 'text-amber-400'}`}>LPG ppm</div>
+                      <div className={`text-[9px] ${lpgState === 'DANGER' ? 'text-rose-100' : 'text-slate-400'}`}>LPG ppm</div>
                       <div className="text-base font-bold tabular-nums">{lpgPpm}</div>
                     </div>
                   </div>
@@ -636,15 +636,15 @@ export const PrecisionHardwareSimulator: React.FC = () => {
                       className={`p-2.5 rounded-lg border ${
                         tempState === 'DANGER'
                           ? 'bg-rose-600 text-white border-rose-400'
-                          : 'bg-slate-900 border-rose-500/30'
+                          : 'bg-slate-900 border-slate-700'
                       }`}
                     >
-                      <div className="text-[9px] text-rose-300">DHT22 TEMP (&plusmn;0.5&deg;C)</div>
+                      <div className="text-[9px] text-slate-300">DHT22 TEMP (&plusmn;0.5&deg;C)</div>
                       <div className="text-lg font-bold tabular-nums mt-0.5">{tempC}.0 &deg;C</div>
                       <div className="text-[9px] text-slate-400">Latch &ge; 45&deg;C</div>
                     </div>
-                    <div className="p-2.5 rounded-lg border bg-slate-900 border-indigo-500/30">
-                      <div className="text-[9px] text-indigo-300">DHT22 RH (&plusmn;2%)</div>
+                    <div className="p-2.5 rounded-lg border bg-slate-900 border-slate-700">
+                      <div className="text-[9px] text-slate-300">DHT22 RH (&plusmn;2%)</div>
                       <div className="text-lg font-bold tabular-nums mt-0.5">{humidity}.0 %</div>
                       <div className="text-[9px] text-slate-400">Nano D2 Single-Wire</div>
                     </div>
@@ -653,7 +653,7 @@ export const PrecisionHardwareSimulator: React.FC = () => {
                   <div className="rounded-lg bg-slate-900 border border-white/10 p-2.5 space-y-1 text-[10px]">
                     <div className="flex justify-between">
                       <span className="text-slate-400">ST7789 SPI:</span>
-                      <span className="text-sky-300">SCK18 MOSI19 DC14 RST21</span>
+                      <span className="text-slate-200">SCK18 MOSI19 DC14 RST21</span>
                     </div>
                     <div className="flex justify-between">
                       <span className="text-slate-400">5x TTP223:</span>
@@ -661,7 +661,7 @@ export const PrecisionHardwareSimulator: React.FC = () => {
                     </div>
                     <div className="flex justify-between">
                       <span className="text-slate-400">UART0 / 1 / 2:</span>
-                      <span className="text-amber-300">1/3 · 22/23 · 16/17</span>
+                      <span className="text-slate-200">1/3 · 22/23 · 16/17</span>
                     </div>
                   </div>
                 )}
@@ -687,8 +687,8 @@ export const PrecisionHardwareSimulator: React.FC = () => {
 
             {/* Interactive 5x TTP223 Capacitive Touch Keypad (F3.0 Active-HIGH w/ Internal Pulldowns) */}
             <div className="pt-1 space-y-2">
-              <div className="flex items-center justify-between text-[11px] font-mono text-[#6E6E73]">
-                <span className="flex items-center gap-1.5 font-semibold text-[#1D1D1F]">
+              <div className="flex items-center justify-between text-[11px] font-mono text-slate-500">
+                <span className="flex items-center gap-1.5 font-semibold text-slate-950">
                   <Fingerprint className="w-3.5 h-3.5 text-emerald-700" />
                   5x TTP223 Buttons
                 </span>
@@ -699,88 +699,88 @@ export const PrecisionHardwareSimulator: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => handleTouchKey('UP')}
-                  className="flex flex-col items-center justify-center py-2 px-1 rounded-xl bg-[#F5F5F7] hover:bg-black/[0.06] border border-black/[0.08] text-[#1D1D1F] transition-colors cursor-pointer"
+                  className="flex flex-col items-center justify-center py-2 px-1 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-950 transition-colors cursor-pointer"
                   title="TTP223 UP -> GPIO 25"
                 >
                   <ChevronUp className="w-3.5 h-3.5" />
                   <span className="text-[9px] font-mono font-bold mt-0.5">UP</span>
-                  <span className="text-[8px] font-mono text-[#86868B]">G25</span>
+                  <span className="text-[8px] font-mono text-slate-400">G25</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => handleTouchKey('DOWN')}
-                  className="flex flex-col items-center justify-center py-2 px-1 rounded-xl bg-[#F5F5F7] hover:bg-black/[0.06] border border-black/[0.08] text-[#1D1D1F] transition-colors cursor-pointer"
+                  className="flex flex-col items-center justify-center py-2 px-1 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-950 transition-colors cursor-pointer"
                   title="TTP223 DOWN -> GPIO 26"
                 >
                   <ChevronDown className="w-3.5 h-3.5" />
                   <span className="text-[9px] font-mono font-bold mt-0.5">DOWN</span>
-                  <span className="text-[8px] font-mono text-[#86868B]">G26</span>
+                  <span className="text-[8px] font-mono text-slate-400">G26</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => handleTouchKey('LEFT')}
-                  className="flex flex-col items-center justify-center py-2 px-1 rounded-xl bg-[#F5F5F7] hover:bg-black/[0.06] border border-black/[0.08] text-[#1D1D1F] transition-colors cursor-pointer"
+                  className="flex flex-col items-center justify-center py-2 px-1 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-950 transition-colors cursor-pointer"
                   title="TTP223 LEFT -> GPIO 27"
                 >
                   <ChevronLeft className="w-3.5 h-3.5" />
                   <span className="text-[9px] font-mono font-bold mt-0.5">LEFT</span>
-                  <span className="text-[8px] font-mono text-[#86868B]">G27</span>
+                  <span className="text-[8px] font-mono text-slate-400">G27</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => handleTouchKey('RIGHT')}
-                  className="flex flex-col items-center justify-center py-2 px-1 rounded-xl bg-[#F5F5F7] hover:bg-black/[0.06] border border-black/[0.08] text-[#1D1D1F] transition-colors cursor-pointer"
+                  className="flex flex-col items-center justify-center py-2 px-1 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-950 transition-colors cursor-pointer"
                   title="TTP223 RIGHT -> GPIO 32"
                 >
                   <ChevronRight className="w-3.5 h-3.5" />
                   <span className="text-[9px] font-mono font-bold mt-0.5">RIGHT</span>
-                  <span className="text-[8px] font-mono text-[#86868B]">G32</span>
+                  <span className="text-[8px] font-mono text-slate-400">G32</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => handleTouchKey('SELECT')}
-                  className={`flex flex-col items-center justify-center py-2 px-1 rounded-xl border transition-colors cursor-pointer ${
+                  className={`flex flex-col items-center justify-center py-2 px-1 rounded-lg border transition-colors cursor-pointer ${
                     sirenMuted && isAlarmActive
                       ? 'bg-amber-50 border-amber-300 text-amber-900'
-                      : 'bg-[#F5F5F7] hover:bg-black/[0.06] border-black/[0.08] text-[#1D1D1F]'
+                      : 'bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-950'
                   }`}
                   title="TTP223 SELECT -> GPIO 33"
                 >
                   <Check className="w-3.5 h-3.5 text-emerald-700" />
                   <span className="text-[9px] font-mono font-bold mt-0.5">SELECT</span>
-                  <span className="text-[8px] font-mono text-[#86868B]">G33</span>
+                  <span className="text-[8px] font-mono text-slate-400">G33</span>
                 </button>
               </div>
             </div>
           </div>
 
           <div
-            className={`rounded-2xl border p-5 space-y-2.5 transition-colors shadow-[0_2px_10px_rgba(0,0,0,0.02)] ${
+            className={`rounded-xl border p-5 space-y-2.5 transition-colors ${
               isAlarmActive || isFaultActive
                 ? 'bg-rose-50 border-rose-300 text-rose-950'
                 : isWarnOrStaleActive
                 ? 'bg-amber-50 border-amber-300 text-amber-950'
-                : 'bg-white border-black/[0.06] text-[#1D1D1F]'
+                : 'bg-white border-slate-200 text-slate-950'
             }`}
           >
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-3">
                 <div
-                  className={`w-10 h-10 rounded-xl flex items-center justify-center border shrink-0 ${
+                  className={`w-10 h-10 rounded-lg flex items-center justify-center border shrink-0 ${
                     isAlarmActive || isFaultActive
                       ? 'bg-rose-600 text-white border-rose-700'
                       : isWarnOrStaleActive
                       ? 'bg-amber-500 text-white border-amber-600'
-                      : 'bg-[#F5F5F7] text-[#1D1D1F] border-black/[0.06]'
+                      : 'bg-slate-50 text-slate-950 border-slate-200'
                   }`}
                 >
                   <Volume2 className="w-5 h-5" />
                 </div>
                 <div>
-                  <div className="text-[11px] font-mono text-[#6E6E73]">
+                  <div className="text-[11px] font-mono text-slate-500">
                     Simulated Safety Decision · Browser Audio Preview
                   </div>
-                  <h4 className="font-bold text-sm text-[#1D1D1F]">
+                  <h4 className="font-bold text-sm text-slate-950">
                     {sirenMuted && isAlarmActive
                       ? 'Simulated Siren Silenced (TTP223 SELECT)'
                       : isAlarmActive
@@ -797,26 +797,26 @@ export const PrecisionHardwareSimulator: React.FC = () => {
               </div>
 
               <span
-                className={`text-[11px] font-mono font-bold px-2.5 py-1 rounded-full border whitespace-nowrap shrink-0 ${
+                className={`text-[11px] font-mono font-bold px-2.5 py-1 rounded-md border whitespace-nowrap shrink-0 ${
                   isAlarmActive || isFaultActive
                     ? 'bg-rose-100 text-rose-800 border-rose-300'
                     : isWarnOrStaleActive
                     ? 'bg-amber-100 text-amber-800 border-amber-300'
-                    : 'bg-[#F5F5F7] text-[#6E6E73] border-black/[0.06]'
+                    : 'bg-slate-100 text-slate-600 border-slate-200'
                 }`}
               >
                 {overallState}
               </span>
             </div>
 
-            <p className="text-xs font-mono text-[#6E6E73]">{hazardReason}</p>
+            <p className="text-xs font-mono text-slate-600">{hazardReason}</p>
           </div>
         </div>
 
         {/* Right: Explicitly Labeled Simulated Previews & Real CRC-16-CCITT */}
         <div className="md:col-span-2 lg:col-span-3 space-y-4">
           {isAlarmActive ? (
-            <div className="bg-rose-50 rounded-2xl border-2 border-rose-300 p-4 space-y-2">
+            <div className="bg-rose-50 rounded-xl border-2 border-rose-300 p-4 space-y-2">
               <div className="flex items-center justify-between text-[11px] font-mono text-rose-800">
                 <span className="flex items-center gap-1.5 font-bold">
                   <SafeBreathShieldSymbol size={15} />
@@ -831,53 +831,53 @@ export const PrecisionHardwareSimulator: React.FC = () => {
               </div>
             </div>
           ) : (
-            <div className="bg-white rounded-2xl border border-black/[0.06] p-4 space-y-1.5 text-xs text-[#6E6E73] shadow-[0_2px_10px_rgba(0,0,0,0.02)]">
+            <div className="bg-white rounded-xl border border-slate-200 p-4 space-y-1.5 text-xs text-slate-600">
               <div className="flex items-center justify-between font-mono text-[11px]">
-                <span className="text-[#1D1D1F] font-semibold">Notification Preview</span>
-                <span className="text-[#86868B]">Idle</span>
+                <span className="text-slate-950 font-semibold">Notification Preview</span>
+                <span className="text-slate-400">Idle</span>
               </div>
-              <p className="text-[11px] text-[#6E6E73] leading-relaxed">
+              <p className="text-[11px] text-slate-600 leading-relaxed">
                 Displays a sample Android notification card when simulated inputs cross danger thresholds (FCM client support requires backend push integration).
               </p>
             </div>
           )}
 
-          <div className="bg-white rounded-2xl border border-black/[0.06] p-4 space-y-2 font-mono text-xs shadow-[0_2px_10px_rgba(0,0,0,0.02)]">
-            <div className="flex items-center justify-between pb-2 border-b border-black/[0.06] text-[11px] text-[#6E6E73]">
-              <span className="flex items-center gap-1.5 font-semibold text-[#1D1D1F]">
-                <HardDrive className="w-3.5 h-3.5 text-amber-600" />
+          <div className="bg-white rounded-xl border border-slate-200 p-4 space-y-2 font-mono text-xs">
+            <div className="flex items-center justify-between pb-2 border-b border-slate-200 text-[11px] text-slate-500">
+              <span className="flex items-center gap-1.5 font-semibold text-slate-950">
+                <HardDrive className="w-3.5 h-3.5 text-slate-600" />
                 Simulated Local Log
               </span>
-              <span className="text-[#6E6E73]">CRC-16-CCITT</span>
+              <span className="text-slate-500">CRC-16-CCITT</span>
             </div>
 
-            <div className="bg-[#F5F5F7] text-[#1D1D1F] rounded-xl p-3 h-32 overflow-y-auto font-mono text-[9px] space-y-1 leading-tight border border-black/[0.04]">
+            <div className="bg-slate-50 text-slate-900 rounded-lg p-3 h-32 overflow-y-auto font-mono text-[9px] space-y-1 leading-tight border border-slate-200">
               {csvLogs.map((row, idx) => (
                 <div
                   key={idx}
-                  className={idx === 0 ? 'text-[#6E6E73] font-bold border-b border-black/[0.06] pb-0.5' : ''}
+                  className={idx === 0 ? 'text-slate-500 font-bold border-b border-slate-200 pb-0.5' : ''}
                 >
                   {row}
                 </div>
               ))}
             </div>
 
-            <div className="text-[10px] text-[#86868B] flex justify-between pt-0.5">
+            <div className="text-[10px] text-slate-500 flex justify-between pt-0.5">
               <span>Example SD_MMC Row</span>
               <span className="tabular-nums">Seq #{sequenceId}</span>
             </div>
           </div>
 
-          <div className="bg-white rounded-2xl border border-black/[0.06] p-4 space-y-2 font-mono text-xs shadow-[0_2px_10px_rgba(0,0,0,0.02)]">
-            <div className="flex items-center justify-between pb-2 border-b border-black/[0.06] text-[11px] text-[#6E6E73]">
-              <span className="flex items-center gap-1.5 font-semibold text-[#1D1D1F]">
-                <Wifi className="w-3.5 h-3.5 text-sky-600" />
+          <div className="bg-white rounded-xl border border-slate-200 p-4 space-y-2 font-mono text-xs">
+            <div className="flex items-center justify-between pb-2 border-b border-slate-200 text-[11px] text-slate-500">
+              <span className="flex items-center gap-1.5 font-semibold text-slate-950">
+                <Wifi className="w-3.5 h-3.5 text-emerald-700" />
                 Example API Payload
               </span>
-              <span className="text-[#6E6E73] font-semibold">Preview JSON</span>
+              <span className="text-slate-500 font-semibold">Preview JSON</span>
             </div>
 
-            <pre className="bg-[#F5F5F7] border border-black/[0.04] rounded-xl p-2.5 text-[9px] text-[#1D1D1F] overflow-x-auto leading-relaxed">
+            <pre className="bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-[9px] text-slate-900 overflow-x-auto leading-relaxed">
 {`{
   "seq_id": ${sequenceId},
   "co_ppm": ${coPpm},

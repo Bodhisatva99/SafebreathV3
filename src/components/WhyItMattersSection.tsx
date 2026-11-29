@@ -15,7 +15,6 @@ interface EvidenceItem {
   shortSummary: string;
   methodologyDetails: string;
   safeBreathConnection: string;
-  accentColor: string;
 }
 
 interface WhyItMattersSectionProps {
@@ -46,7 +45,6 @@ export const WhyItMattersSection: React.FC<WhyItMattersSectionProps> = ({
         'The Global Burden of Disease (GBD) 2021 analysis (PMID 37813118) modeled cause-specific mortality for unintentional carbon monoxide poisoning across 204 countries and territories, estimating 28,900 global deaths (95% UI: 21,700–32,800) in 2021.',
       safeBreathConnection:
         'SafeBreath tracks CO continuously using a Winsen ZE07 electrochemical module (0–500 ppm, 0.1 ppm resolution, T90 <= 60 s response), driving an offline local buzzer within < 10 ms MCU decision target.',
-      accentColor: 'text-sky-700',
     },
     {
       id: 'voc-indoor',
@@ -56,9 +54,8 @@ export const WhyItMattersSection: React.FC<WhyItMattersSectionProps> = ({
       metricValue: 'Multi-Chemical',
       metricLabel: 'WHO Qualitative Indoor Air Framework',
       yearAndScope: 'WHO Indoor Air Quality Guidelines',
-      sourceName: 'World Health Organization (WHO) Indoor Air Quality',
-      sourceUrl:
-        'https://www.who.int/teams/environment-climate-change-and-health/air-quality-energy-and-health/air-quality/indoor-air-quality',
+      sourceName: 'WHO Guidelines for Indoor Air Quality: Selected Pollutants',
+      sourceUrl: 'https://www.who.int/publications/i/item/9789289002134',
       verifiedStatus: 'Toxicological Profile',
       shortSummary:
         'Chemical vapors (benzene, formaldehyde, toluene, ammonia) emitted from solvents, adhesives, coatings, and indoor combustion.',
@@ -66,7 +63,6 @@ export const WhyItMattersSection: React.FC<WhyItMattersSectionProps> = ({
         'WHO documents that indoor organic vapor exposure contributes to respiratory irritation and systemic illness. Because indoor air comprises mixtures rather than a single gas, WHO assesses individual chemicals qualitatively rather than reporting a single global death tally.',
       safeBreathConnection:
         'SafeBreath uses an MQ-135 SnO2 element across RL = 1.0 kΩ as a broad-response air-quality & solvent vapor trend indicator relative to a clean-air baseline (not a compound-specific lab analyzer).',
-      accentColor: 'text-emerald-700',
     },
     {
       id: 'lpg-gas',
@@ -85,7 +81,6 @@ export const WhyItMattersSection: React.FC<WhyItMattersSectionProps> = ({
         'When leaked LPG reaches the Lower Explosive Limit (approx. 1.8–2.1% in air), a minor electrical spark triggers deflagration. Continuous leak monitoring provides early warning prior to reaching explosive concentrations.',
       safeBreathConnection:
         'SafeBreath integrates an MQ-6 heated SnO2 sensor (300–10,000 ppm datasheet span) conditioned over >= 48 hours to alert occupants to propane/isobutane accumulation below explosive limits.',
-      accentColor: 'text-amber-700',
     },
     {
       id: 'household-air-pollution',
@@ -104,7 +99,6 @@ export const WhyItMattersSection: React.FC<WhyItMattersSectionProps> = ({
         'WHO estimates household air pollution contributed to 2.9 million deaths in 2021 across cardiovascular and respiratory diseases, underscoring the need for accessible indoor environmental visibility.',
       safeBreathConnection:
         'SafeBreath delivers continuous indoor gas telemetry and preserves historical incident logs so occupants can ventilate and isolate combustion leaks early.',
-      accentColor: 'text-indigo-700',
     },
     {
       id: 'combined-air-pollution',
@@ -123,7 +117,6 @@ export const WhyItMattersSection: React.FC<WhyItMattersSectionProps> = ({
         'Synthesizing monitoring stations and epidemiological models, WHO attributes 6.7 million premature deaths annually to combined outdoor and indoor air pollution exposure.',
       safeBreathConnection:
         'SafeBreath serves as an edge-first gas & ambient monitoring node with local offline alarms and auditable cloud records.',
-      accentColor: 'text-slate-700',
     },
     {
       id: 'burns-and-fire',
@@ -142,7 +135,6 @@ export const WhyItMattersSection: React.FC<WhyItMattersSectionProps> = ({
         'According to the updated WHO Burns Fact Sheet (Oct 21, 2026), an estimated 163,000 deaths occurred globally in 2023 due to exposure to fire, heat, and hot substances.',
       safeBreathConnection:
         'SafeBreath monitors ambient temperature (±0.5 °C via DHT22) alongside MQ-6 combustible gas sensing as an auxiliary heat indicator—not as a certified standalone fire detector.',
-      accentColor: 'text-rose-700',
     },
   ];
 
@@ -158,53 +150,53 @@ export const WhyItMattersSection: React.FC<WhyItMattersSectionProps> = ({
         <>
           {/* Header */}
           <div className="max-w-3xl space-y-3">
-            <div className="text-sm font-medium text-emerald-700">
+            <div className="text-xs font-mono font-semibold uppercase tracking-wider text-emerald-700">
               Scientific Rationale · WHO &amp; GBD Data
             </div>
 
-            <h2 className="text-3xl sm:text-4xl lg:text-[44px] font-bold tracking-tight text-[#1D1D1F] leading-[1.08] text-balance">
+            <h2 className="text-3xl sm:text-4xl lg:text-[42px] font-bold tracking-tight text-slate-950 leading-[1.08] text-balance">
               Verified public health evidence behind multi-gas monitoring.
             </h2>
 
-            <p className="text-[#6E6E73] text-sm sm:text-base leading-relaxed">
-              Atmospheric safety requires distinguishing cause-specific acute gas toxicities from broader household air pollution and burn mortality, grounded in empirical studies from the <strong className="text-[#1D1D1F]">World Health Organization</strong> and <strong className="text-[#1D1D1F]">GBD 2021 (PMID 37813118)</strong>.
+            <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
+              Atmospheric safety requires distinguishing cause-specific acute gas toxicities from broader household air pollution and burn mortality, grounded in empirical studies from the <strong className="text-slate-950">World Health Organization</strong> and <strong className="text-slate-950">GBD 2021 (PMID 37813118)</strong>.
             </p>
           </div>
 
           {/* KPI Grid */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-            <div className="p-7 sm:p-8 rounded-[24px] bg-white border border-black/[0.06] space-y-2 shadow-[0_2px_12px_rgba(0,0,0,0.02)]">
-              <div className="text-xs font-mono font-semibold text-sky-700">
+            <div className="p-7 rounded-2xl bg-white border border-slate-200 space-y-2">
+              <div className="text-xs font-mono font-semibold text-emerald-700">
                 Cause-Specific · GBD 2021
               </div>
-              <div className="text-3xl sm:text-4xl font-bold font-mono text-[#1D1D1F] tabular-nums">
+              <div className="text-3xl sm:text-4xl font-bold font-mono text-slate-950 tabular-nums">
                 28,900
               </div>
-              <p className="text-xs text-[#6E6E73] leading-relaxed">
+              <p className="text-xs text-slate-600 leading-relaxed">
                 Annual deaths from unintentional carbon monoxide poisoning globally (95% UI: 21,700–32,800; PMID 37813118). Tracked by ZE07-CO.
               </p>
             </div>
 
-            <div className="p-7 sm:p-8 rounded-[24px] bg-white border border-black/[0.06] space-y-2 shadow-[0_2px_12px_rgba(0,0,0,0.02)]">
-              <div className="text-xs font-mono font-semibold text-emerald-700">
+            <div className="p-7 rounded-2xl bg-white border border-slate-200 space-y-2">
+              <div className="text-xs font-mono font-semibold text-slate-600">
                 Household Exposure · WHO (2021)
               </div>
-              <div className="text-3xl sm:text-4xl font-bold font-mono text-[#1D1D1F] tabular-nums">
+              <div className="text-3xl sm:text-4xl font-bold font-mono text-slate-950 tabular-nums">
                 2.9 Million
               </div>
-              <p className="text-xs text-[#6E6E73] leading-relaxed">
+              <p className="text-xs text-slate-600 leading-relaxed">
                 Annual deaths linked to household air pollution worldwide, underscoring the urgency of accessible indoor monitoring.
               </p>
             </div>
 
-            <div className="p-7 sm:p-8 rounded-[24px] bg-white border border-black/[0.06] space-y-2 shadow-[0_2px_12px_rgba(0,0,0,0.02)]">
-              <div className="text-xs font-mono font-semibold text-rose-700">
+            <div className="p-7 rounded-2xl bg-white border border-slate-200 space-y-2">
+              <div className="text-xs font-mono font-semibold text-slate-600">
                 Fire &amp; Heat Burns · WHO (2023 Est.)
               </div>
-              <div className="text-3xl sm:text-4xl font-bold font-mono text-[#1D1D1F] tabular-nums">
+              <div className="text-3xl sm:text-4xl font-bold font-mono text-slate-950 tabular-nums">
                 ~163,000
               </div>
-              <p className="text-xs text-[#6E6E73] leading-relaxed">
+              <p className="text-xs text-slate-600 leading-relaxed">
                 Estimated global deaths in 2023 from fire, heat and hot substances (WHO Oct 2026 fact sheet), supporting early LPG leak &amp; ambient tracking.
               </p>
             </div>
@@ -214,12 +206,12 @@ export const WhyItMattersSection: React.FC<WhyItMattersSectionProps> = ({
 
       {/* Filter Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex flex-wrap items-center gap-1 p-1 bg-white rounded-full border border-black/[0.08] w-full sm:w-auto">
+        <div className="flex flex-wrap items-center gap-1 p-1 bg-white rounded-lg border border-slate-200 w-full sm:w-auto">
           <button
             type="button"
             onClick={() => setActiveFilter('all')}
-            className={`px-4 py-1.5 text-xs font-semibold rounded-full transition-colors cursor-pointer ${
-              activeFilter === 'all' ? 'bg-[#1D1D1F] text-white' : 'text-[#6E6E73] hover:text-[#1D1D1F]'
+            className={`px-3.5 py-1.5 text-xs font-semibold rounded-md transition-colors cursor-pointer ${
+              activeFilter === 'all' ? 'bg-slate-950 text-white' : 'text-slate-600 hover:text-slate-950'
             }`}
           >
             All Evidence ({evidenceData.length})
@@ -227,8 +219,8 @@ export const WhyItMattersSection: React.FC<WhyItMattersSectionProps> = ({
           <button
             type="button"
             onClick={() => setActiveFilter('direct')}
-            className={`px-4 py-1.5 text-xs font-semibold rounded-full transition-colors cursor-pointer ${
-              activeFilter === 'direct' ? 'bg-[#1D1D1F] text-white' : 'text-[#6E6E73] hover:text-[#1D1D1F]'
+            className={`px-3.5 py-1.5 text-xs font-semibold rounded-md transition-colors cursor-pointer ${
+              activeFilter === 'direct' ? 'bg-slate-950 text-white' : 'text-slate-600 hover:text-slate-950'
             }`}
           >
             Monitored Gases
@@ -236,42 +228,46 @@ export const WhyItMattersSection: React.FC<WhyItMattersSectionProps> = ({
           <button
             type="button"
             onClick={() => setActiveFilter('broader')}
-            className={`px-4 py-1.5 text-xs font-semibold rounded-full transition-colors cursor-pointer ${
-              activeFilter === 'broader' ? 'bg-[#1D1D1F] text-white' : 'text-[#6E6E73] hover:text-[#1D1D1F]'
+            className={`px-3.5 py-1.5 text-xs font-semibold rounded-md transition-colors cursor-pointer ${
+              activeFilter === 'broader' ? 'bg-slate-950 text-white' : 'text-slate-600 hover:text-slate-950'
             }`}
           >
             Broader Burden
           </button>
         </div>
 
-        <div className="text-xs text-[#6E6E73] font-mono flex items-center gap-1.5">
-          <Info className="w-3.5 h-3.5 text-[#86868B] shrink-0" />
+        <div className="text-xs text-slate-500 font-mono flex items-center gap-1.5">
+          <Info className="w-3.5 h-3.5 text-slate-400 shrink-0" />
           <span>Expand any record for methodology and peer-reviewed source links</span>
         </div>
       </div>
 
       {/* Evidence Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
         {filteredItems.map((item) => {
           const isExpanded = expandedId === item.id;
           return (
             <div
               key={item.id}
-              className={`rounded-[24px] border transition-colors bg-white p-6 sm:p-7 flex flex-col justify-between shadow-[0_2px_12px_rgba(0,0,0,0.02)] ${
-                isExpanded ? 'border-emerald-600' : 'border-black/[0.06]'
+              className={`rounded-2xl border transition-colors bg-white p-6 flex flex-col justify-between ${
+                isExpanded ? 'border-emerald-700' : 'border-slate-200'
               }`}
             >
               <div className="space-y-4">
                 <div className="flex items-center justify-between text-[11px] font-mono">
-                  <span className={`font-bold uppercase tracking-wider ${item.accentColor}`}>
+                  <span
+                    className={`font-bold uppercase tracking-wider ${
+                      item.category === 'direct-hazard' ? 'text-emerald-700' : 'text-slate-600'
+                    }`}
+                  >
                     {item.categoryLabel}
                   </span>
                   <span className="text-slate-500">{item.verifiedStatus}</span>
                 </div>
 
                 <div>
-                  <h3 className="text-lg font-bold text-slate-900 tracking-tight">{item.hazardName}</h3>
-                  <div className="mt-2 text-2xl sm:text-3xl font-extrabold font-mono text-slate-900 tabular-nums">
+                  <h3 className="text-lg font-bold text-slate-950 tracking-tight">{item.hazardName}</h3>
+                  <div className="mt-2 text-2xl sm:text-3xl font-extrabold font-mono text-slate-950 tabular-nums">
                     {item.metricValue}
                   </div>
                   <div className="text-xs font-medium text-slate-500 mt-1">{item.metricLabel}</div>

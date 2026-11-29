@@ -117,29 +117,29 @@ export const ValidationReadinessSection: React.FC = () => {
       : VALIDATION_PROTOCOLS.filter((item) => item.category === filter);
 
   return (
-    <div id="validation-matrix" className="scroll-mt-20 bg-white rounded-[28px] border border-black/[0.06] p-6 sm:p-8 space-y-6">
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-5 border-b border-black/[0.06]">
+    <div id="validation-matrix" className="scroll-mt-20 bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 space-y-6">
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-5 border-b border-slate-200">
         <div className="space-y-1.5 max-w-2xl">
           <div className="flex items-center gap-2 text-xs font-mono font-semibold text-amber-700">
             <ClipboardCheck className="w-4 h-4 shrink-0" />
             <span>Quality Assurance · Bench Verification Matrix</span>
           </div>
-          <h3 className="text-xl sm:text-2xl font-bold text-[#1D1D1F] tracking-tight">
+          <h3 className="text-xl sm:text-2xl font-bold text-slate-950 tracking-tight">
             10-Point Physical Proof &amp; Bench Test Protocol
           </h3>
-          <p className="text-xs sm:text-sm text-[#6E6E73] leading-relaxed">
+          <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
             Every threshold and timing specification above separates datasheet ratings from physical bench verification. Protocols below track calibration runs and enclosure acoustic certification milestones.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-1 p-1 bg-[#F5F5F7] rounded-full border border-black/[0.06] self-start lg:self-auto">
+        <div className="flex flex-wrap items-center gap-1 p-1 bg-slate-100 rounded-lg border border-slate-200 self-start lg:self-auto">
           {(['all', 'Metrology', 'Timing & Acoustics', 'Fail-Safe & Cloud'] as const).map((cat) => (
             <button
               key={cat}
               type="button"
               onClick={() => setFilter(cat)}
-              className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
-                filter === cat ? 'bg-[#1D1D1F] text-white' : 'text-[#6E6E73] hover:text-[#1D1D1F]'
+              className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                filter === cat ? 'bg-white text-slate-950 shadow-xs' : 'text-slate-600 hover:text-slate-950'
               }`}
             >
               {cat === 'all' ? 'All (10)' : cat}
@@ -149,9 +149,9 @@ export const ValidationReadinessSection: React.FC = () => {
       </div>
 
       {/* Validation Matrix Table */}
-      <div className="overflow-x-auto border border-black/[0.06] rounded-2xl">
+      <div className="overflow-x-auto border border-slate-200 rounded-xl">
         <table className="w-full text-left text-xs">
-          <thead className="bg-[#F5F5F7] text-[#6E6E73] font-mono text-[11px] border-b border-black/[0.06]">
+          <thead className="bg-slate-50 text-slate-600 font-mono text-[11px] border-b border-slate-200">
             <tr>
               <th className="py-3 px-4 font-semibold">ID</th>
               <th className="py-3 px-4 font-semibold">Test Protocol</th>
@@ -160,18 +160,18 @@ export const ValidationReadinessSection: React.FC = () => {
               <th className="py-3 px-4 font-semibold">Bench Status</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-black/[0.05]">
+          <tbody className="divide-y divide-slate-200">
             {items.map((item) => (
-              <tr key={item.id} className="hover:bg-[#F5F5F7]/50">
-                <td className="py-3 px-4 font-mono font-bold text-[#1D1D1F] whitespace-nowrap">{item.id}</td>
+              <tr key={item.id} className="hover:bg-slate-50/80 transition-colors">
+                <td className="py-3 px-4 font-mono font-bold text-slate-950 whitespace-nowrap">{item.id}</td>
                 <td className="py-3 px-4">
-                  <div className="font-semibold text-[#1D1D1F]">{item.title}</div>
-                  <div className="text-[11px] font-mono text-[#86868B]">{item.category}</div>
+                  <div className="font-semibold text-slate-950">{item.title}</div>
+                  <div className="text-[11px] font-mono text-slate-500">{item.category}</div>
                 </td>
-                <td className="py-3 px-4 text-[#6E6E73]">{item.apparatus}</td>
-                <td className="py-3 px-4 text-[#1D1D1F]">{item.acceptanceTarget}</td>
+                <td className="py-3 px-4 text-slate-600">{item.apparatus}</td>
+                <td className="py-3 px-4 text-slate-900">{item.acceptanceTarget}</td>
                 <td className="py-3 px-4 whitespace-nowrap">
-                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 font-mono text-[11px] font-semibold">
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-amber-50 border border-amber-200 text-amber-800 font-mono text-[11px] font-semibold">
                     <Clock className="w-3 h-3" />
                     {item.status}
                   </span>
@@ -183,32 +183,32 @@ export const ValidationReadinessSection: React.FC = () => {
       </div>
 
       {/* Physical Evidence Package Checklist */}
-      <div className="rounded-2xl bg-[#F5F5F7] border border-black/[0.05] p-5 space-y-4">
+      <div className="rounded-xl bg-slate-50 border border-slate-200 p-5 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div className="flex items-center gap-2 text-xs font-mono font-bold text-[#1D1D1F]">
+          <div className="flex items-center gap-2 text-xs font-mono font-bold text-slate-950">
             <Camera className="w-4 h-4 text-emerald-700" />
             <span>Physical Prototype Media Evidence Checklist</span>
           </div>
-          <span className="text-[11px] font-mono text-amber-800 bg-amber-100/80 border border-amber-200 px-2.5 py-0.5 rounded-full self-start sm:self-auto">
+          <span className="text-[11px] font-mono text-amber-800 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-md self-start sm:self-auto">
             Physical Lab Media Archive Pending
           </span>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {MEDIA_CHECKLIST.map((m) => (
-            <div key={m.title} className="bg-white rounded-xl p-4 border border-black/[0.05] space-y-1.5">
-              <div className="text-xs font-bold text-[#1D1D1F] flex items-center gap-1.5">
-                <CheckCircle2 className="w-3.5 h-3.5 text-[#86868B] shrink-0" />
+            <div key={m.title} className="bg-white rounded-lg p-4 border border-slate-200 space-y-1.5">
+              <div className="text-xs font-bold text-slate-950 flex items-center gap-1.5">
+                <CheckCircle2 className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                 <span>{m.title}</span>
               </div>
-              <p className="text-[11px] text-[#6E6E73] leading-relaxed">{m.detail}</p>
+              <p className="text-[11px] text-slate-600 leading-relaxed">{m.detail}</p>
             </div>
           ))}
         </div>
       </div>
 
       {/* Integrity Notice */}
-      <div className="flex items-start gap-2.5 text-[11px] font-mono text-[#6E6E73]">
+      <div className="flex items-start gap-2.5 text-[11px] font-mono text-slate-500">
         <FileCode2 className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
         <span>
           Zero simulated metrics are presented as bench results. Once physical lab logs and photos are captured, attach calibrated CSV artifacts directly to these protocol IDs.
