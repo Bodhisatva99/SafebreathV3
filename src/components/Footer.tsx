@@ -102,7 +102,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
             </li>
             <li>
               <button type="button" onClick={() => onNavigate('technology')} className="hover:text-[#1D1D1F] transition-colors cursor-pointer">
-                Rev 2.8f CAD Schematic &amp; Pinout
+                F3.0 CAD Schematic &amp; Pinout
               </button>
             </li>
             <li>
@@ -110,17 +110,33 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                 Historical Sensor Logs
               </button>
             </li>
+            <li>
+              <a
+                href="https://github.com/Bodhisatva99/SafebreathV3/releases"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-[#1D1D1F] inline-flex items-center gap-1 transition-colors"
+              >
+                <span>Android APK Releases</span>
+                <ArrowUpRight className="w-3 h-3" />
+              </a>
+            </li>
           </ul>
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto pt-8 border-t border-black/[0.08] flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-[#86868B]">
-        <div>
-          Copyright © {new Date().getFullYear()} SafeBreath Atmospheric Safety Systems · Hardware Revision 2.8f.
+      <div className="max-w-7xl mx-auto pt-8 border-t border-black/[0.08] space-y-3 text-[11px] text-[#86868B]">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
+          <div>
+            Copyright © {new Date().getFullYear()} SafeBreath Atmospheric Safety Systems · Firmware F3.0.
+          </div>
+          <div className="font-mono text-[#86868B]">
+            CO · VOC Ind. · LPG · DHT22 · ST7789 · 5x TTP223
+          </div>
         </div>
-        <div className="font-mono text-[#86868B]">
-          CO · VOC Ind. · LPG · Ambient · Exp. Dual-CT
-        </div>
+        <p className="text-[10.5px] leading-relaxed text-[#86868B]">
+          Operational Notice: SafeBreath V3 is an early-warning environmental telemetry unit. Always follow emergency ventilation and gas shutoff procedures when hazardous concentrations are detected, and verify periodic sensor calibration against manufacturer specifications.
+        </p>
       </div>
     </footer>
   );

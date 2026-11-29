@@ -297,9 +297,18 @@ export const DataHistorySection: React.FC = () => {
             total ledger records)
           </div>
           <div className="text-[11px] text-[#86868B]">
-            {availableDevices.length > 0
-              ? `Multi-device stream active (${availableDevices.length} device_id values detected).`
-              : 'Schema currently logs shared node stream (`session_id` tracking); optional `device_id` column supported when populated.'}
+            {availableDevices.length > 0 ? (
+              <>
+                Multi-device stream active ({availableDevices.length}{' '}
+                <code className="font-mono text-[#6E6E73]">device_id</code> values detected).
+              </>
+            ) : (
+              <>
+                Schema currently logs shared node stream (
+                <code className="font-mono text-[#6E6E73]">session_id</code> tracking); optional{' '}
+                <code className="font-mono text-[#6E6E73]">device_id</code> column supported when populated.
+              </>
+            )}
           </div>
         </div>
 
@@ -473,8 +482,28 @@ export const DataHistorySection: React.FC = () => {
               <tbody className="divide-y divide-black/[0.05] text-[#1D1D1F]">
                 {visibleLogs.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="py-10 text-center text-[#86868B]">
-                      {isLoading ? 'Querying telemetry ledger…' : 'No records match the active filter criteria.'}
+                    <td colSpan={6} className="py-10 px-4 text-center text-[#86868B] space-y-2.5">
+                      <div>
+                        {isLoading ? 'Querying telemetry ledger…' : 'No records match the active filter criteria.'}
+                      </div>
+                      {!isLoading &&
+                        (filterState !== 'all' ||
+                          timeRange !== 'all' ||
+                          sessionFilter !== 'all' ||
+                          deviceFilter !== 'all') && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setFilterState('all');
+                              setTimeRange('all');
+                              setSessionFilter('all');
+                              setDeviceFilter('all');
+                            }}
+                            className="px-3.5 py-1.5 rounded-full bg-[#F5F5F7] hover:bg-black/[0.06] border border-black/[0.08] text-xs font-sans font-semibold text-[#1D1D1F] cursor-pointer"
+                          >
+                            Reset Filters
+                          </button>
+                        )}
                     </td>
                   </tr>
                 ) : (

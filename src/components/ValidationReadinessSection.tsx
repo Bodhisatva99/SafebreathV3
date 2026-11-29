@@ -31,7 +31,7 @@ const VALIDATION_PROTOCOLS: ValidationTestItem[] = [
     id: 'VAL-03',
     category: 'Metrology',
     title: 'MQ-135 Baseline Burn-In Stability',
-    apparatus: '>= 48 h continuous heater preheat + 24 h clean-air ADC log at 2 Hz',
+    apparatus: '>= 48 h continuous heater preheat + 24 h clean-air ADC log (16-sample averaging)',
     acceptanceTarget: 'Clean-air Rs/R0 baseline drift < 5% over 24 h ambient stability run',
     status: 'Pending Physical Run',
   },
@@ -64,7 +64,7 @@ const VALIDATION_PROTOCOLS: ValidationTestItem[] = [
     category: 'Fail-Safe & Cloud',
     title: 'Wi-Fi-Disabled Local Alarm & Touch UI Run',
     apparatus: 'Router powered off; inject CO > 70 ppm / LPG > 1,500 ppm at sensor head',
-    acceptanceTarget: 'GPIO 13 buzzer latches, 1.3" ST7789 IPS shows DANGER & 5x TTP223 MUTE/menu responds offline',
+    acceptanceTarget: 'GPIO 13 buzzer latches, 1.3" ST7789 IPS shows DANGER & 5x TTP223 (UP/DOWN/LEFT/RIGHT/SELECT) responds offline',
     status: 'Pending Physical Run',
   },
   {
@@ -100,11 +100,11 @@ const MEDIA_CHECKLIST = [
   },
   {
     title: '2. Internal Wiring Harness Photo',
-    detail: 'Clear view of ESP32 DevKit V1, Arduino Nano (1k/2k divider), ESP32-CAM SD_MMC bus, ST7789 SPI harness, and sensor headers.',
+    detail: 'Clear view of ESP32 Main Controller, Arduino Nano (1k/2k divider), ESP32-CAM 1-bit SD_MMC bus (14/15/2), ST7789 SPI (18/19/14/21), and crossed UARTs.',
   },
   {
     title: '3. 60-Second Continuous Proof Video',
-    detail: 'Uncut clip demonstrating Wi-Fi disabled, live 1.3" ST7789 IPS updates, 5-key TTP223 menu/mute control, alarm latching, and SD logging.',
+    detail: 'Uncut clip demonstrating Wi-Fi disabled, live 1.3" ST7789 IPS updates, 5-key TTP223 navigation/select control, alarm latching, and SD logging.',
   },
 ];
 
@@ -117,18 +117,18 @@ export const ValidationReadinessSection: React.FC = () => {
       : VALIDATION_PROTOCOLS.filter((item) => item.category === filter);
 
   return (
-    <div id="validation-matrix" className="bg-white rounded-[28px] border border-black/[0.06] p-6 sm:p-8 space-y-6">
+    <div id="validation-matrix" className="scroll-mt-20 bg-white rounded-[28px] border border-black/[0.06] p-6 sm:p-8 space-y-6">
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-5 border-b border-black/[0.06]">
         <div className="space-y-1.5 max-w-2xl">
           <div className="flex items-center gap-2 text-xs font-mono font-semibold text-amber-700">
             <ClipboardCheck className="w-4 h-4 shrink-0" />
-            <span>Bench Validation Matrix · No Unverified Claims</span>
+            <span>Quality Assurance · Bench Verification Matrix</span>
           </div>
           <h3 className="text-xl sm:text-2xl font-bold text-[#1D1D1F] tracking-tight">
             10-Point Physical Proof &amp; Bench Test Protocol
           </h3>
           <p className="text-xs sm:text-sm text-[#6E6E73] leading-relaxed">
-            Every threshold and timing specification above separates datasheet ratings from physical bench proof. Protocols below track physical certification runs prior to national judging submission.
+            Every threshold and timing specification above separates datasheet ratings from physical bench verification. Protocols below track calibration runs and enclosure acoustic certification milestones.
           </p>
         </div>
 
@@ -190,7 +190,7 @@ export const ValidationReadinessSection: React.FC = () => {
             <span>Physical Prototype Media Evidence Checklist</span>
           </div>
           <span className="text-[11px] font-mono text-amber-800 bg-amber-100/80 border border-amber-200 px-2.5 py-0.5 rounded-full self-start sm:self-auto">
-            Upload Hardware Photos &amp; Demo Video Before Judging
+            Physical Lab Media Archive Pending
           </span>
         </div>
 

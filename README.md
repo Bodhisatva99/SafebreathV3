@@ -1,12 +1,16 @@
-# SafeBreath V3 (Hardware Revision 2.8f)
+# SafeBreath V3 (Firmware F3.0)
 
-Edge-first multi-gas hazard detection, offline local acoustic alerting, MicroSD evidence logging, and real-time Supabase cloud observability.
+Edge-first multi-gas hazard detection, offline local acoustic alerting, 1-bit MicroSD evidence logging, and real-time Supabase cloud observability.
 
-## Architecture Summary
+## F3.0 Hardware Architecture & Source Pinout
 
-- **Node 1 — Arduino Nano (Acquisition Subsystem)**: Samples MQ-135 broad-response VOC indicator (`A0`), MQ-6 LPG (`A1`), and precision **DHT22 (AM2302)** ambient temperature/humidity (`D2`, `-40 to +80 °C ±0.5 °C`, `0–100% RH ±2%`) at 100 Hz oversampled ADC. Sends the **Nano Acquisition Frame** over 5V TTL UART (`D1 -> 1kΩ/2kΩ voltage divider -> ESP32 GPIO 23`).
-- **Node 2 — ESP32 DevKit V1 (Safety Master & Fusion Controller)**: Reads factory-calibrated **Winsen ZE07-CO** over Hardware UART2 (`GPIO 16 RX / GPIO 17 TX`), receives the Nano frame (`GPIO 23 / 22`), runs offline Schmitt-trigger hysteresis (`< 10 ms` MCU decision design target), drives the **1.3" 240×240 ST7789V SPI IPS LCD** (`SCK 18, MOSI 19, DC 4, RST 15, CS 21`), reads **5× TTP223 capacitive touch keys** (`UP, DOWN, MENU/OK, MUTE, BACK` on `GPIO 34, 35, 36, 39, 14`), and switches the 5V TMB12A05 piezo buzzer (`85 dB @ 10 cm` datasheet) via low-side NPN/MOSFET driver (`GPIO 13`). Experimental SCT-013-030 CT ports (internal sampling resistor + `1.65V` bias) are mapped to `GPIO 33 / GPIO 32`.
-- **Node 3 — ESP32-CAM Gateway (Camera Disabled in Rev 2.8f)**: Receives the **Unified 16-Byte Master-to-Gateway Frame**, archives circular CSV logs via 4-bit `SD_MMC`, and streams telemetry records to Supabase `public.sensor_logs`.
+- **Node 1 — Arduino Nano (Sensor Node)**: Samples MQ-135 (`A0`) and MQ-6 (`A1`) with **16-sample ADC averaging**, and reads **DHT22** (`D2`, upgraded from DHT11). Crossed UART (`115200 baud`): `D1 (TX)` → `1kΩ/2kΩ` divider → ESP32 `GPIO 3 (RX)`, `D0 (RX)` ← ESP32 `GPIO 1 (TX)`, powered via `5V` and common `GND`.
+- **Node 2 — ESP32 DevKit (Main Controller)**:
+  - **ST7789 1.3" TFT (240×240, GMT130-v1.0)**: `SCK GPIO 18`, `MOSI GPIO 19`, `DC GPIO 14`, `RST GPIO 21`, `CS Not Connected (-1)`, `BLK 3.3V`.
+  - **5× TTP223 Capacitive Buttons** (active-HIGH w/ internal pulldowns): `UP GPIO 25`, `DOWN GPIO 26`, `LEFT GPIO 27`, `RIGHT GPIO 32`, `SELECT GPIO 33`.
+  - **Buzzer**: `GPIO 13`.
+  - **Crossed UARTs**: `UART0 (115200)` Nano `GPIO 1 TX / GPIO 3 RX` *(shares USB programming/debug UART)*; `UART1 (115200)` ESP32-CAM `GPIO 22 TX / GPIO 23 RX`; `UART2 (9600)` ZE07-CO `GPIO 16 RX / GPIO 17 TX`.
+- **Node 3 — ESP32-CAM (Gateway)**: Connects via crossed UART (`GPIO 1 TX` → Main ESP32 `GPIO 23 RX`, `GPIO 3 RX` ← Main ESP32 `GPIO 22 TX`), initializes MicroSD in **1-bit SD_MMC mode** (`CLK GPIO 14`, `CMD GPIO 15`, `DATA0 GPIO 2`), and manages cloud/event handling without initializing `esp_camera`. All three boards share a common ground.
 
 ## Safety Classification & Fail-Safe Design
 

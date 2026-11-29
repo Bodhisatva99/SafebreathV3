@@ -117,7 +117,7 @@ export const ProductPage: React.FC<ProductPageProps> = ({ onNavigate }) => {
             >
               <div className="inline-flex items-center gap-2 text-sm font-medium text-emerald-700">
                 <SafeBreathShieldSymbol size={20} />
-                <span>SafeBreath V3 · Hardware Revision 2.8f</span>
+                <span>SafeBreath V3 · Firmware F3.0</span>
               </div>
 
               <h1 className="text-4xl sm:text-5xl lg:text-[56px] font-bold tracking-[-0.035em] leading-[1.05] text-[#1D1D1F] text-balance">
@@ -340,23 +340,23 @@ export const ProductPage: React.FC<ProductPageProps> = ({ onNavigate }) => {
                     <div className="rounded-xl border border-black/[0.06] bg-white p-2.5">
                       <div className="font-bold text-[#1D1D1F] flex items-center gap-1">
                         <Cpu className="w-3 h-3 text-emerald-700 shrink-0" />
-                        <span>Nano ADC</span>
+                        <span>Nano Node</span>
                       </div>
-                      <div className="text-[#6E6E73] text-[10px] mt-0.5 truncate">A0 · A1 · D2</div>
+                      <div className="text-[#6E6E73] text-[10px] mt-0.5 truncate">A0 · A1 · D2 (DHT22)</div>
                     </div>
                     <div className="rounded-xl border border-black/[0.06] bg-white p-2.5">
                       <div className="font-bold text-[#1D1D1F] flex items-center gap-1">
                         <Volume2 className="w-3 h-3 text-rose-600 shrink-0" />
-                        <span>ESP32 Master</span>
+                        <span>ESP32 Main</span>
                       </div>
-                      <div className="text-[#6E6E73] text-[10px] mt-0.5 truncate">ST7789 SPI · Touch x5 · 13</div>
+                      <div className="text-[#6E6E73] text-[10px] mt-0.5 truncate">ST7789 · Touch x5 · 13</div>
                     </div>
                     <div className="rounded-xl border border-black/[0.06] bg-white p-2.5">
                       <div className="font-bold text-[#1D1D1F] flex items-center gap-1">
                         <HardDrive className="w-3 h-3 text-sky-600 shrink-0" />
                         <span>CAM Gateway</span>
                       </div>
-                      <div className="text-[#6E6E73] text-[10px] mt-0.5 truncate">Wi-Fi · SD_MMC</div>
+                      <div className="text-[#6E6E73] text-[10px] mt-0.5 truncate">UART1 · 1-Bit SD_MMC</div>
                     </div>
                   </div>
                 </div>
@@ -368,8 +368,8 @@ export const ProductPage: React.FC<ProductPageProps> = ({ onNavigate }) => {
           <div className="grid grid-cols-2 lg:grid-cols-4 bg-white rounded-2xl border border-black/[0.06] divide-y lg:divide-y-0 lg:divide-x divide-black/[0.06] shadow-[0_2px_12px_rgba(0,0,0,0.02)]">
             <div className="p-5 sm:p-6">
               <div className="text-xs font-mono text-[#6E6E73]">Multi-Channel Array</div>
-              <div className="text-lg sm:text-xl font-bold text-[#1D1D1F] mt-1">CO · VOC Ind. · LPG · Temp</div>
-              <div className="text-xs text-[#86868B] mt-0.5">Plus exp. SCT-013-030 CT ports</div>
+              <div className="text-lg sm:text-xl font-bold text-[#1D1D1F] mt-1">CO · VOC Ind. · LPG · DHT22</div>
+              <div className="text-xs text-[#86868B] mt-0.5">16-sample ADC averaging (Nano)</div>
             </div>
 
             <div className="p-5 sm:p-6">
@@ -450,31 +450,31 @@ export const ProductPage: React.FC<ProductPageProps> = ({ onNavigate }) => {
                 <span>Air-Quality Indicator &amp; LPG</span>
                 <span>MQ-135 (A0) · MQ-6 (A1)</span>
               </div>
-              <h3 className="text-xl sm:text-2xl font-bold text-[#1D1D1F]">100 Hz Oversampled SnO2 Array</h3>
+              <h3 className="text-xl sm:text-2xl font-bold text-[#1D1D1F]">16-Sample Averaged SnO2 Array</h3>
               <p className="text-sm text-[#6E6E73] leading-relaxed">
-                Precision 1.0 kΩ load resistors and dynamic Rs/R0 normalization track broad VOC air-quality trends and propane/butane leaks (&ge; 48 h initial burn-in).
+                16-sample averaged analog reads across RL = 1.0 kΩ and dynamic Rs/R0 normalization track broad VOC air-quality trends and propane/butane leaks (&ge; 48 h initial burn-in).
               </p>
             </div>
 
             <div className="bg-[#F5F5F7] rounded-[28px] p-8 sm:p-9 space-y-2.5 border border-black/[0.04]">
               <div className="flex items-center justify-between text-xs font-mono text-amber-700 font-semibold">
-                <span>Ambient &amp; Experimental CT I/O</span>
-                <span>DHT22 (D2) · CT1/CT2 (33/32)</span>
+                <span>Precision Climate &amp; Gateway I/O</span>
+                <span>DHT22 (D2) · 1-Bit SD_MMC</span>
               </div>
-              <h3 className="text-xl sm:text-2xl font-bold text-[#1D1D1F]">Precision Climate &amp; CT Ports</h3>
+              <h3 className="text-xl sm:text-2xl font-bold text-[#1D1D1F]">DHT22 Climate &amp; 1-Bit SD Bus</h3>
               <p className="text-sm text-[#6E6E73] leading-relaxed">
-                Tracks -40 to +80 &deg;C ambient temperature (&ge; 45 &deg;C latch, &plusmn;0.5 &deg;C) and 0–100% RH (&plusmn;2 %) via single-wire bus. Dual SCT-013-030 CT inputs (internal burden, 1.65V bias on GPIO 33/32) await cloud schema support.
+                F3.0 upgrades DHT11 to DHT22 (-40 to +80 &deg;C &plusmn;0.5 &deg;C, 0–100% RH &plusmn;2 %) on Nano D2, while ESP32-CAM runs 1-bit SD_MMC (CLK 14, CMD 15, DATA0 2) without esp_camera overhead.
               </p>
             </div>
 
             <div className="bg-[#F5F5F7] rounded-[28px] p-8 sm:p-9 space-y-2.5 border border-black/[0.04]">
               <div className="flex items-center justify-between text-xs font-mono text-rose-700 font-semibold">
-                <span>Offline IPS UI, Touch &amp; Siren</span>
-                <span>ST7789 SPI · 5x TTP223 · GPIO 13</span>
+                <span>Offline ST7789, 5x TTP223 &amp; Siren</span>
+                <span>18/19/14/21 · 25/26/27/32/33 · 13</span>
               </div>
               <h3 className="text-xl sm:text-2xl font-bold text-[#1D1D1F]">&lt; 10 ms MCU Decision Target</h3>
               <p className="text-sm text-[#6E6E73] leading-relaxed">
-                Autonomous ESP32 Schmitt-trigger hysteresis drives the TMB12A05 5V buzzer (85 dB @ 10 cm datasheet) via NPN/MOSFET driver, renders a 1.3&quot; 240&times;240 ST7789 color IPS LCD, and reads 5x TTP223 touch keys (GPIO 34, 35, 36, 39, 14) offline.
+                Autonomous ESP32 hysteresis drives the GPIO 13 buzzer, renders a 1.3&quot; 240&times;240 ST7789 SPI TFT (CS -1, BLK 3.3V), and scans 5x active-HIGH TTP223 touch inputs (25, 26, 27, 32, 33) offline.
               </p>
             </div>
           </div>
@@ -488,8 +488,8 @@ export const ProductPage: React.FC<ProductPageProps> = ({ onNavigate }) => {
             </div>
             <div className="space-y-1">
               <div className="text-xs font-mono font-semibold text-emerald-700">02 · Sample</div>
-              <div className="text-sm font-bold text-[#1D1D1F]">100 Hz Nano ADC</div>
-              <p className="text-xs text-[#6E6E73]">Oversampled across 1.0 kΩ RL</p>
+              <div className="text-sm font-bold text-[#1D1D1F]">16-Sample Nano ADC</div>
+              <p className="text-xs text-[#6E6E73]">UART0 115200 (GPIO 3/1)</p>
             </div>
             <div className="space-y-1">
               <div className="text-xs font-mono font-semibold text-emerald-700">03 · Decide</div>
@@ -503,7 +503,7 @@ export const ProductPage: React.FC<ProductPageProps> = ({ onNavigate }) => {
             </div>
             <div className="col-span-2 sm:col-span-1 space-y-1">
               <div className="text-xs font-mono font-semibold text-emerald-700">05 · Archive</div>
-              <div className="text-sm font-bold text-[#1D1D1F]">SD_MMC + Supabase</div>
+              <div className="text-sm font-bold text-[#1D1D1F]">1-Bit SD + Supabase</div>
               <p className="text-xs text-[#6E6E73]">Local CSV + Android client</p>
             </div>
           </div>
@@ -537,7 +537,7 @@ export const ProductPage: React.FC<ProductPageProps> = ({ onNavigate }) => {
                 <div className="text-xs font-mono font-bold text-sky-700">02 · Enclosed Utility &amp; Generator Bays</div>
                 <h4 className="text-base font-bold text-[#1D1D1F]">Off-Grid Exhaust &amp; Dead-Wi-Fi Zones</h4>
                 <p className="text-xs text-[#6E6E73] leading-relaxed">
-                  Decoupled local MCU alarm triggers within the &lt; 10 ms design target even without Wi-Fi, while SD_MMC flash logs evidence for post-incident audit.
+                  Decoupled local MCU alarm triggers within the &lt; 10 ms design target even without Wi-Fi, while 1-bit SD_MMC logs evidence for post-incident audit.
                 </p>
               </div>
 
@@ -545,7 +545,7 @@ export const ProductPage: React.FC<ProductPageProps> = ({ onNavigate }) => {
                 <div className="text-xs font-mono font-bold text-indigo-700">03 · Academic &amp; Fabrication Labs</div>
                 <h4 className="text-base font-bold text-[#1D1D1F]">Solvent Fumes &amp; Soldering Benches</h4>
                 <p className="text-xs text-[#6E6E73] leading-relaxed">
-                  100 Hz oversampled MQ-135 baseline normalization tracks broad solvent/ammonia fume rises while explicit fault flags prevent silent probe disconnects.
+                  16-sample averaged MQ-135 baseline normalization tracks broad solvent/ammonia fume rises while explicit fault flags prevent silent probe disconnects.
                 </p>
               </div>
             </div>
@@ -554,7 +554,7 @@ export const ProductPage: React.FC<ProductPageProps> = ({ onNavigate }) => {
       </section>
 
       {/* BAND 3: Live Atmospheric Telemetry & Audit Ledger */}
-      <section id="data" className="bg-white py-20 sm:py-28 border-b border-black/[0.06]">
+      <section id="data" className="scroll-mt-16 bg-white py-20 sm:py-28 border-b border-black/[0.06]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-5">
             <div className="max-w-2xl space-y-2.5">
@@ -607,7 +607,7 @@ export const ProductPage: React.FC<ProductPageProps> = ({ onNavigate }) => {
       </section>
 
       {/* BAND 5: Autonomous Dual-Loop Safety & Threshold Hysteresis Explorer */}
-      <section id="safety" className="bg-white py-20 sm:py-28 border-b border-black/[0.06]">
+      <section id="safety" className="scroll-mt-16 bg-white py-20 sm:py-28 border-b border-black/[0.06]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
           <LocalSafetySection />
 
@@ -630,19 +630,19 @@ export const ProductPage: React.FC<ProductPageProps> = ({ onNavigate }) => {
       </section>
 
       {/* BAND 6: Hardware Architecture, Schematics, GPIO Pinout, Bench Validation & Engineering Document Center */}
-      <section id="technology" className="bg-[#F5F5F7] py-20 sm:py-28 border-b border-black/[0.06]">
+      <section id="technology" className="scroll-mt-16 bg-[#F5F5F7] py-20 sm:py-28 border-b border-black/[0.06]">
         <div id="system" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
           <div className="space-y-8">
             <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
               <div className="max-w-2xl space-y-2.5">
                 <div className="text-sm font-medium text-emerald-700">
-                  Hardware Architecture · Rev 2.8f
+                  Hardware Architecture · Firmware F3.0
                 </div>
                 <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-[#1D1D1F]">
                   Components, Schematics &amp; Metrology
                 </h2>
                 <p className="text-[#6E6E73] text-sm sm:text-base leading-relaxed">
-                  Explore the physical bus topology, 7-stage signal pipeline, interactive CAD schematic, verified Rev 2.8f GPIO pinout matrix, and bench validation checklist below.
+                  Explore the physical bus topology, 7-stage signal pipeline, interactive CAD schematic, source-verified F3.0 GPIO pinout matrix, and bench validation checklist below.
                 </p>
               </div>
 
@@ -672,7 +672,7 @@ export const ProductPage: React.FC<ProductPageProps> = ({ onNavigate }) => {
                     engineeringTab === 'circuit' ? 'bg-[#1D1D1F] text-white' : 'text-[#6E6E73] hover:text-[#1D1D1F]'
                   }`}
                 >
-                  Circuit CAD (Rev 2.8f)
+                  Circuit CAD (F3.0)
                 </button>
               </div>
             </div>
@@ -682,7 +682,7 @@ export const ProductPage: React.FC<ProductPageProps> = ({ onNavigate }) => {
             {engineeringTab === 'circuit' && <CircuitDiagramViewer />}
           </div>
 
-          {/* Always-Accessible Rev 2.8f GPIO Pinout Reference, Calibration Math & BOM */}
+          {/* Always-Accessible F3.0 GPIO Pinout Reference, Calibration Math & BOM */}
           <TechnicalSpecsSection />
 
           {/* Bench Validation Matrix & Prototype Readiness */}
@@ -692,13 +692,13 @@ export const ProductPage: React.FC<ProductPageProps> = ({ onNavigate }) => {
           <div className="bg-white rounded-[28px] border border-black/[0.06] p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
             <div className="space-y-1.5 max-w-2xl">
               <div className="text-xs font-mono font-semibold text-emerald-700">
-                Engineering Document Center · Rev 2.8f
+                Engineering Document Center · Firmware F3.0
               </div>
               <h3 className="text-lg sm:text-xl font-bold text-[#1D1D1F]">
                 Exportable Hardware Schematics, Pinout &amp; BOM Packages
               </h3>
               <p className="text-xs text-[#6E6E73]">
-                Download structured Rev 2.8f JSON specification artifacts for judging dossiers or inspect the interactive CAD view above.
+                Download structured F3.0 JSON specification artifacts for hardware builders, compliance audits, or inspect the interactive CAD schematic above.
               </p>
             </div>
 
@@ -712,12 +712,12 @@ export const ProductPage: React.FC<ProductPageProps> = ({ onNavigate }) => {
                 }}
                 className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#F5F5F7] hover:bg-black/5 border border-black/[0.08] text-xs font-semibold text-[#1D1D1F] cursor-pointer"
               >
-                <span>Open Rev 2.8f CAD</span>
+                <span>Open F3.0 CAD</span>
               </button>
               <button
                 type="button"
                 onClick={() =>
-                  downloadJsonSpec('safebreath-rev2.8f-bom-pinout.json', {
+                  downloadJsonSpec('safebreath-f3.0-bom-pinout.json', {
                     revision: SYSTEM_SPECS.version,
                     economics: ECONOMICS_SUMMARY,
                     pinout: HARDWARE_PINS,
@@ -735,14 +735,14 @@ export const ProductPage: React.FC<ProductPageProps> = ({ onNavigate }) => {
       </section>
 
       {/* BAND 7: Connected Ecosystem & Live Supabase-Fed Android Showcase */}
-      <section id="app" className="bg-white py-20 sm:py-28 border-b border-black/[0.06]">
+      <section id="app" className="scroll-mt-16 bg-white py-20 sm:py-28 border-b border-black/[0.06]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <EcosystemSection telemetry={telemetry} />
         </div>
       </section>
 
       {/* BAND 8: Interactive Safety Logic Simulator */}
-      <section id="simulator" className="bg-white py-20 sm:py-28">
+      <section id="simulator" className="scroll-mt-16 bg-white py-20 sm:py-28">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div className="max-w-2xl space-y-2.5">

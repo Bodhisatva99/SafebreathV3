@@ -24,7 +24,7 @@ export const InteractiveSystemArchitecture: React.FC = () => {
         'Carbon Monoxide (CO)',
         'Broadband Air-Quality / VOC Trends',
         'Liquefied Petroleum Gas (LPG)',
-        'Ambient Temp (°C) & RH (%) · Dual CT (Exp.)',
+        'DHT22 Ambient Temp (°C) & RH (%)',
       ],
       icon: <Wind className="w-5 h-5 text-sky-600" />,
       delayMs: 'Continuous Exposure',
@@ -39,7 +39,7 @@ export const InteractiveSystemArchitecture: React.FC = () => {
         'ZE07-CO (0–500 ppm · T90 <= 60s)',
         'MQ-135 (10–1000 ppm target · >=48h preheat)',
         'MQ-6 (300–10k ppm LPG · >=48h preheat)',
-        'DHT22 (-40 to +80°C ±0.5°C · Prop. Single-Wire)',
+        'DHT22 (-40 to +80°C ±0.5°C · D2)',
       ],
       icon: <Activity className="w-5 h-5 text-emerald-600" />,
       delayMs: 'Sensor T90: up to 60 s',
@@ -47,14 +47,14 @@ export const InteractiveSystemArchitecture: React.FC = () => {
     {
       id: 'nano',
       number: '03',
-      name: 'Arduino Nano Subsystem',
-      subtitle: 'Deterministic ADC & Single-Wire Acquisition',
-      desc: 'Executes 100 Hz analog acquisition on A0/A1 and DHT22 decoding on D2, streaming the Nano Acquisition Frame (MQ-135, MQ-6, DHT22) through a 1kΩ/2kΩ divider to ESP32.',
+      name: 'Arduino Nano Sensor Node',
+      subtitle: '16-Sample ADC Averaging & DHT22',
+      desc: 'Executes 16-sample ADC averaging on A0 (MQ-135) & A1 (MQ-6) and reads DHT22 on D2, streaming over crossed 115200 UART (D1 TX -> ESP32 GPIO 3 RX; D0 RX <- GPIO 1 TX).',
       metrics: [
-        'ATmega328P 16 MHz Dedicated Loop',
-        '100 Hz Oversampling Filter',
-        'Nano Sensor Frame (A0, A1, D2)',
-        '1kΩ / 2kΩ 5V->3.3V UART Divider',
+        'ATmega328P 16 MHz Sensor Node',
+        '16-Sample ADC Averaging',
+        'MQ-135 (A0), MQ-6 (A1), DHT22 (D2)',
+        '115200 Baud -> ESP32 UART0 (1/3)',
       ],
       icon: <Cpu className="w-5 h-5 text-slate-800" />,
       delayMs: '500 ms Frame Cycle',
@@ -62,14 +62,14 @@ export const InteractiveSystemArchitecture: React.FC = () => {
     {
       id: 'esp32',
       number: '04',
-      name: 'ESP32 DevKit Master Core',
-      subtitle: 'Packet Fusion, ST7789 IPS & 5-Key Touch',
-      desc: 'Fuses direct ZE07-CO UART (GPIO 16/17) with Nano Frame (GPIO 23/22), evaluates Schmitt-trigger hysteresis, renders 1.3" 240x240 ST7789 SPI color IPS, reads 5x TTP223 keys, and switches the 5V buzzer via NPN/MOSFET driver.',
+      name: 'ESP32 DevKit Main Controller',
+      subtitle: 'UART0/1/2 Fusion · ST7789 · 5x TTP223',
+      desc: 'Fuses Nano UART0 (GPIO 3/1) + ZE07 UART2 (GPIO 16/17), drives ST7789 240x240 TFT (18/19/14/21, CS -1), scans 5x TTP223 active-HIGH buttons (25/26/27/32/33), triggers GPIO 13 buzzer, and relays via UART1 (22/23).',
       metrics: [
-        'Dual-Core 240 MHz Xtensa LX6',
-        '1.3" ST7789 SPI + 5x TTP223 Keys',
-        'GPIO 13 -> Transistor Driver -> 5V Siren',
-        'Unified 16-Byte Master-to-CAM Frame',
+        '3x UARTs: 1/3 (Nano), 22/23 (CAM), 16/17 (CO)',
+        'ST7789 SPI: SCK18 MOSI19 DC14 RST21',
+        '5x TTP223: 25, 26, 27, 32, 33',
+        'Offline Buzzer Alarm on GPIO 13',
       ],
       icon: <ShieldCheck className="w-5 h-5 text-amber-600" />,
       delayMs: '< 10 ms Design Target',
@@ -77,14 +77,14 @@ export const InteractiveSystemArchitecture: React.FC = () => {
     {
       id: 'gateway',
       number: '05',
-      name: 'ESP32-CAM Gateway & Local Data Logger',
-      subtitle: 'Camera Disabled in Rev 2.8f · Wi-Fi + SD_MMC',
-      desc: 'Receives Unified 16-Byte Master-to-Gateway Frame over dedicated Hardware Serial. Writes circular CSV logs to onboard MicroSD (SD_MMC) and posts to Supabase.',
+      name: 'ESP32-CAM Gateway',
+      subtitle: '1-Bit SD_MMC & Cloud Gateway (No esp_camera)',
+      desc: 'Receives UART telemetry on GPIO 3 (RX) / GPIO 1 (TX) @ 115200 baud, initializes MicroSD in 1-bit mode (CLK 14, CMD 15, DATA0 2), and handles Supabase cloud sync without esp_camera.',
       metrics: [
-        '802.11 b/g/n 2.4 GHz Wi-Fi Stack',
-        'MicroSD FAT32 Logging (SD_MMC)',
-        'OV2640 Camera Disabled in Rev 2.8f',
-        'Dedicated Gateway Serial (Avoid USB UART0)',
+        'Crossed UART (1 TX / 3 RX @ 115200)',
+        '1-Bit SD_MMC (CLK 14, CMD 15, D0 2)',
+        'esp_camera Not Initialized in F3.0',
+        '802.11 b/g/n Wi-Fi Cloud Sync',
       ],
       icon: <HardDrive className="w-5 h-5 text-indigo-600" />,
       delayMs: 'Periodic Cloud Sync',
@@ -199,7 +199,7 @@ export const InteractiveSystemArchitecture: React.FC = () => {
         <div className="lg:col-span-5 bg-[#F5F5F7] rounded-2xl border border-black/[0.06] p-5 space-y-4 text-xs font-mono">
           <div className="flex items-center justify-between pb-2.5 border-b border-black/[0.06] text-[#6E6E73]">
             <span className="font-bold text-[#1D1D1F]">STAGE TIMING &amp; BOUNDARY</span>
-            <span className="text-emerald-700 font-semibold">REV 2.8F</span>
+            <span className="text-emerald-700 font-semibold">FIRMWARE F3.0</span>
           </div>
 
           <div className="space-y-2.5 text-[#6E6E73]">

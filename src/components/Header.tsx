@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { NavSection } from '../types';
 import { Play, Menu, X } from 'lucide-react';
 import { DownloadAppButton } from './DownloadAppButton';
@@ -11,6 +11,15 @@ interface HeaderProps {
 
 export const Header: React.FC<HeaderProps> = ({ currentSection, onNavigate }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileMenuOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [mobileMenuOpen]);
 
   const primaryNav: { id: NavSection; label: string }[] = [
     { id: 'technology', label: 'Hardware' },
@@ -41,7 +50,7 @@ export const Header: React.FC<HeaderProps> = ({ currentSection, onNavigate }) =>
         </div>
 
         {/* Zone 2: Clean single-line navigation links */}
-        <nav className="hidden lg:flex items-center gap-8 text-[13px] font-medium text-[#6E6E73]">
+        <nav aria-label="Primary navigation" className="hidden lg:flex items-center gap-8 text-[13px] font-medium text-[#6E6E73]">
           {primaryNav.map((link) => {
             const isActive = currentSection === link.id;
             return (
@@ -49,7 +58,7 @@ export const Header: React.FC<HeaderProps> = ({ currentSection, onNavigate }) =>
                 type="button"
                 key={link.id}
                 onClick={() => handleNavClick(link.id)}
-                className={`py-1 whitespace-nowrap shrink-0 transition-colors relative hover:text-[#1D1D1F] cursor-pointer ${
+                className={`py-1 px-1 rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600/40 whitespace-nowrap shrink-0 transition-colors relative hover:text-[#1D1D1F] cursor-pointer ${
                   isActive ? 'text-[#1D1D1F] font-semibold' : 'text-[#6E6E73]'
                 }`}
               >

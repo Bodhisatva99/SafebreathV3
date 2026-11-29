@@ -153,7 +153,7 @@ export const WhyItMattersSection: React.FC<WhyItMattersSectionProps> = ({
   });
 
   return (
-    <div id="why-it-matters" className="space-y-8">
+    <div id="why-it-matters" className="scroll-mt-20 space-y-8">
       {!hideSummaryHeader && (
         <>
           {/* Header */}

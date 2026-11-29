@@ -9,9 +9,9 @@ import {
   Wifi,
   ChevronUp,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   Check,
-  BellOff,
-  CornerUpLeft,
   Fingerprint,
 } from 'lucide-react';
 import { SimulatorSafetyState } from '../types';
@@ -283,26 +283,31 @@ export const PrecisionHardwareSimulator: React.FC = () => {
     }
   };
 
-  const handleTouchKey = (key: 'UP' | 'DOWN' | 'MENU' | 'MUTE' | 'BACK') => {
+  const handleTouchKey = (key: 'UP' | 'DOWN' | 'LEFT' | 'RIGHT' | 'SELECT') => {
     if (key === 'UP') {
       setIpsPage((prev) => ((prev + 2) % 3) as 0 | 1 | 2);
-      setLastTouchKey('KEY 1 · UP (GPIO 34)');
+      setLastTouchKey('UP (GPIO 25)');
     } else if (key === 'DOWN') {
       setIpsPage((prev) => ((prev + 1) % 3) as 0 | 1 | 2);
-      setLastTouchKey('KEY 2 · DOWN (GPIO 35)');
-    } else if (key === 'MENU') {
+      setLastTouchKey('DOWN (GPIO 26)');
+    } else if (key === 'LEFT') {
+      setIpsPage((prev) => ((prev + 2) % 3) as 0 | 1 | 2);
+      setLastTouchKey('LEFT (GPIO 27)');
+    } else if (key === 'RIGHT') {
       setIpsPage((prev) => ((prev + 1) % 3) as 0 | 1 | 2);
-      setLastTouchKey('KEY 3 · MENU/OK (GPIO 36)');
-    } else if (key === 'MUTE') {
-      setSirenMuted((prev) => !prev);
-      setLastTouchKey('KEY 4 · MUTE (GPIO 39)');
-    } else if (key === 'BACK') {
-      setIpsPage(0);
-      setLastTouchKey('KEY 5 · BACK (GPIO 14)');
+      setLastTouchKey('RIGHT (GPIO 32)');
+    } else if (key === 'SELECT') {
+      if (isAlarmActive) {
+        setSirenMuted((prev) => !prev);
+        setLastTouchKey('SELECT (GPIO 33 · ACK)');
+      } else {
+        setIpsPage((prev) => ((prev + 1) % 3) as 0 | 1 | 2);
+        setLastTouchKey('SELECT (GPIO 33)');
+      }
     }
   };
 
-  const ipsPageLabels = ['PG 1/3 · LIVE GAS', 'PG 2/3 · DHT22 ENV', 'PG 3/3 · NODE & TOUCH'] as const;
+  const ipsPageLabels = ['PG 1/3 · LIVE GAS', 'PG 2/3 · DHT22 ENV', 'PG 3/3 · F3.0 PINOUT'] as const;
 
   return (
     <div className="bg-[#F5F5F7] text-[#1D1D1F] rounded-[28px] border border-black/[0.06] p-5 sm:p-8 space-y-6">
@@ -560,14 +565,14 @@ export const PrecisionHardwareSimulator: React.FC = () => {
             {/* Simulated ST7789 RGB565 IPS Canvas */}
             <div className="bg-[#090D16] rounded-xl p-4 font-mono text-xs text-slate-100 min-h-[205px] flex flex-col justify-between border-2 border-slate-800 shadow-inner">
               <div className="flex items-center justify-between border-b border-white/10 pb-1.5 text-[11px]">
-                <span className="font-bold tracking-wider text-emerald-400">SAFEBREATH Rev 2.8f</span>
+                <span className="font-bold tracking-wider text-emerald-400">SAFEBREATH F3.0</span>
                 <div className="flex items-center gap-1.5">
                   {sirenMuted && (
                     <span className="text-[9px] font-bold bg-amber-500/20 text-amber-300 border border-amber-400/40 px-1.5 py-0.2 rounded">
-                      MUTED
+                      ACK/MUTED
                     </span>
                   )}
-                  <span className="text-[10px] text-sky-300">RGB565 SIM</span>
+                  <span className="text-[10px] text-sky-300">ST7789 SIM</span>
                 </div>
               </div>
 
@@ -582,7 +587,7 @@ export const PrecisionHardwareSimulator: React.FC = () => {
                   <div className="text-center py-3 text-amber-300 font-bold space-y-1 bg-amber-950/40 rounded-lg border border-amber-500/40">
                     <div className="text-sm text-amber-400">*** COMM TIMEOUT ***</div>
                     <div className="text-[11px]">DATA AGE &gt; 3500 MS</div>
-                    <div className="text-[10px] text-sky-300">WAITING NANO UART...</div>
+                    <div className="text-[10px] text-sky-300">WAITING NANO UART0...</div>
                   </div>
                 ) : ipsPage === 0 ? (
                   <div className="grid grid-cols-3 gap-2 text-center">
@@ -647,16 +652,16 @@ export const PrecisionHardwareSimulator: React.FC = () => {
                 ) : (
                   <div className="rounded-lg bg-slate-900 border border-white/10 p-2.5 space-y-1 text-[10px]">
                     <div className="flex justify-between">
-                      <span className="text-slate-400">IPS SPI Bus:</span>
-                      <span className="text-sky-300">SCK18 MOSI19 DC4 RST15 CS21</span>
+                      <span className="text-slate-400">ST7789 SPI:</span>
+                      <span className="text-sky-300">SCK18 MOSI19 DC14 RST21</span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-slate-400">Touch Array:</span>
-                      <span className="text-emerald-300">5x TTP223 (34,35,36,39,14)</span>
+                      <span className="text-slate-400">5x TTP223:</span>
+                      <span className="text-emerald-300">25, 26, 27, 32, 33 (Act-HIGH)</span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-slate-400">Frame CRC-16:</span>
-                      <span className="text-amber-300">{currentCrcHex} (Seq #{sequenceId})</span>
+                      <span className="text-slate-400">UART0 / 1 / 2:</span>
+                      <span className="text-amber-300">1/3 · 22/23 · 16/17</span>
                     </div>
                   </div>
                 )}
@@ -680,12 +685,12 @@ export const PrecisionHardwareSimulator: React.FC = () => {
               </div>
             </div>
 
-            {/* Interactive 5x TTP223 Capacitive Touch Keypad */}
+            {/* Interactive 5x TTP223 Capacitive Touch Keypad (F3.0 Active-HIGH w/ Internal Pulldowns) */}
             <div className="pt-1 space-y-2">
               <div className="flex items-center justify-between text-[11px] font-mono text-[#6E6E73]">
                 <span className="flex items-center gap-1.5 font-semibold text-[#1D1D1F]">
                   <Fingerprint className="w-3.5 h-3.5 text-emerald-700" />
-                  5x TTP223 Touch Bezel
+                  5x TTP223 Buttons
                 </span>
                 <span className="text-[10px] text-emerald-700 truncate max-w-[175px]">{lastTouchKey}</span>
               </div>
@@ -695,55 +700,55 @@ export const PrecisionHardwareSimulator: React.FC = () => {
                   type="button"
                   onClick={() => handleTouchKey('UP')}
                   className="flex flex-col items-center justify-center py-2 px-1 rounded-xl bg-[#F5F5F7] hover:bg-black/[0.06] border border-black/[0.08] text-[#1D1D1F] transition-colors cursor-pointer"
-                  title="TTP223 #1 UP -> GPIO 34"
+                  title="TTP223 UP -> GPIO 25"
                 >
                   <ChevronUp className="w-3.5 h-3.5" />
                   <span className="text-[9px] font-mono font-bold mt-0.5">UP</span>
-                  <span className="text-[8px] font-mono text-[#86868B]">G34</span>
+                  <span className="text-[8px] font-mono text-[#86868B]">G25</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => handleTouchKey('DOWN')}
                   className="flex flex-col items-center justify-center py-2 px-1 rounded-xl bg-[#F5F5F7] hover:bg-black/[0.06] border border-black/[0.08] text-[#1D1D1F] transition-colors cursor-pointer"
-                  title="TTP223 #2 DOWN -> GPIO 35"
+                  title="TTP223 DOWN -> GPIO 26"
                 >
                   <ChevronDown className="w-3.5 h-3.5" />
                   <span className="text-[9px] font-mono font-bold mt-0.5">DOWN</span>
-                  <span className="text-[8px] font-mono text-[#86868B]">G35</span>
+                  <span className="text-[8px] font-mono text-[#86868B]">G26</span>
                 </button>
                 <button
                   type="button"
-                  onClick={() => handleTouchKey('MENU')}
+                  onClick={() => handleTouchKey('LEFT')}
                   className="flex flex-col items-center justify-center py-2 px-1 rounded-xl bg-[#F5F5F7] hover:bg-black/[0.06] border border-black/[0.08] text-[#1D1D1F] transition-colors cursor-pointer"
-                  title="TTP223 #3 MENU/OK -> GPIO 36"
+                  title="TTP223 LEFT -> GPIO 27"
                 >
-                  <Check className="w-3.5 h-3.5 text-emerald-700" />
-                  <span className="text-[9px] font-mono font-bold mt-0.5">MENU</span>
-                  <span className="text-[8px] font-mono text-[#86868B]">G36</span>
+                  <ChevronLeft className="w-3.5 h-3.5" />
+                  <span className="text-[9px] font-mono font-bold mt-0.5">LEFT</span>
+                  <span className="text-[8px] font-mono text-[#86868B]">G27</span>
                 </button>
                 <button
                   type="button"
-                  onClick={() => handleTouchKey('MUTE')}
+                  onClick={() => handleTouchKey('RIGHT')}
+                  className="flex flex-col items-center justify-center py-2 px-1 rounded-xl bg-[#F5F5F7] hover:bg-black/[0.06] border border-black/[0.08] text-[#1D1D1F] transition-colors cursor-pointer"
+                  title="TTP223 RIGHT -> GPIO 32"
+                >
+                  <ChevronRight className="w-3.5 h-3.5" />
+                  <span className="text-[9px] font-mono font-bold mt-0.5">RIGHT</span>
+                  <span className="text-[8px] font-mono text-[#86868B]">G32</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleTouchKey('SELECT')}
                   className={`flex flex-col items-center justify-center py-2 px-1 rounded-xl border transition-colors cursor-pointer ${
-                    sirenMuted
+                    sirenMuted && isAlarmActive
                       ? 'bg-amber-50 border-amber-300 text-amber-900'
                       : 'bg-[#F5F5F7] hover:bg-black/[0.06] border-black/[0.08] text-[#1D1D1F]'
                   }`}
-                  title="TTP223 #4 MUTE -> GPIO 39"
+                  title="TTP223 SELECT -> GPIO 33"
                 >
-                  <BellOff className="w-3.5 h-3.5 text-amber-700" />
-                  <span className="text-[9px] font-mono font-bold mt-0.5">MUTE</span>
-                  <span className="text-[8px] font-mono text-[#86868B]">G39</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleTouchKey('BACK')}
-                  className="flex flex-col items-center justify-center py-2 px-1 rounded-xl bg-[#F5F5F7] hover:bg-black/[0.06] border border-black/[0.08] text-[#1D1D1F] transition-colors cursor-pointer"
-                  title="TTP223 #5 BACK -> GPIO 14"
-                >
-                  <CornerUpLeft className="w-3.5 h-3.5" />
-                  <span className="text-[9px] font-mono font-bold mt-0.5">BACK</span>
-                  <span className="text-[8px] font-mono text-[#86868B]">G14</span>
+                  <Check className="w-3.5 h-3.5 text-emerald-700" />
+                  <span className="text-[9px] font-mono font-bold mt-0.5">SELECT</span>
+                  <span className="text-[8px] font-mono text-[#86868B]">G33</span>
                 </button>
               </div>
             </div>
@@ -777,7 +782,7 @@ export const PrecisionHardwareSimulator: React.FC = () => {
                   </div>
                   <h4 className="font-bold text-sm text-[#1D1D1F]">
                     {sirenMuted && isAlarmActive
-                      ? 'Simulated Siren Silenced (TTP223 MUTE)'
+                      ? 'Simulated Siren Silenced (TTP223 SELECT)'
                       : isAlarmActive
                       ? 'Simulated Buzzer Activation (Web Audio)'
                       : isFaultActive
@@ -817,7 +822,7 @@ export const PrecisionHardwareSimulator: React.FC = () => {
                   <SafeBreathShieldSymbol size={15} />
                   Notification Preview
                 </span>
-                <span>Mock UI</span>
+                <span>UI Preview</span>
               </div>
               <div className="font-bold text-xs text-rose-950">Simulated Hazard Alert Layout</div>
               <p className="text-[11px] text-rose-800 leading-tight">{hazardReason}</p>

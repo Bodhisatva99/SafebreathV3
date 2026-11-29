@@ -618,7 +618,11 @@ export const LiveTelemetryExperience: React.FC<LiveTelemetryExperienceProps> = (
                   : 'text-[#1D1D1F]'
               }`}
             >
-              {currentLog && typeof currentLog.data_age_ms === 'number' ? `${currentLog.data_age_ms} ms` : '—'}
+              {currentLog && typeof currentLog.data_age_ms === 'number'
+                ? currentLog.data_age_ms >= 1000
+                  ? `${currentLog.data_age_ms} ms (${(currentLog.data_age_ms / 1000).toFixed(1)}s)`
+                  : `${currentLog.data_age_ms} ms`
+                : '—'}
             </strong>
           </span>
         </div>
@@ -635,7 +639,7 @@ export const LiveTelemetryExperience: React.FC<LiveTelemetryExperienceProps> = (
             Last DB Fetch: <strong className="text-[#1D1D1F]">{formattedLastFetch}</strong>
           </span>
           <span>
-            Dual-CT: <strong className="text-[#6E6E73]">Experimental (Schema Pending)</strong>
+            Firmware: <strong className="text-[#1D1D1F]">{currentLog?.firmware_rev || 'F3.0 (16x ADC)'}</strong>
           </span>
         </div>
       </div>

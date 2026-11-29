@@ -69,7 +69,7 @@ export const InteractiveHardwareExplorer: React.FC = () => {
         <div className="lg:col-span-7 bg-white rounded-xl border border-slate-200 p-6 sm:p-7 space-y-6">
           <div className="flex items-center justify-between text-xs text-slate-500 pb-3 border-b border-slate-200">
             <span className="font-mono font-bold text-slate-800 uppercase tracking-wider">
-              HARDWARE BUS TOPOLOGY · REV 2.8F
+              HARDWARE BUS TOPOLOGY · FIRMWARE F3.0
             </span>
             <span className="font-mono text-[11px] text-slate-500">Select node to inspect</span>
           </div>
@@ -78,11 +78,11 @@ export const InteractiveHardwareExplorer: React.FC = () => {
             {/* Layer 01: Sensors */}
             <div className="space-y-2">
               <div className="text-[11px] font-mono text-slate-500 uppercase tracking-wider flex items-center justify-between">
-                <span>01 · Sensing &amp; Load Acquisition</span>
-                <span className="text-emerald-800 font-semibold">UART / Analog / Single-Wire</span>
+                <span>01 · Multi-Sensor Sensing Array</span>
+                <span className="text-emerald-800 font-semibold">UART2 / 16x ADC / Single-Wire</span>
               </div>
-              <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
-                {['ze07-co', 'mq-135', 'mq-6', 'dht22', 'ct-sensors'].map((id) => {
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                {['ze07-co', 'mq-135', 'mq-6', 'dht22'].map((id) => {
                   const comp = HARDWARE_COMPONENTS.find((c) => c.id === id)!;
                   const isCurrent = comp.id === selectedId;
                   return (
@@ -98,7 +98,7 @@ export const InteractiveHardwareExplorer: React.FC = () => {
                     >
                       <div className="flex items-center justify-between mb-1">
                         <span className="font-bold text-xs text-slate-900 truncate pr-1">
-                          {comp.id === 'ct-sensors' ? 'CT1 / CT2' : comp.id === 'dht22' ? 'DHT22' : comp.name}
+                          {comp.id === 'dht22' ? 'DHT22' : comp.name}
                         </span>
                         {getComponentIcon(comp.category)}
                       </div>
@@ -113,7 +113,7 @@ export const InteractiveHardwareExplorer: React.FC = () => {
 
             {/* Bus Trace Divider */}
             <div className="flex items-center justify-around px-6">
-              {['ze07-co', 'mq-135', 'mq-6', 'dht22', 'ct-sensors'].map((id) => (
+              {['ze07-co', 'mq-135', 'mq-6', 'dht22'].map((id) => (
                 <div
                   key={id}
                   className={`h-6 w-0.5 transition-colors ${
@@ -127,7 +127,7 @@ export const InteractiveHardwareExplorer: React.FC = () => {
             <div className="space-y-2">
               <div className="text-[11px] font-mono text-slate-500 uppercase tracking-wider flex items-center justify-between">
                 <span>02 · Decoupled Controller Architecture</span>
-                <span className="text-slate-700 font-semibold">Hardware Serial Bridge</span>
+                <span className="text-slate-700 font-semibold">UART0 (1/3) &amp; UART1 (22/23)</span>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {['arduino-nano', 'esp32-devkit'].map((id) => {
@@ -152,8 +152,8 @@ export const InteractiveHardwareExplorer: React.FC = () => {
                       </div>
                       <div className={`text-xs ${isCurrent ? 'text-slate-300' : 'text-slate-600'}`}>
                         {id === 'arduino-nano'
-                          ? '100 Hz ADC oversampling & DHT22 decode'
-                          : 'Master state engine, ST7789 IPS & 5x touch'}
+                          ? '16-sample ADC avg & DHT22 (D2)'
+                          : 'Main controller, ST7789 & 5x TTP223'}
                       </div>
                     </button>
                   );
@@ -177,7 +177,7 @@ export const InteractiveHardwareExplorer: React.FC = () => {
             <div className="space-y-2">
               <div className="text-[11px] font-mono text-slate-500 uppercase tracking-wider flex items-center justify-between">
                 <span>03 · ST7789 IPS, 5x Touch, Siren, Cloud &amp; SD</span>
-                <span className="text-slate-700 font-semibold">SPI / GPIO / PWM / SD_MMC</span>
+                <span className="text-slate-700 font-semibold">SPI / Active-HIGH / 1-Bit SD_MMC</span>
               </div>
               <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
                 {['st7789', 'ttp223-array', 'buzzer', 'esp32-cam', 'microsd'].map((id) => {

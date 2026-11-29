@@ -40,11 +40,11 @@ export const TechnicalSpecsSection: React.FC = () => {
   });
 
   const handleDownloadEngineeringDoc = () => {
-    const doc = {
+      const doc = {
       project: 'SafeBreath V3',
       hardwareRevision: SYSTEM_SPECS.version,
       generatedAt: new Date().toISOString(),
-      pinoutRev2_8f: HARDWARE_PINS,
+      pinoutF3_0: HARDWARE_PINS,
       sensorSpecifications: SYSTEM_SPECS.thresholds,
       economicsInr: ECONOMICS_SUMMARY,
       billOfMaterials: BILL_OF_MATERIALS,
@@ -53,7 +53,7 @@ export const TechnicalSpecsSection: React.FC = () => {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = 'safebreath-v3-rev2.8f-engineering-package.json';
+    link.download = 'safebreath-v3-f3.0-engineering-package.json';
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -61,16 +61,16 @@ export const TechnicalSpecsSection: React.FC = () => {
   };
 
   return (
-    <div id="pinout" className="bg-white rounded-[28px] border border-black/[0.06] p-6 sm:p-8 space-y-8 shadow-[0_4px_24px_rgba(0,0,0,0.03)]">
+    <div id="pinout" className="scroll-mt-20 bg-white rounded-[28px] border border-black/[0.06] p-6 sm:p-8 space-y-8 shadow-[0_4px_24px_rgba(0,0,0,0.03)]">
       {/* Header + Document Package Download + Segmented Tabs */}
       <div className="space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
           <div>
             <div className="text-xs font-mono font-semibold text-emerald-700">
-              Engineering Document &amp; Spec Center · Revision 2.8f
+              Engineering Document &amp; Spec Center · Firmware F3.0
             </div>
             <h3 className="text-2xl font-bold tracking-tight text-[#1D1D1F] mt-1">
-              GPIO Pinout Matrix, Datasheet Spec Sheet &amp; INR Economics
+              F3.0 GPIO Pinout Matrix, Datasheet Spec Sheet &amp; INR Economics
             </h3>
           </div>
 
@@ -80,7 +80,7 @@ export const TechnicalSpecsSection: React.FC = () => {
             className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#F5F5F7] hover:bg-black/[0.06] text-xs font-semibold text-[#1D1D1F] border border-black/[0.08] transition-colors self-start sm:self-auto cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" />
-            <span>Export Rev 2.8f Spec Package (JSON)</span>
+            <span>Export F3.0 Spec Package (JSON)</span>
           </button>
         </div>
 
@@ -128,7 +128,7 @@ export const TechnicalSpecsSection: React.FC = () => {
               activeTab === 'packet' ? 'bg-[#1D1D1F] text-white' : 'text-[#6E6E73] hover:text-[#1D1D1F]'
             }`}
           >
-            16-Byte UART Frame
+            UART &amp; Serial Matrix
           </button>
           <button
             type="button"
@@ -142,15 +142,15 @@ export const TechnicalSpecsSection: React.FC = () => {
         </div>
       </div>
 
-      {/* Tab 0: Complete GPIO Pinout Reference (Rev 2.8f) */}
+      {/* Tab 0: Complete GPIO Pinout Reference (Firmware F3.0) */}
       {activeTab === 'pinout' && (
         <div className="space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-1 p-1 bg-[#F5F5F7] rounded-full border border-black/[0.06] self-start">
               {[
                 { id: 'all' as BoardFilter, label: `All Boards (${HARDWARE_PINS.length})` },
-                { id: 'esp32' as BoardFilter, label: 'ESP32 DevKit V1 (9)' },
-                { id: 'nano' as BoardFilter, label: 'Arduino Nano (4)' },
+                { id: 'esp32' as BoardFilter, label: 'ESP32 DevKit (11)' },
+                { id: 'nano' as BoardFilter, label: 'Arduino Nano (5)' },
                 { id: 'cam' as BoardFilter, label: 'ESP32-CAM Gateway (4)' },
               ].map((b) => (
                 <button
@@ -169,7 +169,7 @@ export const TechnicalSpecsSection: React.FC = () => {
             </div>
 
             <span className="text-xs font-mono text-emerald-700 font-semibold">
-              Verified Rev 2.8f Wiring Standard
+              Extracted from F3.0 Firmware Source
             </span>
           </div>
 
@@ -234,43 +234,43 @@ export const TechnicalSpecsSection: React.FC = () => {
                   <td className="py-3 px-4 font-bold">Hanwei MQ-135</td>
                   <td className="py-3 px-4">10–1,000 ppm (target gas) · RL = 1.0 kΩ (Normalized)</td>
                   <td className="py-3 px-4">&ge; 48 h initial burn-in · 180 s zero</td>
-                  <td className="py-3 px-4">100 Hz oversampled ADC &rarr; 2 Hz frame</td>
+                  <td className="py-3 px-4">16-sample ADC averaging (Nano A0)</td>
                   <td className="py-3 px-4 font-sans text-[#6E6E73]">Relative VOC indicator only; no compound-specific calibration</td>
                 </tr>
                 <tr>
                   <td className="py-3 px-4 font-bold">Hanwei MQ-6</td>
                   <td className="py-3 px-4">300–10,000 ppm Propane/LPG · RL = 1.0 kΩ (Normalized)</td>
                   <td className="py-3 px-4">&ge; 48 h initial preheat conditioning</td>
-                  <td className="py-3 px-4">Continuous ADC · Warn &gt;500 / Danger &gt;1500</td>
+                  <td className="py-3 px-4">16-sample ADC avg (Nano A1) · Warn &gt;500 / Danger &gt;1500</td>
                   <td className="py-3 px-4 font-sans text-[#6E6E73]">Curve fit unvalidated vs reference propane/LPG test gas</td>
                 </tr>
                 <tr>
                   <td className="py-3 px-4 font-bold">Aosong DHT22 (AM2302)</td>
                   <td className="py-3 px-4">-40 to +80 °C (±0.5 °C) · 0–100 % RH (±2 %)</td>
                   <td className="py-3 px-4">&lt; 2 s power stabilization</td>
-                  <td className="py-3 px-4">0.5 Hz proprietary single-wire frame</td>
-                  <td className="py-3 px-4 font-sans text-[#6E6E73]">Ambient temperature indicator only; not a certified fire detector</td>
+                  <td className="py-3 px-4">Single-wire frame on Nano D2 (F3.0 upgrade)</td>
+                  <td className="py-3 px-4 font-sans text-[#6E6E73]">Upgraded from DHT11; ambient indicator only, not a fire detector</td>
                 </tr>
                 <tr>
                   <td className="py-3 px-4 font-bold">1.3&quot; ST7789 IPS + 5x TTP223</td>
-                  <td className="py-3 px-4">240x240 RGB565 SPI TFT + 5x 3.3V Capacitive Keys</td>
-                  <td className="py-3 px-4">&lt; 0.5 s capacitive baseline auto-cal</td>
-                  <td className="py-3 px-4">SPI (18/19/4/15/21) + Touch (34/35/36/39/14)</td>
-                  <td className="py-3 px-4 font-sans text-[#6E6E73]">Upgraded from 0.96&quot; OLED &amp; 2 touch keys for full menu UI</td>
+                  <td className="py-3 px-4">240x240 GMT130-v1.0 SPI + 5x Active-HIGH Keys (Int. Pulldown)</td>
+                  <td className="py-3 px-4">&lt; 0.5 s capacitive auto-cal</td>
+                  <td className="py-3 px-4">SPI (18/19/14/21, CS -1) · Touch (25/26/27/32/33)</td>
+                  <td className="py-3 px-4 font-sans text-[#6E6E73]">F3.0 upgrade from SSD1306 OLED &amp; 2 touch inputs; BLK @ 3.3V</td>
                 </tr>
                 <tr>
-                  <td className="py-3 px-4 font-bold">TMB12A05 + Driver</td>
+                  <td className="py-3 px-4 font-bold">TMB12A05 Buzzer</td>
                   <td className="py-3 px-4">5V active buzzer · 85 dB @ 10 cm (datasheet rating)</td>
                   <td className="py-3 px-4">Instantaneous</td>
-                  <td className="py-3 px-4">&lt; 10 ms GPIO 13 NPN/MOSFET target</td>
+                  <td className="py-3 px-4">&lt; 10 ms ESP32 GPIO 13 decision target</td>
                   <td className="py-3 px-4 font-sans text-[#6E6E73]">Prototype SPL meter measurement pending</td>
                 </tr>
                 <tr>
-                  <td className="py-3 px-4 font-bold">2x SCT-013-030</td>
-                  <td className="py-3 px-4">0–30 A AC / 1 Vrms (Experimental GPIO 33/32)</td>
-                  <td className="py-3 px-4">Built-in burden + external 1.65V bias</td>
-                  <td className="py-3 px-4">ADC1 mapped in Rev 2.8f hardware</td>
-                  <td className="py-3 px-4 font-sans text-[#6E6E73]">Cloud telemetry columns &amp; RMS calibration pending</td>
+                  <td className="py-3 px-4 font-bold">ESP32-CAM MicroSD</td>
+                  <td className="py-3 px-4">1-Bit SD_MMC (CLK 14, CMD 15, DATA0 2)</td>
+                  <td className="py-3 px-4">Mount on boot</td>
+                  <td className="py-3 px-4">115200 baud UART (GPIO 1/3) &harr; Master (GPIO 23/22)</td>
+                  <td className="py-3 px-4 font-sans text-[#6E6E73]">OV2640 esp_camera uninitialized; gateway + SD logging only</td>
                 </tr>
               </tbody>
             </table>
@@ -393,76 +393,77 @@ export const TechnicalSpecsSection: React.FC = () => {
         </div>
       )}
 
-      {/* Tab 3: Controllers with Explicit GPIO Pin Mappings */}
+      {/* Tab 3: Controllers with Explicit F3.0 GPIO Pin Mappings */}
       {activeTab === 'controllers' && (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
           <div className="p-6 rounded-2xl bg-[#F5F5F7] border border-black/[0.05] space-y-4">
             <div>
-              <span className="text-xs font-mono text-emerald-700 font-semibold">Node 01 · Acquisition</span>
+              <span className="text-xs font-mono text-emerald-700 font-semibold">Node 01 · Sensor Node</span>
               <h4 className="text-lg font-bold text-[#1D1D1F] mt-0.5">Arduino Nano V3</h4>
               <p className="text-xs text-[#6E6E73] leading-relaxed mt-1.5">
-                Samples MQ-135, MQ-6, and DHT22 only; sends Nano Frame via 1kΩ/2kΩ divider to ESP32 Master.
+                Samples MQ-135 &amp; MQ-6 with 16-sample ADC averaging, decodes DHT22 on D2, and streams @ 115200 baud to ESP32 UART0.
               </p>
             </div>
             <div className="space-y-1.5 pt-3 border-t border-black/[0.06] text-[11px] font-mono">
-              <div className="flex justify-between"><span className="text-[#6E6E73]">MQ-135 AO</span><strong className="text-[#1D1D1F]">A0</strong></div>
-              <div className="flex justify-between"><span className="text-[#6E6E73]">MQ-6 AO</span><strong className="text-[#1D1D1F]">A1</strong></div>
-              <div className="flex justify-between"><span className="text-[#6E6E73]">DHT22 DATA</span><strong className="text-[#1D1D1F]">D2</strong></div>
-              <div className="flex justify-between"><span className="text-[#6E6E73]">ESP32 UART (Divider)</span><strong className="text-emerald-700">D0 / D1</strong></div>
+              <div className="flex justify-between"><span className="text-[#6E6E73]">MQ-135 VOC (16x Avg)</span><strong className="text-[#1D1D1F]">A0</strong></div>
+              <div className="flex justify-between"><span className="text-[#6E6E73]">MQ-6 LPG (16x Avg)</span><strong className="text-[#1D1D1F]">A1</strong></div>
+              <div className="flex justify-between"><span className="text-[#6E6E73]">DHT22 Temp/RH</span><strong className="text-[#1D1D1F]">D2</strong></div>
+              <div className="flex justify-between"><span className="text-[#6E6E73]">ESP32 UART (115200)</span><strong className="text-emerald-700">D0 (RX) / D1 (TX)</strong></div>
+              <div className="flex justify-between"><span className="text-[#6E6E73]">Power &amp; Reference</span><strong className="text-[#1D1D1F]">5V / Common GND</strong></div>
             </div>
           </div>
 
           <div className="p-6 rounded-2xl bg-[#F5F5F7] border border-black/[0.05] space-y-4">
             <div>
-              <span className="text-xs font-mono text-emerald-700 font-semibold">Node 02 · Fusion &amp; Safety Core</span>
-              <h4 className="text-lg font-bold text-[#1D1D1F] mt-0.5">ESP32 DevKit V1 (Master)</h4>
+              <span className="text-xs font-mono text-emerald-700 font-semibold">Node 02 · Main Controller</span>
+              <h4 className="text-lg font-bold text-[#1D1D1F] mt-0.5">ESP32 DevKit V1</h4>
               <p className="text-xs text-[#6E6E73] leading-relaxed mt-1.5">
-                Fuses direct ZE07-CO + Nano Frame, runs hysteresis, renders 1.3&quot; ST7789 SPI IPS, reads 5x TTP223 keys, switches 5V siren via NPN/MOSFET, and outputs Unified 16-Byte Frame to CAM.
+                3 Hardware UARTs (Nano UART0, CAM UART1, ZE07 UART2), ST7789 240x240 TFT, 5x TTP223 touch keys, and buzzer GPIO 13.
               </p>
             </div>
             <div className="space-y-1.5 pt-3 border-t border-black/[0.06] text-[11px] font-mono">
-              <div className="flex justify-between"><span className="text-[#6E6E73]">ST7789 SPI (SCK/MOSI/DC/RST/CS)</span><strong className="text-[#1D1D1F]">18/19/4/15/21</strong></div>
-              <div className="flex justify-between"><span className="text-[#6E6E73]">5x TTP223 Touch Array</span><strong className="text-cyan-700">34,35,36,39,14</strong></div>
-              <div className="flex justify-between"><span className="text-[#6E6E73]">Buzzer Driver Gate</span><strong className="text-rose-700">GPIO 13</strong></div>
-              <div className="flex justify-between"><span className="text-[#6E6E73]">CT1 / CT2 (Exp.)</span><strong className="text-[#1D1D1F]">GPIO 33 / 32</strong></div>
-              <div className="flex justify-between"><span className="text-[#6E6E73]">Nano RX / TX</span><strong className="text-[#1D1D1F]">GPIO 23 / 22</strong></div>
-              <div className="flex justify-between"><span className="text-[#6E6E73]">ZE07-CO RX / TX</span><strong className="text-emerald-700">GPIO 16 / 17</strong></div>
+              <div className="flex justify-between"><span className="text-[#6E6E73]">ST7789 (SCK/MOSI/DC/RST)</span><strong className="text-[#1D1D1F]">18/19/14/21 (CS -1)</strong></div>
+              <div className="flex justify-between"><span className="text-[#6E6E73]">5x TTP223 (U/D/L/R/SEL)</span><strong className="text-cyan-700">25,26,27,32,33</strong></div>
+              <div className="flex justify-between"><span className="text-[#6E6E73]">Buzzer Signal</span><strong className="text-rose-700">GPIO 13</strong></div>
+              <div className="flex justify-between"><span className="text-[#6E6E73]">Nano UART0 (USB Shared)</span><strong className="text-[#1D1D1F]">GPIO 3 (RX) / 1 (TX)</strong></div>
+              <div className="flex justify-between"><span className="text-[#6E6E73]">CAM UART1 (115200)</span><strong className="text-[#1D1D1F]">GPIO 23 (RX) / 22 (TX)</strong></div>
+              <div className="flex justify-between"><span className="text-[#6E6E73]">ZE07 UART2 (9600)</span><strong className="text-emerald-700">GPIO 16 (RX) / 17 (TX)</strong></div>
             </div>
           </div>
 
           <div className="p-6 rounded-2xl bg-[#F5F5F7] border border-black/[0.05] space-y-4">
             <div>
               <span className="text-xs font-mono text-emerald-700 font-semibold">Node 03 · Gateway</span>
-              <h4 className="text-lg font-bold text-[#1D1D1F] mt-0.5">ESP32-CAM Gateway (No Camera)</h4>
+              <h4 className="text-lg font-bold text-[#1D1D1F] mt-0.5">ESP32-CAM Gateway</h4>
               <p className="text-xs text-[#6E6E73] leading-relaxed mt-1.5">
-                Gateway &amp; local SD_MMC data logger. Camera powered off in Rev 2.8f to dedicate RAM &amp; I/O to logging.
+                Communication gateway, 1-bit MicroSD logger, and cloud/event handler. OV2640 camera is NOT initialized in F3.0 source.
               </p>
             </div>
             <div className="space-y-1.5 pt-3 border-t border-black/[0.06] text-[11px] font-mono">
-              <div className="flex justify-between"><span className="text-[#6E6E73]">Dev Master Link</span><strong className="text-[#1D1D1F]">Hardware Serial</strong></div>
-              <div className="flex justify-between"><span className="text-[#6E6E73]">MicroSD Bus</span><strong className="text-[#1D1D1F]">SD_MMC</strong></div>
+              <div className="flex justify-between"><span className="text-[#6E6E73]">Master UART (115200)</span><strong className="text-[#1D1D1F]">GPIO 1 (TX) / 3 (RX)</strong></div>
+              <div className="flex justify-between"><span className="text-[#6E6E73]">MicroSD (1-Bit Mode)</span><strong className="text-[#1D1D1F]">CLK14 CMD15 D0:2</strong></div>
               <div className="flex justify-between"><span className="text-[#6E6E73]">Wi-Fi Radio</span><strong className="text-emerald-700">Internal RF</strong></div>
-              <div className="flex justify-between"><span className="text-[#6E6E73]">OV2640 Camera</span><strong className="text-[#6E6E73]">Disabled (Rev 2.8f)</strong></div>
+              <div className="flex justify-between"><span className="text-[#6E6E73]">esp_camera (OV2640)</span><strong className="text-[#6E6E73]">Not Initialized (F3.0)</strong></div>
             </div>
           </div>
         </div>
       )}
 
-      {/* Tab 4: UART Packet Architecture (Explicit Dual-Link Clarification) */}
+      {/* Tab 4: Crossed Serial & Packet Architecture (F3.0) */}
       {activeTab === 'packet' && (
         <div className="space-y-4">
-          <div className="p-4 rounded-2xl bg-[#F5F5F7] border border-black/[0.06] text-xs text-[#6E6E73] leading-relaxed space-y-1">
+          <div className="p-4 rounded-2xl bg-[#F5F5F7] border border-black/[0.06] text-xs text-[#6E6E73] leading-relaxed space-y-1.5">
             <div className="font-mono font-bold text-[#1D1D1F]">
-              Protocol Clarification · Which Controller Generates Which Link
+              F3.0 Crossed Serial Routing &amp; Important UART0 Notice
             </div>
             <p>
-              <strong className="text-[#1D1D1F]">1. Nano &rarr; ESP32 Master (GPIO 23/22):</strong> Carries only Arduino Nano readings (MQ-135 A0, MQ-6 A1, DHT22 D2). The Nano never connects to ZE07-CO.
+              <strong className="text-[#1D1D1F]">1. Nano &harr; Main ESP32 UART0 (115200 baud):</strong> Nano TX (D1 via voltage divider) &rarr; ESP32 GPIO 3 (RX); Nano RX (D0) &larr; ESP32 GPIO 1 (TX). Shares ESP32 USB programming/debug UART.
             </p>
             <p>
-              <strong className="text-[#1D1D1F]">2. ZE07-CO &rarr; ESP32 Master (GPIO 16/17):</strong> Direct 9600-baud UART CO stream into ESP32 Dev Master.
+              <strong className="text-[#1D1D1F]">2. ZE07-CO &harr; Main ESP32 UART2 (9600 baud):</strong> ZE07 TX &rarr; ESP32 GPIO 16 (RX); ZE07 RX &larr; ESP32 GPIO 17 (TX).
             </p>
             <p>
-              <strong className="text-[#1D1D1F]">3. ESP32 Master &rarr; ESP32-CAM Gateway (Table Below):</strong> The ESP32 Master fuses both streams into the Unified 16-Byte Packet (`0x00–0x0F`, CRC-16-CCITT verified) forwarded to ESP32-CAM for SD_MMC &amp; cloud ingest.
+              <strong className="text-[#1D1D1F]">3. Main ESP32 UART1 &harr; ESP32-CAM (115200 baud):</strong> ESP32 GPIO 22 (TX) &rarr; CAM GPIO 3 (RX); ESP32 GPIO 23 (RX) &larr; CAM GPIO 1 (TX). Carries the fused packet structure below over common GND:
             </p>
           </div>
 
@@ -473,17 +474,17 @@ export const TechnicalSpecsSection: React.FC = () => {
                   <th className="py-3.5 px-4 font-semibold">Offset</th>
                   <th className="py-3.5 px-4 font-semibold">Field</th>
                   <th className="py-3.5 px-4 font-semibold">Type</th>
-                  <th className="py-3.5 px-4 font-semibold">Source &amp; Encoding Purpose (ESP32 Master &rarr; CAM)</th>
+                  <th className="py-3.5 px-4 font-semibold">Source &amp; Encoding Purpose (ESP32 UART1 &rarr; CAM)</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-black/[0.05] text-[#1D1D1F]">
                 <tr><td className="py-3 px-4 font-semibold text-emerald-700">0x00–0x01</td><td className="py-3 px-4 font-bold">SYNC_HEADER</td><td className="py-3 px-4 text-[#6E6E73]">uint16_t</td><td className="py-3 px-4">Magic marker 0xAA55 generated by ESP32 Master</td></tr>
                 <tr><td className="py-3 px-4 font-semibold text-emerald-700">0x02–0x03</td><td className="py-3 px-4 font-bold">SEQUENCE_ID</td><td className="py-3 px-4 text-[#6E6E73]">uint16_t</td><td className="py-3 px-4">Monotonic packet counter for drop detection</td></tr>
-                <tr><td className="py-3 px-4 font-semibold text-emerald-700">0x04–0x05</td><td className="py-3 px-4 font-bold">RAW_MQ135_ADC</td><td className="py-3 px-4 text-[#6E6E73]">uint16_t</td><td className="py-3 px-4">Relayed from Nano A0 via GPIO 23/22</td></tr>
-                <tr><td className="py-3 px-4 font-semibold text-emerald-700">0x06–0x07</td><td className="py-3 px-4 font-bold">RAW_MQ6_ADC</td><td className="py-3 px-4 text-[#6E6E73]">uint16_t</td><td className="py-3 px-4">Relayed from Nano A1 via GPIO 23/22</td></tr>
-                <tr><td className="py-3 px-4 font-semibold text-emerald-700">0x08–0x09</td><td className="py-3 px-4 font-bold">ZE07_CO_PPM</td><td className="py-3 px-4 text-[#6E6E73]">uint16_t</td><td className="py-3 px-4">Inserted by ESP32 Master from UART2 (GPIO 16/17) scaled by 10</td></tr>
-                <tr><td className="py-3 px-4 font-semibold text-emerald-700">0x0A</td><td className="py-3 px-4 font-bold">TEMP_C</td><td className="py-3 px-4 text-[#6E6E73]">uint8_t</td><td className="py-3 px-4">Relayed from Nano DHT22 (D2)</td></tr>
-                <tr><td className="py-3 px-4 font-semibold text-emerald-700">0x0B</td><td className="py-3 px-4 font-bold">HUMIDITY_PCT</td><td className="py-3 px-4 text-[#6E6E73]">uint8_t</td><td className="py-3 px-4">Relayed from Nano DHT22 (D2)</td></tr>
+                <tr><td className="py-3 px-4 font-semibold text-emerald-700">0x04–0x05</td><td className="py-3 px-4 font-bold">RAW_MQ135_ADC</td><td className="py-3 px-4 text-[#6E6E73]">uint16_t</td><td className="py-3 px-4">16-sample averaged ADC from Nano A0 via UART0 (GPIO 3/1)</td></tr>
+                <tr><td className="py-3 px-4 font-semibold text-emerald-700">0x06–0x07</td><td className="py-3 px-4 font-bold">RAW_MQ6_ADC</td><td className="py-3 px-4 text-[#6E6E73]">uint16_t</td><td className="py-3 px-4">16-sample averaged ADC from Nano A1 via UART0 (GPIO 3/1)</td></tr>
+                <tr><td className="py-3 px-4 font-semibold text-emerald-700">0x08–0x09</td><td className="py-3 px-4 font-bold">ZE07_CO_PPM</td><td className="py-3 px-4 text-[#6E6E73]">uint16_t</td><td className="py-3 px-4">Direct UART2 (GPIO 16/17, 9600 baud) scaled by 10</td></tr>
+                <tr><td className="py-3 px-4 font-semibold text-emerald-700">0x0A</td><td className="py-3 px-4 font-bold">TEMP_C</td><td className="py-3 px-4 text-[#6E6E73]">uint8_t</td><td className="py-3 px-4">Relayed from Nano DHT22 (D2) via UART0</td></tr>
+                <tr><td className="py-3 px-4 font-semibold text-emerald-700">0x0B</td><td className="py-3 px-4 font-bold">HUMIDITY_PCT</td><td className="py-3 px-4 text-[#6E6E73]">uint8_t</td><td className="py-3 px-4">Relayed from Nano DHT22 (D2) via UART0</td></tr>
                 <tr><td className="py-3 px-4 font-semibold text-emerald-700">0x0C</td><td className="py-3 px-4 font-bold">SENSOR_FLAGS</td><td className="py-3 px-4 text-[#6E6E73]">uint8_t</td><td className="py-3 px-4">Bitmask: CO_OK | MQ135_OK | MQ6_OK | DHT_OK | ALARM</td></tr>
                 <tr><td className="py-3 px-4 font-semibold text-emerald-700">0x0D–0x0E</td><td className="py-3 px-4 font-bold">CRC16_CCITT</td><td className="py-3 px-4 text-[#6E6E73]">uint16_t</td><td className="py-3 px-4">CRC-16-CCITT (0x1021 / 0xFFFF) over bytes 0x02–0x0C</td></tr>
                 <tr><td className="py-3 px-4 font-semibold text-emerald-700">0x0F</td><td className="py-3 px-4 font-bold">PACKET_TAIL</td><td className="py-3 px-4 text-[#6E6E73]">uint8_t</td><td className="py-3 px-4">Delimiter 0x0D (&apos;\r&apos;) for packet verification</td></tr>

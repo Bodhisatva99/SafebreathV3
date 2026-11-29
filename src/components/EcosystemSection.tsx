@@ -1,5 +1,5 @@
 import React from 'react';
-import { Wifi, Database, BellRing, CheckCircle2, ShieldCheck } from 'lucide-react';
+import { Wifi, Database, BellRing, CheckCircle2, ShieldCheck, ExternalLink } from 'lucide-react';
 import { DownloadAppButton } from './DownloadAppButton';
 import { SafeBreathShieldSymbol, SafeBreath3DAppIcon } from './SafeBreathLogo';
 import { SensorLogRow } from '../lib/supabase';
@@ -321,8 +321,17 @@ export const EcosystemSection: React.FC<EcosystemSectionProps> = ({
               </div>
             </div>
 
-            <div className="pt-2">
+            <div className="pt-2 flex flex-wrap items-center gap-3">
               <DownloadAppButton variant="card" />
+              <a
+                href="https://github.com/Bodhisatva99/SafebreathV3/releases"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 px-4 py-3 rounded-full bg-[#F5F5F7] hover:bg-black/[0.06] text-[#1D1D1F] font-semibold text-xs border border-black/[0.08] transition-colors min-h-[46px] whitespace-nowrap"
+              >
+                <span>Release Notes on GitHub</span>
+                <ExternalLink className="w-3.5 h-3.5 text-[#6E6E73]" />
+              </a>
             </div>
           </div>
 

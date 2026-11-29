@@ -48,8 +48,8 @@ export const LocalSafetySection: React.FC = () => {
 
             <div className="p-3 rounded-xl bg-[#F5F5F7] border border-black/[0.04] space-y-1">
               <div className="text-[10px] text-[#86868B]">02</div>
-              <div className="font-bold text-[#1D1D1F]">Filtering</div>
-              <div className="text-[10px] text-emerald-700">100 Hz ADC</div>
+              <div className="font-bold text-[#1D1D1F]">Averaging</div>
+              <div className="text-[10px] text-emerald-700">16x ADC Avg</div>
             </div>
 
             <div className="p-3 rounded-xl bg-[#F5F5F7] border border-black/[0.04] space-y-1">
@@ -68,7 +68,7 @@ export const LocalSafetySection: React.FC = () => {
           <div className="pt-4 border-t border-black/[0.06] text-xs text-[#6E6E73] leading-relaxed flex items-start gap-2.5">
             <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
             <span>
-              <strong className="text-[#1D1D1F]">Zero Internet Dependency:</strong> Continues sounding the local acoustic siren, updating the 1.3&quot; ST7789 IPS display, and staying responsive to the 5x TTP223 capacitive touch mute/nav keys even if Wi-Fi is completely offline.
+              <strong className="text-[#1D1D1F]">Zero Internet Dependency:</strong> Continues sounding the local acoustic siren, updating the 1.3&quot; ST7789 IPS display, and staying responsive to the 5x TTP223 capacitive touch navigation/select keys even if Wi-Fi is completely offline.
             </span>
           </div>
         </div>
@@ -101,7 +101,7 @@ export const LocalSafetySection: React.FC = () => {
             <div className="p-3 rounded-xl bg-[#F5F5F7] border border-black/[0.04] space-y-1">
               <div className="text-[10px] text-[#86868B]">02</div>
               <div className="font-bold text-[#1D1D1F]">MicroSD</div>
-              <div className="text-[10px] text-sky-700">SD_MMC</div>
+              <div className="text-[10px] text-sky-700">1-Bit SD_MMC</div>
             </div>
 
             <div className="p-3 rounded-xl bg-[#F5F5F7] border border-black/[0.04] space-y-1">
