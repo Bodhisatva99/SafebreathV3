@@ -11,25 +11,33 @@ const __dirname = path.dirname(__filename);
 const PORT = Number(process.env.PORT) || 3000;
 const FALLBACK_APK_URL =
   'https://github.com/Bodhisatva99/SafebreathV3/releases/latest/download/SafeBreathV3.apk';
+const FALLBACK_HTML_URL = 'https://github.com/Bodhisatva99/SafebreathV3/releases';
 const LATEST_RELEASE_API =
   'https://api.github.com/repos/Bodhisatva99/SafebreathV3/releases/latest';
 
-interface CachedApkTarget {
-  url: string;
-  filename: string;
+interface CachedReleaseMeta {
+  tagName: string;
+  releaseName: string;
+  apkName: string;
+  apkUrl: string;
+  htmlUrl: string;
+  sizeBytes: number;
+  sha256: string;
+  publishedAt: string | null;
   expiresAt: number;
 }
 
-let cachedTarget: CachedApkTarget | null = null;
+let cachedRelease: CachedReleaseMeta | null = null;
 
-async function resolveLatestApkTarget(): Promise<{ url: string; filename: string }> {
+async function resolveLatestReleaseMeta(): Promise<CachedReleaseMeta> {
   const now = Date.now();
-  if (cachedTarget && cachedTarget.expiresAt > now) {
-    return { url: cachedTarget.url, filename: cachedTarget.filename };
+  if (cachedRelease && cachedRelease.expiresAt > now) {
+    return cachedRelease;
   }
 
   try {
     const metaRes = await fetch(LATEST_RELEASE_API, {
+      signal: AbortSignal.timeout(4000),
       headers: {
         Accept: 'application/vnd.github+json',
         'User-Agent': 'SafeBreath-V3-Web-Server',
@@ -37,24 +45,51 @@ async function resolveLatestApkTarget(): Promise<{ url: string; filename: string
     });
     if (metaRes.ok) {
       const json = (await metaRes.json()) as {
-        assets?: Array<{ name?: string; browser_download_url?: string }>;
+        tag_name?: string;
+        name?: string;
+        html_url?: string;
+        published_at?: string;
+        assets?: Array<{
+          name?: string;
+          browser_download_url?: string;
+          size?: number;
+          digest?: string;
+        }>;
       };
       const apkAsset =
         json.assets?.find((a) => a.name?.toLowerCase().endsWith('.apk')) ?? json.assets?.[0];
-      if (apkAsset?.browser_download_url) {
-        const target = {
-          url: apkAsset.browser_download_url,
-          filename: apkAsset.name || 'SafeBreathV3.apk',
-        };
-        cachedTarget = { ...target, expiresAt: now + 60_000 };
-        return target;
-      }
+
+      const resolved: CachedReleaseMeta = {
+        tagName: json.tag_name || 'V3.0.5',
+        releaseName: json.name || json.tag_name || 'Safebreath V3.0.5',
+        apkName: apkAsset?.name || 'SafeBreathV3.apk',
+        apkUrl: apkAsset?.browser_download_url || FALLBACK_APK_URL,
+        htmlUrl: json.html_url || FALLBACK_HTML_URL,
+        sizeBytes: apkAsset?.size ?? 18778173,
+        sha256: apkAsset?.digest?.replace(/^sha256:/i, '') ?? '',
+        publishedAt: json.published_at ?? null,
+        expiresAt: now + 120_000,
+      };
+      cachedRelease = resolved;
+      return resolved;
     }
   } catch {
-    // Fall back to canonical latest GitHub release asset path
+    // Fall back cleanly if GitHub API is unreachable or times out
   }
 
-  return { url: FALLBACK_APK_URL, filename: 'SafeBreathV3.apk' };
+  return (
+    cachedRelease ?? {
+      tagName: 'V3.0.5',
+      releaseName: 'Safebreath V3.0.5',
+      apkName: 'SafeBreathV3.apk',
+      apkUrl: FALLBACK_APK_URL,
+      htmlUrl: FALLBACK_HTML_URL,
+      sizeBytes: 18778173,
+      sha256: '',
+      publishedAt: null,
+      expiresAt: now + 30_000,
+    }
+  );
 }
 
 async function startServer(): Promise<void> {
@@ -64,13 +99,21 @@ async function startServer(): Promise<void> {
     res.json({ ok: true });
   });
 
+  // Server-cached GitHub release metadata endpoint to prevent client IP rate-limiting
+  app.get('/api/release/latest', async (_req: Request, res: Response) => {
+    const meta = await resolveLatestReleaseMeta();
+    res.setHeader('Cache-Control', 'public, max-age=60');
+    res.json(meta);
+  });
+
   // Same-origin APK download proxy so clicks never open a new tab or get blocked by
   // GitHub's X-Frame-Options: deny inside embedded preview iframes.
   app.get('/api/download-apk', async (req: Request, res: Response) => {
     try {
-      const target = await resolveLatestApkTarget();
-      const upstream = await fetch(target.url, {
+      const target = await resolveLatestReleaseMeta();
+      const upstream = await fetch(target.apkUrl, {
         redirect: 'follow',
+        signal: AbortSignal.timeout(45_000),
         headers: {
           'User-Agent': 'SafeBreath-V3-Web-Server',
         },
@@ -81,7 +124,7 @@ async function startServer(): Promise<void> {
         return;
       }
 
-      const safeFilename = target.filename.replace(/[^a-zA-Z0-9._-]/g, '') || 'SafeBreathV3.apk';
+      const safeFilename = target.apkName.replace(/[^a-zA-Z0-9._-]/g, '') || 'SafeBreathV3.apk';
       const contentLength = upstream.headers.get('content-length');
 
       res.status(200);

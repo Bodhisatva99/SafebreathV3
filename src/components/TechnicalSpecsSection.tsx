@@ -336,8 +336,10 @@ export const TechnicalSpecsSection: React.FC = () => {
                     setCalcSensor('mq135');
                     setCalculatorAdc(95);
                   }}
-                  className={`px-3 py-1.5 text-xs font-semibold rounded-md cursor-pointer ${
-                    calcSensor === 'mq135' ? 'bg-slate-950 text-white' : 'text-slate-600'
+                  className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap cursor-pointer ${
+                    calcSensor === 'mq135'
+                      ? 'bg-slate-950 text-white'
+                      : 'text-slate-600 hover:text-slate-950'
                   }`}
                 >
                   MQ-135 (A0)
@@ -348,8 +350,10 @@ export const TechnicalSpecsSection: React.FC = () => {
                     setCalcSensor('mq6');
                     setCalculatorAdc(85);
                   }}
-                  className={`px-3 py-1.5 text-xs font-semibold rounded-md cursor-pointer ${
-                    calcSensor === 'mq6' ? 'bg-slate-950 text-white' : 'text-slate-600'
+                  className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap cursor-pointer ${
+                    calcSensor === 'mq6'
+                      ? 'bg-slate-950 text-white'
+                      : 'text-slate-600 hover:text-slate-950'
                   }`}
                 >
                   MQ-6 (A1)

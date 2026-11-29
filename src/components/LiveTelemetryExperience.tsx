@@ -171,9 +171,17 @@ export const LiveTelemetryExperience: React.FC<LiveTelemetryExperienceProps> = (
         </div>
 
         <svg
-          className="w-full h-24 overflow-visible cursor-crosshair"
+          className="w-full h-24 overflow-visible cursor-crosshair touch-pan-y"
           viewBox={`0 0 ${width} ${height}`}
           onMouseLeave={() => setHoveredPoints((prev) => ({ ...prev, [id]: null }))}
+          onTouchEnd={() => setHoveredPoints((prev) => ({ ...prev, [id]: null }))}
+          onTouchMove={(e) => {
+            if (coords.length <= 1 || !e.touches[0]) return;
+            const rect = e.currentTarget.getBoundingClientRect();
+            const relX = Math.max(0, Math.min(1, (e.touches[0].clientX - rect.left) / rect.width));
+            const idx = Math.round(relX * (coords.length - 1));
+            setHoveredPoints((prev) => ({ ...prev, [id]: idx }));
+          }}
           onMouseMove={(e) => {
             if (coords.length <= 1) return;
             const rect = e.currentTarget.getBoundingClientRect();

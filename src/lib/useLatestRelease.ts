@@ -41,6 +41,48 @@ async function fetchLatestReleaseOnce(): Promise<ReleaseInfo> {
 
   inflightPromise = (async () => {
     try {
+      const serverRes = await fetch('/api/release/latest');
+      if (serverRes.ok) {
+        const meta = (await serverRes.json()) as {
+          tagName?: string;
+          releaseName?: string;
+          apkName?: string;
+          apkUrl?: string;
+          htmlUrl?: string;
+          sizeBytes?: number;
+          sha256?: string;
+          publishedAt?: string | null;
+        };
+        const sizeBytes = meta.sizeBytes ?? DEFAULT_RELEASE.sizeBytes;
+        const rawDigest = meta.sha256 ?? '';
+        const sha256Short =
+          rawDigest.length >= 14
+            ? `${rawDigest.slice(0, 8)}…${rawDigest.slice(-5)}`
+            : DEFAULT_RELEASE.sha256Short;
+        const publishedDate = meta.publishedAt
+          ? new Date(meta.publishedAt).toLocaleDateString(undefined, {
+              month: 'short',
+              day: 'numeric',
+              year: 'numeric',
+            })
+          : DEFAULT_RELEASE.publishedDate;
+
+        const resolved: ReleaseInfo = {
+          tagName: meta.tagName || DEFAULT_RELEASE.tagName,
+          releaseName: meta.releaseName || DEFAULT_RELEASE.releaseName,
+          apkName: meta.apkName || DEFAULT_RELEASE.apkName,
+          apkUrl: meta.apkUrl || APP_DOWNLOAD_URL,
+          htmlUrl: meta.htmlUrl || DEFAULT_RELEASE.htmlUrl,
+          sizeBytes,
+          sizeLabel: formatBytesToMb(sizeBytes),
+          sha256Short,
+          publishedDate,
+          isLiveFetched: true,
+        };
+        cachedRelease = resolved;
+        return resolved;
+      }
+
       const res = await fetch(
         'https://api.github.com/repos/Bodhisatva99/SafebreathV3/releases/latest',
         {

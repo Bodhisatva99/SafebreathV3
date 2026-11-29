@@ -314,6 +314,7 @@ export const WhyItMattersSection: React.FC<WhyItMattersSectionProps> = ({
                 <button
                   type="button"
                   onClick={() => setExpandedId(isExpanded ? null : item.id)}
+                  aria-expanded={isExpanded}
                   className="inline-flex items-center gap-1 text-slate-700 hover:text-slate-950 font-semibold py-1 transition-colors cursor-pointer"
                 >
                   <span>{isExpanded ? 'Hide Citation Notes' : 'Source & Methodology'}</span>

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Zap,
   Maximize2,
@@ -38,6 +38,15 @@ export const CircuitDiagramViewer: React.FC = () => {
   const [selectedCompId, setSelectedCompId] = useState<string>('esp32');
   const [zoomLevel, setZoomLevel] = useState<number>(1);
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (!isFullscreen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsFullscreen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isFullscreen]);
 
   // Components based strictly on SafeBreath V3 Firmware F3.0 source pinout
   const components: CircuitComponent[] = [
@@ -233,27 +242,48 @@ export const CircuitDiagramViewer: React.FC = () => {
   return (
     <div className={`space-y-5 ${isFullscreen ? 'fixed inset-0 z-50 bg-[#090d16] text-white p-6 overflow-y-auto' : ''}`}>
       {/* Header & Controls Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-3 border-b border-slate-200">
+      <div
+        className={`flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-3 border-b ${
+          isFullscreen ? 'border-slate-800' : 'border-slate-200'
+        }`}
+      >
         <div>
-          <div className="text-xs font-mono font-semibold text-emerald-700 uppercase tracking-wider">
+          <div
+            className={`text-xs font-mono font-semibold uppercase tracking-wider ${
+              isFullscreen ? 'text-emerald-400' : 'text-emerald-700'
+            }`}
+          >
             SafeBreath V3 CAD Schematic · Firmware F3.0
           </div>
-          <h3 className="text-xl sm:text-2xl font-bold text-slate-950 mt-1">
+          <h3
+            className={`text-xl sm:text-2xl font-bold mt-1 ${
+              isFullscreen ? 'text-white' : 'text-slate-950'
+            }`}
+          >
             F3.0 Circuit Diagram &amp; Crossed UART Pinout
           </h3>
-          <p className="text-xs sm:text-sm text-slate-600">
+          <p className={`text-xs sm:text-sm ${isFullscreen ? 'text-slate-400' : 'text-slate-600'}`}>
             Exact F3.0 source wiring: DHT22 (D2), ST7789 240x240 SPI (18/19/14/21), 5x TTP223 (25/26/27/32/33), crossed UART0/1/2, and 1-bit SD_MMC (14/15/2).
           </p>
         </div>
 
         {/* Toolbar */}
         <div className="flex items-center gap-2">
-          <div className="flex items-center bg-slate-100 rounded-lg p-1 border border-slate-200 text-xs text-slate-700">
+          <div
+            className={`flex items-center rounded-lg p-1 border text-xs ${
+              isFullscreen
+                ? 'bg-slate-900 border-slate-800 text-slate-200'
+                : 'bg-slate-100 border-slate-200 text-slate-700'
+            }`}
+          >
             <button
               type="button"
               onClick={() => handleZoom(-0.15)}
-              className="p-1.5 hover:bg-white rounded transition-colors cursor-pointer"
+              className={`p-1.5 rounded transition-colors cursor-pointer ${
+                isFullscreen ? 'hover:bg-slate-800' : 'hover:bg-white'
+              }`}
               title="Zoom out"
+              aria-label="Zoom out schematic"
             >
               <ZoomOut className="w-3.5 h-3.5" />
             </button>
@@ -261,16 +291,24 @@ export const CircuitDiagramViewer: React.FC = () => {
             <button
               type="button"
               onClick={() => handleZoom(0.15)}
-              className="p-1.5 hover:bg-white rounded transition-colors cursor-pointer"
+              className={`p-1.5 rounded transition-colors cursor-pointer ${
+                isFullscreen ? 'hover:bg-slate-800' : 'hover:bg-white'
+              }`}
               title="Zoom in"
+              aria-label="Zoom in schematic"
             >
               <ZoomIn className="w-3.5 h-3.5" />
             </button>
             <button
               type="button"
               onClick={() => setZoomLevel(1)}
-              className="p-1.5 hover:bg-white rounded transition-colors border-l border-slate-200 ml-1 cursor-pointer"
+              className={`p-1.5 rounded transition-colors border-l ml-1 cursor-pointer ${
+                isFullscreen
+                  ? 'border-slate-800 hover:bg-slate-800'
+                  : 'border-slate-200 hover:bg-white'
+              }`}
               title="Reset Zoom"
+              aria-label="Reset schematic zoom"
             >
               <RotateCcw className="w-3.5 h-3.5" />
             </button>
@@ -279,8 +317,12 @@ export const CircuitDiagramViewer: React.FC = () => {
           <button
             type="button"
             onClick={() => setIsFullscreen(!isFullscreen)}
-            className="p-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
-            title={isFullscreen ? 'Exit Fullscreen' : 'View Fullscreen Schematic'}
+            className={`p-2 rounded-lg border text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer ${
+              isFullscreen
+                ? 'border-slate-700 bg-slate-900 hover:bg-slate-800 text-slate-200'
+                : 'border-slate-200 bg-white hover:bg-slate-50 text-slate-700'
+            }`}
+            title={isFullscreen ? 'Exit Fullscreen (Esc)' : 'View Fullscreen Schematic'}
           >
             {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
             <span className="hidden sm:inline">{isFullscreen ? 'Exit' : 'Full Canvas'}</span>
@@ -289,8 +331,20 @@ export const CircuitDiagramViewer: React.FC = () => {
       </div>
 
       {/* Layer Filter Tabs */}
-      <div className="flex flex-wrap items-center gap-1.5 p-1.5 bg-slate-100 rounded-xl border border-slate-200">
-        <span className="text-[11px] font-mono text-slate-500 uppercase px-2 font-semibold">Trace Net:</span>
+      <div
+        className={`flex flex-wrap items-center gap-1.5 p-1.5 rounded-xl border ${
+          isFullscreen
+            ? 'bg-slate-900/90 border-slate-800'
+            : 'bg-slate-100 border-slate-200'
+        }`}
+      >
+        <span
+          className={`text-[11px] font-mono uppercase px-2 font-semibold ${
+            isFullscreen ? 'text-slate-400' : 'text-slate-500'
+          }`}
+        >
+          Trace Net:
+        </span>
         {[
           { id: 'all', label: 'All Interconnects', color: 'bg-slate-900 text-white' },
           { id: 'power', label: '5V / 3.3V & Common GND', color: 'bg-red-600 text-white' },
@@ -300,11 +354,14 @@ export const CircuitDiagramViewer: React.FC = () => {
           { id: 'digital', label: 'Digital (DHT22 D2, 5x TTP223, Buzzer 13)', color: 'bg-blue-600 text-white' }
         ].map((net) => (
           <button
+            type="button"
             key={net.id}
             onClick={() => setActiveNet(net.id as WireNet)}
-            className={`px-3 py-1 text-xs font-medium rounded-lg transition-all cursor-pointer ${
+            className={`px-3 py-1 text-xs font-medium rounded-lg transition-all cursor-pointer whitespace-nowrap ${
               activeNet === net.id
                 ? `${net.color} shadow-sm font-semibold`
+                : isFullscreen
+                ? 'text-slate-300 hover:text-white hover:bg-slate-800'
                 : 'text-slate-600 hover:text-slate-900 hover:bg-white'
             }`}
           >
@@ -468,6 +525,7 @@ export const CircuitDiagramViewer: React.FC = () => {
                 const isSelected = comp.id === selectedCompId;
                 return (
                   <button
+                    type="button"
                     key={comp.id}
                     onClick={() => setSelectedCompId(comp.id)}
                     style={{

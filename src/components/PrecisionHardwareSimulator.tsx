@@ -206,6 +206,14 @@ export const PrecisionHardwareSimulator: React.FC = () => {
   }, [soundEnabled, sirenMuted, isAlarmActive]);
 
   useEffect(() => {
+    return () => {
+      if (audioCtxRef.current && audioCtxRef.current.state !== 'closed') {
+        audioCtxRef.current.close().catch(() => {});
+      }
+    };
+  }, []);
+
+  useEffect(() => {
     if (!isPlaying) return;
 
     const timer = setInterval(() => {
