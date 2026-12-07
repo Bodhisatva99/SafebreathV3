@@ -94,12 +94,12 @@ export const DownloadAppButton: React.FC<DownloadAppButtonProps> = ({
     return (
       <a
         {...sharedAnchorProps}
-        className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-slate-950 hover:bg-slate-800 text-white text-xs font-semibold transition-colors whitespace-nowrap min-h-[40px] focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600/40 cursor-pointer ${className}`}
+        className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-white hover:bg-slate-200 text-slate-950 text-xs font-semibold transition-colors whitespace-nowrap min-h-[40px] focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/60 cursor-pointer ${className}`}
       >
         {downloading ? (
-          <Loader2 className="w-3.5 h-3.5 text-emerald-400 animate-spin shrink-0" />
+          <Loader2 className="w-3.5 h-3.5 text-emerald-700 animate-spin shrink-0" />
         ) : (
-          <Download className="w-3.5 h-3.5 text-white shrink-0" />
+          <Download className="w-3.5 h-3.5 text-slate-950 shrink-0" />
         )}
         <span>{downloading ? 'Downloading…' : `Download APK (${release.tagName})`}</span>
       </a>

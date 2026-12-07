@@ -102,7 +102,7 @@ export const InteractiveSystemArchitecture: React.FC = () => {
         'Read-Only Public Dashboard View',
       ],
       icon: <Database className="w-4 h-4 text-slate-700" />,
-      delayMs: 'Cloud Ingest (~150 ms)',
+      delayMs: 'Realtime WebSocket / Poll',
     },
     {
       id: 'mobile',
@@ -164,7 +164,7 @@ export const InteractiveSystemArchitecture: React.FC = () => {
       </div>
 
       {/* Stage Details */}
-      <div className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <div className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-[0_1px_3px_rgba(15,23,42,0.04)] grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         <div className="lg:col-span-7 space-y-4">
           <div className="flex flex-wrap items-center gap-3 text-xs font-mono">
             <span className="font-bold text-emerald-700 uppercase tracking-wider">
@@ -230,6 +230,25 @@ export const InteractiveSystemArchitecture: React.FC = () => {
             {current.id === 'esp32'
               ? 'Note: < 10 ms refers to MCU decision & GPIO 13 driver trigger latency once a valid sensor packet arrives; chemical gas reaction still depends on ZE07/MQ physical response curves (up to 60 s T90).'
               : 'Distinct timing layers prevent sensor chemical equilibration time from being confused with microcontroller alarm latency.'}
+          </div>
+
+          <div className="flex items-center justify-between pt-2 border-t border-slate-200">
+            <button
+              type="button"
+              onClick={() => setActiveLayer((prev) => Math.max(0, prev - 1))}
+              disabled={activeLayer === 0}
+              className="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer font-sans font-semibold transition-colors"
+            >
+              ← Previous Stage
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveLayer((prev) => Math.min(layers.length - 1, prev + 1))}
+              disabled={activeLayer === layers.length - 1}
+              className="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer font-sans font-semibold transition-colors"
+            >
+              Next Stage →
+            </button>
           </div>
         </div>
       </div>

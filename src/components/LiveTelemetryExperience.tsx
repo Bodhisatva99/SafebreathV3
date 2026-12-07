@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useId } from 'react';
 import { RefreshCw, AlertCircle, ShieldAlert, ShieldCheck, Clock, Cpu } from 'lucide-react';
 import { useLiveTelemetry, LiveTelemetryState } from '../lib/useLiveTelemetry';
 import {
@@ -13,6 +13,7 @@ interface LiveTelemetryExperienceProps {
 
 interface ChartConfig {
   id: 'co' | 'voc' | 'lpg';
+  title: string;
   data: number[];
   warnLine: number;
   dangerLine: number;
@@ -26,6 +27,7 @@ export const LiveTelemetryExperience: React.FC<LiveTelemetryExperienceProps> = (
   const internalTelemetry = useLiveTelemetry();
   const activeTelemetry = telemetry ?? internalTelemetry;
   const [hoveredPoints, setHoveredPoints] = useState<Record<string, number | null>>({});
+  const chartUid = useId().replace(/:/g, '');
 
   const {
     currentLog,
@@ -101,13 +103,13 @@ export const LiveTelemetryExperience: React.FC<LiveTelemetryExperienceProps> = (
   };
 
   const renderPrecisionChart = (cfg: ChartConfig) => {
-    const { id, data, warnLine, dangerLine, stroke, unit } = cfg;
+    const { id, title, data, warnLine, dangerLine, stroke, unit } = cfg;
 
     if (isLoading && data.length === 0) {
       return (
         <div
           className="h-24 rounded-lg bg-slate-100 animate-pulse"
-          aria-label="Loading telemetry chart"
+          aria-label={`Loading ${title} chart`}
         />
       );
     }
@@ -121,14 +123,13 @@ export const LiveTelemetryExperience: React.FC<LiveTelemetryExperienceProps> = (
     }
 
     const width = 260;
-    const height = 88;
-    const padTop = 8;
+    const height = 90;
+    const padTop = 10;
     const padBottom = 10;
     const plotH = height - padTop - padBottom;
 
     const peakVal = Math.max(...data);
     const effectiveMin = 0;
-    // Always frame at least slightly above Warn threshold, or Danger if values rise near it
     const baseCap = peakVal > warnLine * 1.15 ? dangerLine * 1.1 : warnLine * 1.25;
     const effectiveMax = Math.max(baseCap, peakVal * 1.12, 1);
     const range = effectiveMax - effectiveMin;
@@ -152,27 +153,62 @@ export const LiveTelemetryExperience: React.FC<LiveTelemetryExperienceProps> = (
 
     const warnY = yForValue(warnLine);
     const dangerY = dangerLine <= effectiveMax ? yForValue(dangerLine) : null;
+    const labelsTooClose = dangerY !== null && Math.abs(warnY - dangerY) < 12;
 
     const hoverIdx = hoveredPoints[id] ?? null;
     const activePoint =
       hoverIdx !== null && coords[hoverIdx] ? coords[hoverIdx] : coords[coords.length - 1];
+    const activeClock = activePoint.row?.created_at
+      ? new Date(activePoint.row.created_at).toLocaleTimeString([], {
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+        })
+      : '';
+    const gradId = `prec-grad-${id}-${chartUid}`;
+
+    const handleKeyScrub = (e: React.KeyboardEvent<SVGSVGElement>) => {
+      if (coords.length <= 1) return;
+      const curr = hoveredPoints[id] ?? coords.length - 1;
+      if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        setHoveredPoints((prev) => ({ ...prev, [id]: Math.max(0, curr - 1) }));
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        setHoveredPoints((prev) => ({ ...prev, [id]: Math.min(coords.length - 1, curr + 1) }));
+      } else if (e.key === 'Home') {
+        e.preventDefault();
+        setHoveredPoints((prev) => ({ ...prev, [id]: 0 }));
+      } else if (e.key === 'End') {
+        e.preventDefault();
+        setHoveredPoints((prev) => ({ ...prev, [id]: coords.length - 1 }));
+      } else if (e.key === 'Escape') {
+        setHoveredPoints((prev) => ({ ...prev, [id]: null }));
+      }
+    };
 
     return (
       <div className="space-y-1.5">
         <div className="flex items-center justify-between text-[10px] font-mono text-slate-500 tabular-nums h-4">
           {hoverIdx !== null && activePoint ? (
-            <span className="text-slate-900 font-semibold">
-              #{activePoint.row?.seq_id ?? '—'} · {activePoint.val} {unit}
+            <span className="text-slate-900 font-semibold truncate">
+              {activeClock ? `${activeClock} · ` : ''}#{activePoint.row?.seq_id ?? '—'} ·{' '}
+              {activePoint.val} {unit}
             </span>
           ) : (
             <span>Last {data.length} frames</span>
           )}
-          <span>Max {peakVal} {unit}</span>
+          <span className="shrink-0">Peak {peakVal} {unit}</span>
         </div>
 
         <svg
-          className="w-full h-24 overflow-visible cursor-crosshair touch-pan-y"
+          className="w-full h-24 overflow-visible cursor-crosshair touch-pan-y focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600/40 rounded"
           viewBox={`0 0 ${width} ${height}`}
+          tabIndex={0}
+          role="img"
+          aria-label={`${title} history chart (${data.length} samples, peak ${peakVal} ${unit}). Use left or right arrow keys to inspect individual frames.`}
+          onKeyDown={handleKeyScrub}
+          onBlur={() => setHoveredPoints((prev) => ({ ...prev, [id]: null }))}
           onMouseLeave={() => setHoveredPoints((prev) => ({ ...prev, [id]: null }))}
           onTouchEnd={() => setHoveredPoints((prev) => ({ ...prev, [id]: null }))}
           onTouchMove={(e) => {
@@ -191,15 +227,23 @@ export const LiveTelemetryExperience: React.FC<LiveTelemetryExperienceProps> = (
           }}
         >
           <defs>
-            <linearGradient id={`prec-grad-${id}`} x1="0" y1="0" x2="0" y2="1">
+            <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stopColor={stroke} stopOpacity="0.16" />
               <stop offset="100%" stopColor={stroke} stopOpacity="0.0" />
             </linearGradient>
           </defs>
 
-          {/* Subtle baseline & mid-grid hairlines */}
+          {/* Baseline & mid-grid hairlines */}
           <line x1="0" y1={height - padBottom} x2={width} y2={height - padBottom} stroke="#e2e8f0" strokeWidth="1" />
           <line x1="0" y1={padTop + plotH * 0.5} x2={width} y2={padTop + plotH * 0.5} stroke="#f1f5f9" strokeWidth="1" />
+
+          {/* Subtle Y-axis min/max bounds */}
+          <text x="2" y={padTop + 6} fill="#94a3b8" fontSize="7.5" fontFamily="JetBrains Mono, monospace">
+            {Math.round(effectiveMax)}
+          </text>
+          <text x="2" y={height - padBottom - 2} fill="#94a3b8" fontSize="7.5" fontFamily="JetBrains Mono, monospace">
+            0
+          </text>
 
           {/* Warn threshold dashed rule */}
           <line
@@ -214,7 +258,7 @@ export const LiveTelemetryExperience: React.FC<LiveTelemetryExperienceProps> = (
           />
           <text
             x={width - 2}
-            y={Math.max(9, warnY - 3)}
+            y={labelsTooClose ? Math.min(height - padBottom - 2, warnY + 9) : Math.max(9, warnY - 3)}
             textAnchor="end"
             fill="#b45309"
             fontSize="8"
@@ -237,7 +281,7 @@ export const LiveTelemetryExperience: React.FC<LiveTelemetryExperienceProps> = (
                 strokeOpacity="0.65"
               />
               <text
-                x="2"
+                x="24"
                 y={Math.max(9, dangerY - 3)}
                 fill="#be123c"
                 fontSize="8"
@@ -248,7 +292,7 @@ export const LiveTelemetryExperience: React.FC<LiveTelemetryExperienceProps> = (
             </>
           )}
 
-          {areaPath && <path d={areaPath} fill={`url(#prec-grad-${id})`} />}
+          {areaPath && <path d={areaPath} fill={`url(#${gradId})`} />}
           <polyline
             fill="none"
             stroke={stroke}
@@ -319,12 +363,19 @@ export const LiveTelemetryExperience: React.FC<LiveTelemetryExperienceProps> = (
       ? 'text-rose-700'
       : 'text-amber-700';
 
+  const statusGlyph =
+    evaluation.status === 'NORMAL'
+      ? '●'
+      : evaluation.status === 'DANGER' || evaluation.status === 'SENSOR FAULT'
+      ? '✖'
+      : '▲';
+
   return (
-    <div className="bg-slate-50 rounded-2xl border border-slate-200 p-5 sm:p-7 space-y-5">
+    <div className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-7 space-y-5">
       {/* Live Cloud Stream & Fail-Safe Status Ribbon */}
       <div
         aria-live="polite"
-        className="rounded-xl bg-white border border-slate-200 px-5 py-4 flex flex-col xl:flex-row xl:items-center justify-between gap-4"
+        className="rounded-xl bg-slate-50 border border-slate-200 px-5 py-4 flex flex-col xl:flex-row xl:items-center justify-between gap-4"
       >
         <div className="flex items-start sm:items-center gap-3">
           {evaluation.status === 'NORMAL' ? (
@@ -344,7 +395,9 @@ export const LiveTelemetryExperience: React.FC<LiveTelemetryExperienceProps> = (
           <div>
             <div className="flex flex-wrap items-center gap-2 text-xs font-mono">
               <span className={`font-bold tracking-tight ${statusHeadlineTone}`}>
-                {isLoading && !currentLog ? 'SYNCING TELEMETRY…' : evaluation.headline}
+                {isLoading && !currentLog
+                  ? '○ SYNCING TELEMETRY…'
+                  : `${statusGlyph} ${evaluation.headline}`}
               </span>
               <span className="text-slate-300" aria-hidden="true">·</span>
               <span className="text-slate-500">
@@ -371,7 +424,7 @@ export const LiveTelemetryExperience: React.FC<LiveTelemetryExperienceProps> = (
                 aria-label="Filter live stream by hardware device ID"
                 value={activeDeviceFilter}
                 onChange={(e) => setActiveDeviceFilter(e.target.value)}
-                className="px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 text-slate-900 font-mono text-[11px] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600/40"
+                className="px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-slate-900 font-mono text-[11px] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600/40"
               >
                 <option value="all">All Devices</option>
                 {availableDeviceIds.map((id) => (
@@ -410,7 +463,7 @@ export const LiveTelemetryExperience: React.FC<LiveTelemetryExperienceProps> = (
             type="button"
             onClick={refresh}
             disabled={isLoading || isRefreshing}
-            className="ml-auto sm:ml-1 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-900 font-sans font-semibold text-xs transition-colors disabled:opacity-50 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600/40"
+            className="ml-auto sm:ml-1 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-slate-900 font-sans font-semibold text-xs transition-colors disabled:opacity-50 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600/40 whitespace-nowrap"
             aria-label="Refresh telemetry stream"
           >
             <RefreshCw className={`w-3 h-3 ${isLoading || isRefreshing ? 'animate-spin' : ''}`} />
@@ -439,10 +492,10 @@ export const LiveTelemetryExperience: React.FC<LiveTelemetryExperienceProps> = (
       {/* 3 Primary Gas Channels with Calibrated Scientific Threshold Charts */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         {/* CO */}
-        <div className="rounded-xl bg-white border border-slate-200 p-5 flex flex-col justify-between space-y-4">
+        <div className="rounded-xl bg-slate-50/60 border border-slate-200 p-5 flex flex-col justify-between space-y-4">
           <div>
             <div className="flex items-center justify-between text-xs gap-2">
-              <span className="font-mono uppercase tracking-wider text-slate-500 font-semibold">
+              <span className="font-mono text-slate-500 font-semibold">
                 Carbon Monoxide
               </span>
               <span className={`font-mono text-[11px] ${coState.textClass}`}>
@@ -461,9 +514,10 @@ export const LiveTelemetryExperience: React.FC<LiveTelemetryExperienceProps> = (
             </div>
           </div>
 
-          <div className="pt-3 border-t border-slate-100">
+          <div className="pt-3 border-t border-slate-200">
             {renderPrecisionChart({
               id: 'co',
+              title: 'Carbon Monoxide (CO)',
               data: coData,
               warnLine: SHARED_THRESHOLDS.co.warnEnter,
               dangerLine: SHARED_THRESHOLDS.co.dangerEnter,
@@ -474,10 +528,10 @@ export const LiveTelemetryExperience: React.FC<LiveTelemetryExperienceProps> = (
         </div>
 
         {/* VOC Broadband Air Quality Indicator */}
-        <div className="rounded-xl bg-white border border-slate-200 p-5 flex flex-col justify-between space-y-4">
+        <div className="rounded-xl bg-slate-50/60 border border-slate-200 p-5 flex flex-col justify-between space-y-4">
           <div>
             <div className="flex items-center justify-between text-xs gap-2">
-              <span className="font-mono uppercase tracking-wider text-slate-500 font-semibold">
+              <span className="font-mono text-slate-500 font-semibold">
                 Air Quality / VOC
               </span>
               <span className={`font-mono text-[11px] ${vocState.textClass}`}>
@@ -496,9 +550,10 @@ export const LiveTelemetryExperience: React.FC<LiveTelemetryExperienceProps> = (
             </div>
           </div>
 
-          <div className="pt-3 border-t border-slate-100">
+          <div className="pt-3 border-t border-slate-200">
             {renderPrecisionChart({
               id: 'voc',
+              title: 'Air Quality / VOC Indicator',
               data: vocData,
               warnLine: SHARED_THRESHOLDS.voc.warnEnter,
               dangerLine: SHARED_THRESHOLDS.voc.dangerEnter,
@@ -509,10 +564,10 @@ export const LiveTelemetryExperience: React.FC<LiveTelemetryExperienceProps> = (
         </div>
 
         {/* LPG */}
-        <div className="rounded-xl bg-white border border-slate-200 p-5 flex flex-col justify-between space-y-4">
+        <div className="rounded-xl bg-slate-50/60 border border-slate-200 p-5 flex flex-col justify-between space-y-4">
           <div>
             <div className="flex items-center justify-between text-xs gap-2">
-              <span className="font-mono uppercase tracking-wider text-slate-500 font-semibold">
+              <span className="font-mono text-slate-500 font-semibold">
                 Combustible LPG
               </span>
               <span className={`font-mono text-[11px] ${lpgState.textClass}`}>
@@ -531,9 +586,10 @@ export const LiveTelemetryExperience: React.FC<LiveTelemetryExperienceProps> = (
             </div>
           </div>
 
-          <div className="pt-3 border-t border-slate-100">
+          <div className="pt-3 border-t border-slate-200">
             {renderPrecisionChart({
               id: 'lpg',
+              title: 'Combustible LPG',
               data: lpgData,
               warnLine: SHARED_THRESHOLDS.lpg.warnEnter,
               dangerLine: SHARED_THRESHOLDS.lpg.dangerEnter,
@@ -546,11 +602,11 @@ export const LiveTelemetryExperience: React.FC<LiveTelemetryExperienceProps> = (
 
       {/* Secondary Ambient Climate & Packet Integrity Row */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div className="rounded-xl bg-white border border-slate-200 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="rounded-xl bg-slate-50/60 border border-slate-200 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
-            <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-slate-500 font-semibold">
+            <div className="flex items-center gap-2 text-xs font-mono text-slate-500 font-semibold">
               <span>Ambient Temperature</span>
-              <span className="text-slate-300">·</span>
+              <span className="text-slate-300" aria-hidden="true">·</span>
               {renderValidityLabel(currentLog?.dht_valid)}
             </div>
             <div className="flex items-baseline gap-1.5">
@@ -570,7 +626,7 @@ export const LiveTelemetryExperience: React.FC<LiveTelemetryExperienceProps> = (
               <span>40°C</span>
               <span>60°C</span>
             </div>
-            <div className="h-2 rounded-full bg-slate-100 overflow-hidden relative">
+            <div className="h-2 rounded-full bg-slate-200 overflow-hidden relative">
               <div
                 className={`h-full transition-all duration-300 ${
                   currentLog && currentLog.temp >= 45
@@ -591,11 +647,11 @@ export const LiveTelemetryExperience: React.FC<LiveTelemetryExperienceProps> = (
           </div>
         </div>
 
-        <div className="rounded-xl bg-white border border-slate-200 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="rounded-xl bg-slate-50/60 border border-slate-200 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
-            <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-slate-500 font-semibold">
+            <div className="flex items-center gap-2 text-xs font-mono text-slate-500 font-semibold">
               <span>Relative Humidity &amp; Link</span>
-              <span className="text-slate-300">·</span>
+              <span className="text-slate-300" aria-hidden="true">·</span>
               {renderValidityLabel(currentLog?.dht_valid)}
             </div>
             <div className="flex items-baseline gap-1.5">
@@ -626,7 +682,7 @@ export const LiveTelemetryExperience: React.FC<LiveTelemetryExperienceProps> = (
               <span>50%</span>
               <span>100%</span>
             </div>
-            <div className="h-2 rounded-full bg-slate-100 overflow-hidden">
+            <div className="h-2 rounded-full bg-slate-200 overflow-hidden">
               <div
                 className="h-full bg-emerald-600 transition-all duration-300"
                 style={{
@@ -643,7 +699,7 @@ export const LiveTelemetryExperience: React.FC<LiveTelemetryExperienceProps> = (
       </div>
 
       {/* Hardware Diagnostics & Separated Timestamps */}
-      <div className="px-5 py-3.5 rounded-xl bg-white border border-slate-200 text-xs font-mono text-slate-500 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+      <div className="px-5 py-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-mono text-slate-500 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-4 sm:gap-5">
           <span>
             Nano: {renderSubsystemLabel(currentLog?.nano_online)}

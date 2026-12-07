@@ -64,7 +64,7 @@ export const TechnicalSpecsSection: React.FC = () => {
   };
 
   return (
-    <div id="pinout" className="scroll-mt-20 bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 space-y-8">
+    <div id="pinout" className="scroll-mt-20 bg-white rounded-2xl border border-slate-200 shadow-[0_1px_3px_rgba(15,23,42,0.04)] p-6 sm:p-8 space-y-8">
       {/* Header + Document Package Download + Segmented Tabs */}
       <div className="space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
@@ -317,12 +317,12 @@ export const TechnicalSpecsSection: React.FC = () => {
           <div className="p-6 rounded-xl bg-slate-50 border border-slate-200 space-y-5">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2.5">
                   <h4 className="text-base font-bold text-slate-950">
                     Resistance Ratio &amp; Unvalidated Model Explorer
                   </h4>
-                  <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-amber-50 text-amber-900 border border-amber-200">
-                    UNVALIDATED MODEL ESTIMATE
+                  <span className="text-[11px] font-mono font-semibold text-amber-700">
+                    ○ Unvalidated Datasheet Curve Estimate
                   </span>
                 </div>
                 <p className="text-xs text-slate-600 mt-1">
@@ -361,41 +361,133 @@ export const TechnicalSpecsSection: React.FC = () => {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
-              <div className="md:col-span-6 space-y-3">
-                <div className="flex justify-between text-xs font-mono">
-                  <span className="text-slate-600">10-Bit ADC Input</span>
-                  <span className="font-bold text-slate-950 tabular-nums">
-                    {calculatorAdc} ADC ({vOut.toFixed(2)} V)
-                  </span>
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+              <div className="lg:col-span-6 space-y-4">
+                <div className="space-y-2.5">
+                  <div className="flex justify-between text-xs font-mono">
+                    <span className="text-slate-600">10-Bit ADC Input</span>
+                    <span className="font-bold text-slate-950 tabular-nums">
+                      {calculatorAdc} ADC ({vOut.toFixed(2)} V)
+                    </span>
+                  </div>
+                  <input
+                    type="range"
+                    min="10"
+                    max="800"
+                    value={calculatorAdc}
+                    onChange={(e) => setCalculatorAdc(Number(e.target.value))}
+                    aria-label="10-bit ADC input level"
+                    className="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer"
+                  />
+                  <div className="flex justify-between text-[10px] font-mono text-slate-500">
+                    <span>10 ADC (High Rs)</span>
+                    <span>Baseline R0: {baselineADC} ADC</span>
+                    <span>800 ADC (Low Rs)</span>
+                  </div>
                 </div>
-                <input
-                  type="range"
-                  min="10"
-                  max="800"
-                  value={calculatorAdc}
-                  onChange={(e) => setCalculatorAdc(Number(e.target.value))}
-                  className="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer"
-                />
+
+                <div className="grid grid-cols-3 gap-3 text-center font-mono text-xs">
+                  <div className="p-3.5 rounded-lg bg-white border border-slate-200">
+                    <span className="text-[10px] text-slate-500 block">Sensor Rs</span>
+                    <span className="font-bold text-slate-950 text-sm mt-0.5 block tabular-nums">
+                      {rSensor.toFixed(2)} kΩ
+                    </span>
+                  </div>
+                  <div className="p-3.5 rounded-lg bg-white border border-slate-200">
+                    <span className="text-[10px] text-slate-500 block">Ratio Rs/R0</span>
+                    <span className="font-bold text-emerald-700 text-sm mt-0.5 block tabular-nums">
+                      {rsR0Ratio.toFixed(3)}
+                    </span>
+                  </div>
+                  <div className="p-3.5 rounded-lg bg-white border border-amber-200">
+                    <span className="text-[10px] text-amber-800 block">Model Est. (Unval.)</span>
+                    <span className="font-bold text-amber-950 text-sm mt-0.5 block tabular-nums">
+                      {estimatedPpm} {calcSensor === 'mq135' ? 'ind.' : 'est.'}
+                    </span>
+                  </div>
+                </div>
               </div>
 
-              <div className="md:col-span-6 grid grid-cols-3 gap-3 text-center font-mono text-xs">
-                <div className="p-3.5 rounded-lg bg-white border border-slate-200">
-                  <span className="text-[10px] text-slate-500 block">Sensor Rs</span>
-                  <span className="font-bold text-slate-950 text-sm mt-0.5 block tabular-nums">
-                    {rSensor.toFixed(2)} kΩ
+              {/* Live Power-Law Response Curve SVG */}
+              <div className="lg:col-span-6 bg-white rounded-xl border border-slate-200 p-4 space-y-2">
+                <div className="flex items-center justify-between text-[11px] font-mono">
+                  <span className="font-semibold text-slate-800">
+                    {calcSensor === 'mq135' ? 'MQ-135 (A0)' : 'MQ-6 (A1)'} Unvalidated Power-Law Transfer Curve
                   </span>
+                  <span className="text-slate-500">ADC 10..800</span>
                 </div>
-                <div className="p-3.5 rounded-lg bg-white border border-slate-200">
-                  <span className="text-[10px] text-slate-500 block">Ratio Rs/R0</span>
-                  <span className="font-bold text-emerald-700 text-sm mt-0.5 block tabular-nums">
-                    {rsR0Ratio.toFixed(3)}
-                  </span>
-                </div>
-                <div className="p-3.5 rounded-lg bg-amber-50/70 border border-amber-200">
-                  <span className="text-[10px] text-amber-800 block">Model Est. (Unval.)</span>
-                  <span className="font-bold text-amber-950 text-sm mt-0.5 block tabular-nums">
-                    {estimatedPpm} {calcSensor === 'mq135' ? 'ind.' : 'est.'}
+                {(() => {
+                  const w = 360;
+                  const h = 112;
+                  const maxScale = calcSensor === 'mq135' ? 1200 : 10000;
+                  const samplePpm = (adc: number) => {
+                    const v = (adc / 1023.0) * 5.0;
+                    const rs = v > 0.05 ? ((5.0 - v) / v) * loadRL : 999;
+                    const ratio = r0 > 0 ? rs / r0 : 1;
+                    const est =
+                      calcSensor === 'mq135'
+                        ? Math.max(10, 116.6 * Math.pow(Math.max(0.1, ratio), -2.76))
+                        : Math.max(50, 1000 * Math.pow(Math.max(0.1, ratio), -2.15));
+                    return Math.min(maxScale, est);
+                  };
+                  const xFor = (adc: number) => ((adc - 10) / 790) * (w - 20) + 10;
+                  const yFor = (val: number) => {
+                    const logNorm = Math.log10(Math.max(10, val)) / Math.log10(maxScale);
+                    return h - 12 - Math.min(1, Math.max(0, logNorm)) * (h - 24);
+                  };
+                  const pts = Array.from({ length: 40 }, (_, idx) => {
+                    const adc = 10 + (idx / 39) * 790;
+                    return `${xFor(adc).toFixed(1)},${yFor(samplePpm(adc)).toFixed(1)}`;
+                  }).join(' ');
+                  const activeX = xFor(calculatorAdc);
+                  const activeY = yFor(Math.min(maxScale, estimatedPpm));
+                  const baseLineX = xFor(baselineADC);
+                  return (
+                    <svg
+                      viewBox={`0 0 ${w} ${h}`}
+                      className="w-full h-28"
+                      role="img"
+                      aria-label={`Transfer curve for ${calcSensor.toUpperCase()} showing ADC ${calculatorAdc} at ${estimatedPpm}`}
+                    >
+                      <line x1={10} y1={h - 12} x2={w - 10} y2={h - 12} stroke="#e2e8f0" strokeWidth="1" />
+                      <line x1={10} y1={12} x2={w - 10} y2={12} stroke="#f1f5f9" strokeWidth="1" />
+                      <line
+                        x1={baseLineX}
+                        y1={10}
+                        x2={baseLineX}
+                        y2={h - 12}
+                        stroke="#94a3b8"
+                        strokeDasharray="3 3"
+                        strokeWidth="1"
+                      />
+                      <text x={baseLineX + 4} y={20} fill="#64748b" fontSize="8" fontFamily="monospace">
+                        R0 ({baselineADC})
+                      </text>
+                      <polyline
+                        fill="none"
+                        stroke="#047857"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        points={pts}
+                      />
+                      <line
+                        x1={activeX}
+                        y1={10}
+                        x2={activeX}
+                        y2={h - 12}
+                        stroke="#b45309"
+                        strokeWidth="1"
+                        strokeDasharray="2 2"
+                      />
+                      <circle cx={activeX} cy={activeY} r="4.5" fill="#b45309" stroke="#ffffff" strokeWidth="1.5" />
+                    </svg>
+                  );
+                })()}
+                <div className="flex justify-between text-[10px] font-mono text-slate-500">
+                  <span>Dashed gray: clean-air R0 reference</span>
+                  <span className="text-amber-700 font-semibold">
+                    Active: {calculatorAdc} ADC → {rsR0Ratio.toFixed(2)} Rs/R0
                   </span>
                 </div>
               </div>

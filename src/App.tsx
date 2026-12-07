@@ -68,13 +68,20 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-white text-slate-900 selection:bg-emerald-600 selection:text-white font-sans antialiased">
+    <div className="min-h-screen flex flex-col bg-white text-slate-900 selection:bg-emerald-700 selection:text-white font-sans antialiased">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-slate-950 focus:text-white focus:text-xs focus:font-semibold focus:shadow-lg"
+      >
+        Skip to main content
+      </a>
+
       <Header
         currentSection={currentSection}
         onNavigate={handleNavigate}
       />
 
-      <main className="flex-1 w-full">
+      <main id="main-content" className="flex-1 w-full">
         <ProductPage onNavigate={handleNavigate} />
       </main>
 

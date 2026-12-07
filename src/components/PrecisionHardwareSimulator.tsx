@@ -12,10 +12,13 @@ import {
   ChevronLeft,
   ChevronRight,
   Check,
+  Copy,
+  Trash2,
   Fingerprint,
 } from 'lucide-react';
 import { SimulatorSafetyState } from '../types';
 import { SafeBreathShieldSymbol } from './SafeBreathLogo';
+import { copyToClipboard } from '../lib/downloadHelper';
 import {
   SHARED_THRESHOLDS,
   evaluateHysteresisTransition,
@@ -75,6 +78,7 @@ export const PrecisionHardwareSimulator: React.FC = () => {
   const [ipsPage, setIpsPage] = useState<0 | 1 | 2>(0);
   const [sirenMuted, setSirenMuted] = useState<boolean>(false);
   const [lastTouchKey, setLastTouchKey] = useState<string>('Ready (5x TTP223 Idle)');
+  const [copiedPayload, setCopiedPayload] = useState<boolean>(false);
   const [csvLogs, setCsvLogs] = useState<string[]>([
     'timestamp,seq,co_ppm,voc_ind,lpg_ppm,temp_c,rh_pct,sim_state,crc16_ccitt',
   ]);
@@ -319,18 +323,19 @@ export const PrecisionHardwareSimulator: React.FC = () => {
 
   return (
     <div className="bg-slate-50 text-slate-950 rounded-2xl border border-slate-200 p-5 sm:p-7 space-y-6">
-      {/* Control Header with Explicit SIMULATION MODE Clarity */}
+      {/* Control Header with Explicit Simulation Mode Clarity */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-slate-200">
         <div>
           <div className="flex flex-wrap items-center gap-2 text-xs font-mono">
-            <span className="font-bold text-amber-800 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-md">
-              SIMULATION MODE
+            <span className="font-bold text-amber-700">
+              ▲ Simulation Mode
             </span>
+            <span className="text-slate-300">·</span>
             <span className="text-slate-600">
               Browser-Side Logic Model · Does Not Dispatch Cloud Alerts
             </span>
           </div>
-          <h3 className="text-xl sm:text-2xl font-bold text-slate-950 tracking-tight mt-2">
+          <h3 className="text-xl sm:text-2xl font-bold text-slate-950 tracking-tight mt-1.5">
             SafeBreath Interactive Safety Logic Simulator
           </h3>
         </div>
@@ -675,20 +680,36 @@ export const PrecisionHardwareSimulator: React.FC = () => {
                 )}
               </div>
 
-              <div className="flex items-center justify-between border-t border-white/10 pt-1.5 text-[10px]">
+              <div className="flex items-center justify-between border-t border-white/10 pt-2 text-[10px]">
                 <span className="tabular-nums text-slate-300">DHT22 T:{tempC}&deg;C H:{humidity}%</span>
+                <div className="flex items-center gap-1.5" role="group" aria-label="ST7789 screen pages">
+                  {([0, 1, 2] as const).map((pg) => (
+                    <button
+                      key={pg}
+                      type="button"
+                      onClick={() => setIpsPage(pg)}
+                      aria-label={`Select ST7789 page ${pg + 1}`}
+                      className={`h-1.5 rounded-full transition-all cursor-pointer ${
+                        ipsPage === pg ? 'w-3.5 bg-emerald-400' : 'w-1.5 bg-slate-600 hover:bg-slate-400'
+                      }`}
+                    />
+                  ))}
+                </div>
                 <span
-                  className={`font-bold px-2 py-0.5 rounded ${
-                    overallState === 'DANGER'
-                      ? 'bg-rose-600 text-white'
-                      : overallState === 'SENSOR FAULT'
-                      ? 'bg-rose-900/70 text-rose-200 border border-rose-500/40'
+                  className={`font-bold ${
+                    overallState === 'DANGER' || overallState === 'SENSOR FAULT'
+                      ? 'text-rose-400'
                       : overallState === 'WARNING' || overallState === 'STALE'
-                      ? 'bg-amber-500/20 text-amber-300 border border-amber-400/40'
-                      : 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/40'
+                      ? 'text-amber-300'
+                      : 'text-emerald-400'
                   }`}
                 >
-                  [{overallState}]
+                  {overallState === 'DANGER' || overallState === 'SENSOR FAULT'
+                    ? '✖ '
+                    : overallState === 'WARNING' || overallState === 'STALE'
+                    ? '▲ '
+                    : '● '}
+                  {overallState}
                 </span>
               </div>
             </div>
@@ -805,14 +826,19 @@ export const PrecisionHardwareSimulator: React.FC = () => {
               </div>
 
               <span
-                className={`text-[11px] font-mono font-bold px-2.5 py-1 rounded-md border whitespace-nowrap shrink-0 ${
+                className={`text-xs font-mono font-bold whitespace-nowrap shrink-0 ${
                   isAlarmActive || isFaultActive
-                    ? 'bg-rose-100 text-rose-800 border-rose-300'
+                    ? 'text-rose-700'
                     : isWarnOrStaleActive
-                    ? 'bg-amber-100 text-amber-800 border-amber-300'
-                    : 'bg-slate-100 text-slate-600 border-slate-200'
+                    ? 'text-amber-700'
+                    : 'text-emerald-700'
                 }`}
               >
+                {isAlarmActive || isFaultActive
+                  ? '✖ '
+                  : isWarnOrStaleActive
+                  ? '▲ '
+                  : '● '}
                 {overallState}
               </span>
             </div>
@@ -856,7 +882,15 @@ export const PrecisionHardwareSimulator: React.FC = () => {
                 <HardDrive className="w-3.5 h-3.5 text-slate-600" />
                 Simulated Local Log
               </span>
-              <span className="text-slate-500">CRC-16-CCITT</span>
+              <button
+                type="button"
+                onClick={() => setCsvLogs((prev) => [prev[0]])}
+                className="inline-flex items-center gap-1 text-[10px] font-semibold text-slate-500 hover:text-slate-900 cursor-pointer"
+                title="Clear simulated CSV buffer"
+              >
+                <Trash2 className="w-3 h-3" />
+                <span>Clear</span>
+              </button>
             </div>
 
             <div className="bg-slate-50 text-slate-900 rounded-lg p-3 h-32 overflow-y-auto font-mono text-[9px] space-y-1 leading-tight border border-slate-200">
@@ -882,7 +916,35 @@ export const PrecisionHardwareSimulator: React.FC = () => {
                 <Wifi className="w-3.5 h-3.5 text-emerald-700" />
                 Example API Payload
               </span>
-              <span className="text-slate-500 font-semibold">Preview JSON</span>
+              <button
+                type="button"
+                onClick={async () => {
+                  const jsonStr = JSON.stringify(
+                    {
+                      seq_id: sequenceId,
+                      co_ppm: coPpm,
+                      voc_ind: vocPpm,
+                      lpg_ppm: lpgPpm,
+                      temp_c: tempC,
+                      sim_state: overallState,
+                      alarm_flag: isAlarmActive,
+                      crc16_ccitt: currentCrcHex,
+                    },
+                    null,
+                    2
+                  );
+                  const ok = await copyToClipboard(jsonStr);
+                  if (ok) {
+                    setCopiedPayload(true);
+                    window.setTimeout(() => setCopiedPayload(false), 2000);
+                  }
+                }}
+                className="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-700 hover:text-emerald-800 cursor-pointer"
+                title="Copy sample JSON frame"
+              >
+                {copiedPayload ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+                <span>{copiedPayload ? 'Copied' : 'Copy JSON'}</span>
+              </button>
             </div>
 
             <pre className="bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-[9px] text-slate-900 overflow-x-auto leading-relaxed">

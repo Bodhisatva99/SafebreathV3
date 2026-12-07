@@ -144,7 +144,7 @@ export const SafetyStateEngine: React.FC = () => {
   const yCurrent = latchedState === 'DANGER' ? yDanger : latchedState === 'WARNING' ? yWarn : ySafe;
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 space-y-7">
+    <div className="bg-white rounded-2xl border border-slate-200 shadow-[0_1px_3px_rgba(15,23,42,0.04)] p-6 sm:p-8 space-y-7">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-200">
         <div>
           <span className="text-xs font-mono text-emerald-700 font-semibold block">
@@ -309,7 +309,7 @@ export const SafetyStateEngine: React.FC = () => {
 
           <div className="space-y-3 p-5 rounded-xl bg-slate-50 border border-slate-200">
             <div className="flex items-center justify-between text-xs font-mono">
-              <span className="text-slate-600 font-medium">SIMULATED READING</span>
+              <span className="text-slate-600 font-medium">Simulated Input Level</span>
               <span className="text-xl font-bold font-mono text-slate-950 tabular-nums">
                 {currentVal} {current.unit}
               </span>
@@ -331,6 +331,43 @@ export const SafetyStateEngine: React.FC = () => {
               <span>Warn: {current.warnEnter}</span>
               <span>Danger: {current.dangerEnter}</span>
               <span>{current.maxScale} {current.unit}</span>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-200/80 text-[11px] font-mono">
+              <button
+                type="button"
+                onClick={() => {
+                  const spikeVal = Math.min(current.maxScale, current.dangerEnter + (selectedHazard === 'temp' ? 3 : selectedHazard === 'lpg' ? 200 : 15));
+                  setCurrentVal(spikeVal);
+                  setLatchedState('DANGER');
+                }}
+                className="px-2.5 py-1 rounded-md bg-white border border-rose-200 text-rose-700 hover:bg-rose-50 font-semibold cursor-pointer transition-colors"
+              >
+                Spike to Danger
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const holdVal = Math.round((current.dangerEnter + current.dangerClear) / 2);
+                  setCurrentVal(holdVal);
+                  setLatchedState('DANGER');
+                }}
+                className="px-2.5 py-1 rounded-md bg-white border border-amber-200 text-amber-800 hover:bg-amber-50 font-semibold cursor-pointer transition-colors"
+              >
+                Test Deadband Hold
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  handleHazardSelect(
+                    selectedHazard,
+                    selectedHazard === 'co' ? 15 : selectedHazard === 'temp' ? 24 : selectedHazard === 'lpg' ? 250 : 80
+                  )
+                }
+                className="px-2.5 py-1 rounded-md bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 font-semibold cursor-pointer transition-colors"
+              >
+                Reset Safe
+              </button>
             </div>
 
             {isHoldingDeadband && (

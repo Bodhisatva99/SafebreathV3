@@ -380,37 +380,37 @@ export const EcosystemSection: React.FC<EcosystemSectionProps> = ({
           </div>
 
           {/* 4-Step Pipeline Strip (Monochrome Architectural Discipline) */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 border border-slate-200 rounded-xl bg-slate-50 divide-y sm:divide-y-0 sm:divide-x divide-slate-200">
-            <div className="p-4 space-y-1.5">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-px bg-slate-200 rounded-xl overflow-hidden border border-slate-200">
+            <div className="p-4 space-y-1.5 bg-white">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] font-mono font-bold text-emerald-700">01 · Edge</span>
+                <span className="text-[10px] font-mono font-bold text-emerald-700">01. Edge</span>
                 <SafeBreathShieldSymbol size={16} />
               </div>
               <div className="text-xs font-bold text-slate-950">Monitor</div>
               <div className="text-[11px] text-slate-500">&lt;10 ms MCU target</div>
             </div>
 
-            <div className="p-4 space-y-1.5">
+            <div className="p-4 space-y-1.5 bg-white">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] font-mono font-bold text-slate-600">02 · Gateway</span>
+                <span className="text-[10px] font-mono font-bold text-slate-600">02. Gateway</span>
                 <Wifi className="w-4 h-4 text-slate-700" />
               </div>
               <div className="text-xs font-bold text-slate-950">ESP32-CAM</div>
               <div className="text-[11px] text-slate-500">Wi-Fi + SD_MMC flash</div>
             </div>
 
-            <div className="p-4 space-y-1.5">
+            <div className="p-4 space-y-1.5 bg-white">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] font-mono font-bold text-slate-600">03 · Cloud</span>
+                <span className="text-[10px] font-mono font-bold text-slate-600">03. Cloud</span>
                 <Database className="w-4 h-4 text-slate-700" />
               </div>
               <div className="text-xs font-bold text-slate-950">Supabase</div>
               <div className="text-[11px] text-slate-500">PostgreSQL audit ledger</div>
             </div>
 
-            <div className="p-4 space-y-1.5">
+            <div className="p-4 space-y-1.5 bg-white">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] font-mono font-bold text-slate-900">04 · Client</span>
+                <span className="text-[10px] font-mono font-bold text-slate-900">04. Client</span>
                 <ShieldCheck className="w-4 h-4 text-emerald-700" />
               </div>
               <div className="text-xs font-bold text-slate-950">Android App</div>

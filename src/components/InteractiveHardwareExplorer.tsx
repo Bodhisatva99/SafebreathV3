@@ -68,7 +68,7 @@ export const InteractiveHardwareExplorer: React.FC = () => {
       {/* Main Topology Map + Detailed Spec Panel */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left: Interactive PCB Interconnect Bus Diagram */}
-        <div className="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-6 sm:p-7 space-y-4">
+        <div className="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-[0_1px_3px_rgba(15,23,42,0.04)] p-6 sm:p-7 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 pb-3 border-b border-slate-200">
             <span className="font-mono font-semibold text-slate-900 uppercase tracking-wider">
               Hardware Bus Topology · Firmware F3.0
@@ -80,7 +80,7 @@ export const InteractiveHardwareExplorer: React.FC = () => {
             {/* Layer 01: Sensors */}
             <div className="space-y-2">
               <div className="text-[11px] font-mono text-slate-500 flex items-center justify-between">
-                <span className="uppercase tracking-wider">01 · Sensing Front-End</span>
+                <span className="font-semibold text-slate-700">01. Sensing Front-End</span>
                 <span className="text-slate-700 font-medium">UART2 / 16x ADC / Single-Wire</span>
               </div>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
@@ -159,7 +159,7 @@ export const InteractiveHardwareExplorer: React.FC = () => {
             {/* Layer 02: Controllers */}
             <div className="space-y-2">
               <div className="text-[11px] font-mono text-slate-500 flex items-center justify-between">
-                <span className="uppercase tracking-wider">02 · Decoupled Controller Bus</span>
+                <span className="font-semibold text-slate-700">02. Decoupled Controller Bus</span>
                 <span className="text-slate-700 font-medium">Nano UART0 (1/3) &harr; ESP32 Main</span>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 relative">
@@ -233,7 +233,7 @@ export const InteractiveHardwareExplorer: React.FC = () => {
             {/* Layer 03: Outputs, Touch UI & Storage */}
             <div className="space-y-2">
               <div className="text-[11px] font-mono text-slate-500 flex items-center justify-between">
-                <span className="uppercase tracking-wider">03 · HMI, Siren, Cloud &amp; SD Storage</span>
+                <span className="font-semibold text-slate-700">03. HMI, Siren, Cloud &amp; SD Storage</span>
                 <span className="text-slate-700 font-medium">SPI / Active-HIGH / 1-Bit SD_MMC</span>
               </div>
               <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
@@ -269,7 +269,7 @@ export const InteractiveHardwareExplorer: React.FC = () => {
         </div>
 
         {/* Right: Clean Component Inspector */}
-        <div className="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-6 space-y-5">
+        <div className="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-[0_1px_3px_rgba(15,23,42,0.04)] p-6 space-y-5">
           <div className="flex items-center justify-between pb-3 border-b border-slate-200">
             <span className="text-xs font-mono uppercase tracking-wider text-slate-500">
               Component Specification

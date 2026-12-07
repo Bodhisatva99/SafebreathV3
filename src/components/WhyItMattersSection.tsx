@@ -165,7 +165,7 @@ export const WhyItMattersSection: React.FC<WhyItMattersSectionProps> = ({
 
           {/* KPI Grid */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-            <div className="p-7 rounded-2xl bg-white border border-slate-200 space-y-2">
+            <div className="p-7 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
               <div className="text-xs font-mono font-semibold text-emerald-700">
                 Cause-Specific · GBD 2021
               </div>
@@ -177,7 +177,7 @@ export const WhyItMattersSection: React.FC<WhyItMattersSectionProps> = ({
               </p>
             </div>
 
-            <div className="p-7 rounded-2xl bg-white border border-slate-200 space-y-2">
+            <div className="p-7 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
               <div className="text-xs font-mono font-semibold text-slate-600">
                 Household Exposure · WHO (2021)
               </div>
@@ -189,7 +189,7 @@ export const WhyItMattersSection: React.FC<WhyItMattersSectionProps> = ({
               </p>
             </div>
 
-            <div className="p-7 rounded-2xl bg-white border border-slate-200 space-y-2">
+            <div className="p-7 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
               <div className="text-xs font-mono font-semibold text-slate-600">
                 Fire &amp; Heat Burns · WHO (2023 Est.)
               </div>
@@ -206,7 +206,7 @@ export const WhyItMattersSection: React.FC<WhyItMattersSectionProps> = ({
 
       {/* Filter Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex flex-wrap items-center gap-1 p-1 bg-white rounded-lg border border-slate-200 w-full sm:w-auto">
+        <div className="flex flex-wrap items-center gap-1 p-1 bg-slate-100 rounded-lg border border-slate-200 w-full sm:w-auto">
           <button
             type="button"
             onClick={() => setActiveFilter('all')}
@@ -249,8 +249,8 @@ export const WhyItMattersSection: React.FC<WhyItMattersSectionProps> = ({
           return (
             <div
               key={item.id}
-              className={`rounded-2xl border transition-colors bg-white p-6 flex flex-col justify-between ${
-                isExpanded ? 'border-emerald-700' : 'border-slate-200'
+              className={`rounded-2xl border transition-colors bg-slate-50 p-6 flex flex-col justify-between ${
+                isExpanded ? 'border-emerald-700 bg-white shadow-[0_1px_3px_rgba(15,23,42,0.04)]' : 'border-slate-200'
               }`}
             >
               <div className="space-y-4">

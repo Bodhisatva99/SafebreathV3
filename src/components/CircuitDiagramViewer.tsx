@@ -394,9 +394,16 @@ export const CircuitDiagramViewer: React.FC = () => {
           {/* Scalable SVG Schematic Layout */}
           <div className="overflow-x-auto pb-2">
             <div
-              className="min-w-[900px] h-[740px] relative transition-transform origin-top-left"
-              style={{ transform: `scale(${zoomLevel})`, transformOrigin: 'top left' }}
+              className="relative"
+              style={{
+                width: `${Math.round(900 * zoomLevel)}px`,
+                height: `${Math.round(740 * zoomLevel)}px`,
+              }}
             >
+              <div
+                className="w-[900px] h-[740px] relative transition-transform origin-top-left"
+                style={{ transform: `scale(${zoomLevel})`, transformOrigin: 'top left' }}
+              >
               <svg className="w-full h-full absolute inset-0 pointer-events-none" viewBox="0 0 900 740">
                 <defs>
                   <pattern id="cad-grid" width="20" height="20" patternUnits="userSpaceOnUse">
@@ -545,7 +552,7 @@ export const CircuitDiagramViewer: React.FC = () => {
                         <span className="font-mono text-[10px] font-bold text-emerald-400 tracking-wide">
                           {comp.id.toUpperCase()}
                         </span>
-                        <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">
+                        <span className="text-[10px] font-mono text-slate-300">
                           {comp.voltage}
                         </span>
                       </div>
@@ -564,17 +571,18 @@ export const CircuitDiagramViewer: React.FC = () => {
                   </button>
                 );
               })}
+              </div>
             </div>
           </div>
 
           {/* Schematic Legend */}
           <div className="pt-3 border-t border-slate-800 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-400 font-mono">
             <div className="flex items-center gap-4 flex-wrap">
-              <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-red-500" /> +5V / +3.3V DC</span>
-              <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-amber-500" /> Crossed UART (0/1/2)</span>
-              <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-emerald-500" /> Analog ADC (16x)</span>
-              <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-purple-500" /> SPI (ST7789) / 1-Bit SD</span>
-              <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-sky-400" /> Digital (5x TTP223 / DHT22)</span>
+              <span className="flex items-center gap-1.5"><span className="w-3.5 h-0.5 bg-red-500 rounded-full" /> +5V / +3.3V DC</span>
+              <span className="flex items-center gap-1.5"><span className="w-3.5 h-0.5 bg-amber-500 rounded-full" /> Crossed UART (0/1/2)</span>
+              <span className="flex items-center gap-1.5"><span className="w-3.5 h-0.5 bg-emerald-500 rounded-full" /> Analog ADC (16x)</span>
+              <span className="flex items-center gap-1.5"><span className="w-3.5 h-0.5 bg-purple-500 rounded-full" /> SPI (ST7789) / 1-Bit SD</span>
+              <span className="flex items-center gap-1.5"><span className="w-3.5 h-0.5 bg-sky-400 rounded-full" /> Digital (5x TTP223 / DHT22)</span>
             </div>
             <div className="text-[11px] text-emerald-400 font-semibold">
               SafeBreath Firmware F3.0
@@ -583,11 +591,11 @@ export const CircuitDiagramViewer: React.FC = () => {
         </div>
 
         {/* Right: Component Pinout & Electrical Characteristics Inspector (4 Cols) */}
-        <div className="lg:col-span-4 bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-6">
+        <div className="lg:col-span-4 bg-white rounded-2xl border border-slate-200 p-6 shadow-[0_1px_3px_rgba(15,23,42,0.04)] space-y-6">
           <div className="pb-3 border-b border-slate-100">
             <div className="flex items-center justify-between mb-1">
-              <span className="text-xs font-mono text-emerald-700 uppercase font-semibold">F3.0 COMPONENT PINOUT</span>
-              <span className="text-xs font-mono px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200">
+              <span className="text-xs font-mono text-emerald-700 uppercase font-semibold">F3.0 Component Pinout</span>
+              <span className="text-xs font-mono text-slate-600 font-semibold">
                 {selectedComp.voltage}
               </span>
             </div>
@@ -622,11 +630,27 @@ export const CircuitDiagramViewer: React.FC = () => {
                     <span>{pin.label}</span>
                     <span className="font-mono text-slate-700">{pin.voltage}</span>
                   </div>
-                  {pin.targetComponent && pin.targetComponent !== 'power-rail' && pin.targetComponent !== 'internal' && (
-                    <div className="text-[10px] font-mono text-slate-500 pt-0.5">
-                      → <strong className="text-slate-800">{pin.targetComponent}</strong> ({pin.targetPin})
-                    </div>
-                  )}
+                  {pin.targetComponent && pin.targetComponent !== 'power-rail' && pin.targetComponent !== 'internal' && (() => {
+                    const targetExists = components.some((c) => c.id === pin.targetComponent);
+                    return (
+                      <div className="text-[10px] font-mono text-slate-500 pt-0.5">
+                        →{' '}
+                        {targetExists ? (
+                          <button
+                            type="button"
+                            onClick={() => setSelectedCompId(pin.targetComponent)}
+                            className="font-bold text-emerald-700 hover:underline cursor-pointer"
+                            title={`Inspect ${pin.targetComponent}`}
+                          >
+                            {pin.targetComponent}
+                          </button>
+                        ) : (
+                          <strong className="text-slate-800">{pin.targetComponent}</strong>
+                        )}{' '}
+                        ({pin.targetPin})
+                      </div>
+                    );
+                  })()}
                   {pin.note && (
                     <div className="text-[10px] text-slate-600 bg-slate-50 px-2 py-1 rounded border border-slate-200/80">
                       {pin.note}

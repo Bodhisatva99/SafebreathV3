@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ClipboardCheck, Camera, FileCode2, CheckCircle2, Clock } from 'lucide-react';
+import { ClipboardCheck, Camera, FileCode2, CheckCircle2 } from 'lucide-react';
 
 interface ValidationTestItem {
   id: string;
@@ -117,7 +117,7 @@ export const ValidationReadinessSection: React.FC = () => {
       : VALIDATION_PROTOCOLS.filter((item) => item.category === filter);
 
   return (
-    <div id="validation-matrix" className="scroll-mt-20 bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 space-y-6">
+    <div id="validation-matrix" className="scroll-mt-20 bg-white rounded-2xl border border-slate-200 shadow-[0_1px_3px_rgba(15,23,42,0.04)] p-6 sm:p-8 space-y-6">
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-5 border-b border-slate-200">
         <div className="space-y-1.5 max-w-2xl">
           <div className="flex items-center gap-2 text-xs font-mono font-semibold text-amber-700">
@@ -171,8 +171,8 @@ export const ValidationReadinessSection: React.FC = () => {
                 <td className="py-3 px-4 text-slate-600">{item.apparatus}</td>
                 <td className="py-3 px-4 text-slate-900">{item.acceptanceTarget}</td>
                 <td className="py-3 px-4 whitespace-nowrap">
-                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-amber-50 border border-amber-200 text-amber-800 font-mono text-[11px] font-semibold">
-                    <Clock className="w-3 h-3" />
+                  <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold text-amber-700">
+                    <span aria-hidden="true">○</span>
                     {item.status}
                   </span>
                 </td>
@@ -189,8 +189,8 @@ export const ValidationReadinessSection: React.FC = () => {
             <Camera className="w-4 h-4 text-emerald-700" />
             <span>Physical Prototype Media Evidence Checklist</span>
           </div>
-          <span className="text-[11px] font-mono text-amber-800 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-md self-start sm:self-auto">
-            Physical Lab Media Archive Pending
+          <span className="text-[11px] font-mono font-semibold text-amber-700 self-start sm:self-auto">
+            0 / 10 Bench Runs Completed · 3 Media Artifacts Pending
           </span>
         </div>
 

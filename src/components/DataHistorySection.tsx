@@ -1,11 +1,12 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
-import { RefreshCw, Download, AlertCircle, Clock, Check } from 'lucide-react';
+import { RefreshCw, Download, AlertCircle, Clock, Check, Copy } from 'lucide-react';
 import { supabase, SensorLogRow } from '../lib/supabase';
-import { triggerTextDownload } from '../lib/downloadHelper';
+import { triggerTextDownload, copyToClipboard } from '../lib/downloadHelper';
 import {
   evaluateTelemetrySafety,
   formatUtcAndLocalDateTime,
   getSafetyBadgeClasses,
+  SafetyClassification,
 } from '../lib/safetyConfig';
 
 type HistoryFilter = 'all' | 'alerts' | 'normal';
@@ -18,6 +19,27 @@ function mergeHistoryRows(existing: SensorLogRow[], incoming: SensorLogRow[]): S
   for (const row of existing) byId.set(row.id, row);
   for (const row of incoming) byId.set(row.id, row);
   return Array.from(byId.values()).sort((a, b) => b.id - a.id);
+}
+
+function getInlineStatusDisplay(status: SafetyClassification): {
+  glyph: string;
+  textClass: string;
+} {
+  switch (status) {
+    case 'DANGER':
+      return { glyph: '✖', textClass: 'text-rose-700 font-bold' };
+    case 'SENSOR FAULT':
+      return { glyph: '✖', textClass: 'text-rose-800 font-bold' };
+    case 'STALE':
+      return { glyph: '▲', textClass: 'text-amber-800 font-semibold' };
+    case 'WARNING':
+      return { glyph: '▲', textClass: 'text-amber-700 font-semibold' };
+    case 'NORMAL':
+      return { glyph: '●', textClass: 'text-emerald-700 font-medium' };
+    case 'UNKNOWN':
+    default:
+      return { glyph: '○', textClass: 'text-amber-800 font-semibold' };
+  }
 }
 
 export const DataHistorySection: React.FC = () => {
@@ -33,9 +55,17 @@ export const DataHistorySection: React.FC = () => {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [totalLedgerCount, setTotalLedgerCount] = useState<number>(0);
   const [csvExported, setCsvExported] = useState<boolean>(false);
+  const [copiedJson, setCopiedJson] = useState<boolean>(false);
 
   const logsRef = useRef<SensorLogRow[]>([]);
   logsRef.current = logs;
+  const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+    };
+  }, []);
 
   const matchesActiveFilter = useCallback(
     (log: SensorLogRow): boolean => {
@@ -94,8 +124,51 @@ export const DataHistorySection: React.FC = () => {
           : 7 * 24 * 3600 * 1000;
       query = query.gte('created_at', new Date(Date.now() - cutoffMs).toISOString());
     }
+
+    if (filterState === 'alerts') {
+      query = query.or(
+        [
+          'system_alarm.eq.true',
+          'alert_flag.eq.true',
+          'system_fault.eq.true',
+          'system_degraded.eq.true',
+          'co_valid.eq.false',
+          'voc_valid.eq.false',
+          'lpg_valid.eq.false',
+          'dht_valid.eq.false',
+          'nano_online.eq.false',
+          'ze07_online.eq.false',
+          'co_valid.is.null',
+          'voc_valid.is.null',
+          'lpg_valid.is.null',
+          'dht_valid.is.null',
+          'nano_online.is.null',
+          'ze07_online.is.null',
+          'co_ppm.gt.35',
+          'voc_ppm.gt.200',
+          'lpg_ppm.gt.500',
+          'temp.gte.40',
+        ].join(',')
+      );
+    } else if (filterState === 'normal') {
+      query = query
+        .eq('co_valid', true)
+        .eq('voc_valid', true)
+        .eq('lpg_valid', true)
+        .eq('dht_valid', true)
+        .eq('nano_online', true)
+        .eq('ze07_online', true)
+        .eq('system_alarm', false)
+        .eq('alert_flag', false)
+        .eq('system_fault', false)
+        .lte('co_ppm', 35)
+        .lte('voc_ppm', 200)
+        .lte('lpg_ppm', 500)
+        .lt('temp', 40);
+    }
+
     return query;
-  }, [deviceFilter, sessionFilter, timeRange]);
+  }, [deviceFilter, sessionFilter, timeRange, filterState]);
 
   const fetchRealLogs = useCallback(async () => {
     setIsLoading(true);
@@ -272,6 +345,16 @@ export const DataHistorySection: React.FC = () => {
     }
   };
 
+  const handleCopyRowJson = async () => {
+    if (!selectedRow) return;
+    const ok = await copyToClipboard(JSON.stringify(selectedRow, null, 2));
+    if (ok) {
+      setCopiedJson(true);
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = setTimeout(() => setCopiedJson(false), 2200);
+    }
+  };
+
   const renderValidBadge = (flag: boolean | undefined) => {
     if (flag === true) {
       return <span className="text-[10px] font-semibold text-emerald-700">Valid</span>;
@@ -293,7 +376,7 @@ export const DataHistorySection: React.FC = () => {
     : null;
 
   return (
-    <div className="bg-slate-50 rounded-2xl border border-slate-200 p-5 sm:p-7 space-y-5">
+    <div className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-7 space-y-5">
       {/* Toolbar */}
       <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 pb-4 border-b border-slate-200">
         <div className="text-xs font-mono text-slate-600 space-y-1">
@@ -321,7 +404,7 @@ export const DataHistorySection: React.FC = () => {
 
         <div className="flex flex-wrap items-center gap-2">
           {/* Status Filter */}
-          <div className="flex items-center gap-1 p-1 bg-white rounded-lg border border-slate-200">
+          <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg border border-slate-200">
             <button
               type="button"
               onClick={() => setFilterState('all')}
@@ -356,7 +439,7 @@ export const DataHistorySection: React.FC = () => {
             aria-label="Filter by date range"
             value={timeRange}
             onChange={(e) => setTimeRange(e.target.value as TimeRangeFilter)}
-            className="px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-950 cursor-pointer"
+            className="px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 text-xs font-medium text-slate-950 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600/40"
           >
             <option value="all">All Dates</option>
             <option value="1h">Last 1 Hour</option>
@@ -370,7 +453,7 @@ export const DataHistorySection: React.FC = () => {
               aria-label="Filter by device ID"
               value={deviceFilter}
               onChange={(e) => setDeviceFilter(e.target.value)}
-              className="px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs font-mono text-slate-950 cursor-pointer"
+              className="px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 text-xs font-mono text-slate-950 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600/40"
             >
               <option value="all">All Devices</option>
               {availableDevices.map((did) => (
@@ -386,7 +469,7 @@ export const DataHistorySection: React.FC = () => {
             aria-label="Filter by session ID"
             value={sessionFilter}
             onChange={(e) => setSessionFilter(e.target.value)}
-            className="px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs font-mono text-slate-950 cursor-pointer"
+            className="px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 text-xs font-mono text-slate-950 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600/40"
           >
             <option value="all">All Sessions</option>
             {availableSessions.map((sid) => (
@@ -401,7 +484,7 @@ export const DataHistorySection: React.FC = () => {
             type="button"
             onClick={handleExportCsv}
             disabled={visibleLogs.length === 0}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-950 hover:bg-slate-100 disabled:opacity-40 transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-950 hover:bg-slate-50 disabled:opacity-40 transition-colors cursor-pointer whitespace-nowrap"
             title="Export loaded visible Supabase database rows to CSV"
           >
             {csvExported ? (
@@ -416,7 +499,7 @@ export const DataHistorySection: React.FC = () => {
             type="button"
             onClick={fetchRealLogs}
             disabled={isLoading}
-            className="p-2 rounded-lg border border-slate-200 bg-white text-slate-950 hover:bg-slate-100 transition-colors shrink-0 min-h-[36px] min-w-[36px] flex items-center justify-center cursor-pointer"
+            className="p-2 rounded-lg border border-slate-200 bg-white text-slate-950 hover:bg-slate-50 transition-colors shrink-0 min-h-[36px] min-w-[36px] flex items-center justify-center cursor-pointer"
             title="Refresh records"
             aria-label="Refresh records"
           >
@@ -444,7 +527,7 @@ export const DataHistorySection: React.FC = () => {
 
       {/* Recent Incident Timeline Strip */}
       {incidentTimeline.length > 0 && (
-        <div className="bg-white rounded-xl border border-slate-200 p-4 space-y-2.5">
+        <div className="bg-slate-50 rounded-xl border border-slate-200 p-4 space-y-2.5">
           <div className="flex items-center justify-between text-xs font-mono text-slate-500">
             <span className="font-semibold text-slate-950 flex items-center gap-1.5">
               <Clock className="w-3.5 h-3.5 text-amber-600" />
@@ -463,7 +546,7 @@ export const DataHistorySection: React.FC = () => {
                     setFilterState('all');
                     setSelectedRow(inc);
                   }}
-                  className="text-left px-3 py-1.5 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200 text-[11px] font-mono transition-colors cursor-pointer"
+                  className="text-left px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-[11px] font-mono transition-colors cursor-pointer"
                 >
                   <span className="font-bold text-slate-950">#{inc.id}</span>{' '}
                   <span className="text-slate-600">{formatUtcAndLocalDateTime(inc.created_at)}</span>{' '}
@@ -478,9 +561,9 @@ export const DataHistorySection: React.FC = () => {
       {/* Table + Row Inspector */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         <div className="lg:col-span-7 border border-slate-200 rounded-xl overflow-hidden bg-white">
-          <div className="overflow-x-auto max-h-[420px] overflow-y-auto">
+          <div className="overflow-x-auto max-h-[440px] overflow-y-auto">
             <table className="w-full text-left text-xs font-mono">
-              <thead className="sticky top-0 bg-slate-50 border-b border-slate-200 text-slate-600 text-[11px]">
+              <thead className="sticky top-0 bg-slate-50 border-b border-slate-200 text-slate-600 text-[11px] z-10">
                 <tr>
                   <th className="py-3 px-3.5 font-semibold">ID</th>
                   <th className="py-3 px-3.5 font-semibold">Date &amp; Time</th>
@@ -491,41 +574,61 @@ export const DataHistorySection: React.FC = () => {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200 text-slate-900">
-                {visibleLogs.length === 0 ? (
+                {isLoading && visibleLogs.length === 0 ? (
+                  Array.from({ length: 6 }).map((_, idx) => (
+                    <tr key={idx}>
+                      <td colSpan={6} className="py-3 px-3.5">
+                        <div className="h-4 rounded bg-slate-100 animate-pulse" />
+                      </td>
+                    </tr>
+                  ))
+                ) : visibleLogs.length === 0 ? (
                   <tr>
                     <td colSpan={6} className="py-10 px-4 text-center text-slate-500 space-y-2.5">
-                      <div>
-                        {isLoading ? 'Querying telemetry ledger…' : 'No records match the active filter criteria.'}
-                      </div>
-                      {!isLoading &&
-                        (filterState !== 'all' ||
-                          timeRange !== 'all' ||
-                          sessionFilter !== 'all' ||
-                          deviceFilter !== 'all') && (
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setFilterState('all');
-                              setTimeRange('all');
-                              setSessionFilter('all');
-                              setDeviceFilter('all');
-                            }}
-                            className="px-3.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-200 text-xs font-sans font-semibold text-slate-950 cursor-pointer"
-                          >
-                            Reset Filters
-                          </button>
-                        )}
+                      <div>No records match the active filter criteria.</div>
+                      {(filterState !== 'all' ||
+                        timeRange !== 'all' ||
+                        sessionFilter !== 'all' ||
+                        deviceFilter !== 'all') && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setFilterState('all');
+                            setTimeRange('all');
+                            setSessionFilter('all');
+                            setDeviceFilter('all');
+                          }}
+                          className="px-3.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-200 text-xs font-sans font-semibold text-slate-950 cursor-pointer"
+                        >
+                          Reset Filters
+                        </button>
+                      )}
                     </td>
                   </tr>
                 ) : (
-                  visibleLogs.map((row) => {
+                  visibleLogs.map((row, idx) => {
                     const isSelected = selectedRow?.id === row.id;
                     const ev = evaluateTelemetrySafety(row, { checkCloudAge: false });
+                    const inlineStatus = getInlineStatusDisplay(ev.status);
                     return (
                       <tr
                         key={row.id}
+                        tabIndex={0}
+                        aria-selected={isSelected}
                         onClick={() => setSelectedRow(row)}
-                        className={`cursor-pointer transition-colors ${
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            setSelectedRow(row);
+                          } else if (e.key === 'ArrowDown' && idx < visibleLogs.length - 1) {
+                            e.preventDefault();
+                            setSelectedRow(visibleLogs[idx + 1]);
+                          } else if (e.key === 'ArrowUp' && idx > 0) {
+                            e.preventDefault();
+                            setSelectedRow(visibleLogs[idx - 1]);
+                          }
+                        }}
+                        className={`cursor-pointer transition-colors focus:outline-none focus-visible:bg-emerald-50/90 ${
                           isSelected ? 'bg-emerald-50/70 font-semibold' : 'hover:bg-slate-50'
                         }`}
                       >
@@ -538,10 +641,8 @@ export const DataHistorySection: React.FC = () => {
                         <td className="py-2.5 px-3.5 tabular-nums">{row.co_ppm}</td>
                         <td className="py-2.5 px-3.5 tabular-nums">{row.voc_ppm}</td>
                         <td className="py-2.5 px-3.5 tabular-nums">{row.lpg_ppm}</td>
-                        <td className="py-2.5 px-3.5">
-                          <span className={`px-2 py-0.5 rounded-md text-[10px] border whitespace-nowrap ${getSafetyBadgeClasses(ev.status)}`}>
-                            {ev.status}
-                          </span>
+                        <td className={`py-2.5 px-3.5 whitespace-nowrap text-[11px] ${inlineStatus.textClass}`}>
+                          {inlineStatus.glyph} {ev.status}
                         </td>
                       </tr>
                     );
@@ -566,7 +667,7 @@ export const DataHistorySection: React.FC = () => {
         </div>
 
         {/* Row Inspector */}
-        <div className="lg:col-span-5 bg-white rounded-xl border border-slate-200 p-6 space-y-5">
+        <div className="lg:col-span-5 bg-slate-50/60 rounded-xl border border-slate-200 p-6 space-y-5">
           {selectedRow && selectedEvaluation ? (
             <>
               <div className="flex items-start justify-between gap-2 pb-3 border-b border-slate-200">
@@ -578,17 +679,32 @@ export const DataHistorySection: React.FC = () => {
                     {formatUtcAndLocalDateTime(selectedRow.created_at)}
                   </div>
                 </div>
-                <span className={`px-2.5 py-1 rounded-md text-xs font-mono border shrink-0 ${getSafetyBadgeClasses(selectedEvaluation.status)}`}>
-                  {selectedEvaluation.status}
-                </span>
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={handleCopyRowJson}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-slate-200 bg-white hover:bg-slate-100 text-[11px] font-mono font-semibold text-slate-700 cursor-pointer transition-colors"
+                    title="Copy selected row telemetry JSON"
+                  >
+                    {copiedJson ? (
+                      <Check className="w-3 h-3 text-emerald-700" />
+                    ) : (
+                      <Copy className="w-3 h-3 text-slate-500" />
+                    )}
+                    <span>{copiedJson ? 'Copied' : 'JSON'}</span>
+                  </button>
+                  <span className={`px-2.5 py-1 rounded-md text-xs font-mono border whitespace-nowrap ${getSafetyBadgeClasses(selectedEvaluation.status)}`}>
+                    {selectedEvaluation.status}
+                  </span>
+                </div>
               </div>
 
-              <div className="text-xs text-slate-600 bg-slate-50 rounded-lg px-3.5 py-2.5 border border-slate-200">
+              <div className="text-xs text-slate-600 bg-white rounded-lg px-3.5 py-2.5 border border-slate-200">
                 {selectedEvaluation.reason}
               </div>
 
               <div className="grid grid-cols-3 gap-3 text-center font-mono">
-                <div className="p-3 rounded-lg bg-slate-50 border border-slate-200">
+                <div className="p-3 rounded-lg bg-white border border-slate-200">
                   <span className="text-[10px] text-slate-500 block">CO</span>
                   <span className="text-base font-bold text-slate-950 mt-0.5 block tabular-nums">
                     {selectedRow.co_ppm} ppm
@@ -596,7 +712,7 @@ export const DataHistorySection: React.FC = () => {
                   {renderValidBadge(selectedRow.co_valid)}
                 </div>
 
-                <div className="p-3 rounded-lg bg-slate-50 border border-slate-200">
+                <div className="p-3 rounded-lg bg-white border border-slate-200">
                   <span className="text-[10px] text-slate-500 block">VOC ind.</span>
                   <span className="text-base font-bold text-slate-950 mt-0.5 block tabular-nums">
                     {selectedRow.voc_ppm}
@@ -604,7 +720,7 @@ export const DataHistorySection: React.FC = () => {
                   {renderValidBadge(selectedRow.voc_valid)}
                 </div>
 
-                <div className="p-3 rounded-lg bg-slate-50 border border-slate-200">
+                <div className="p-3 rounded-lg bg-white border border-slate-200">
                   <span className="text-[10px] text-slate-500 block">LPG</span>
                   <span className="text-base font-bold text-slate-950 mt-0.5 block tabular-nums">
                     {selectedRow.lpg_ppm} ppm
@@ -614,14 +730,14 @@ export const DataHistorySection: React.FC = () => {
               </div>
 
               <div className="grid grid-cols-2 gap-3 text-xs font-mono">
-                <div className="p-3 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-between">
+                <div className="p-3 rounded-lg bg-white border border-slate-200 flex items-center justify-between">
                   <div>
                     <span className="text-[10px] text-slate-500 block">Ambient Temp</span>
                     <span className="text-sm font-bold text-slate-950 block mt-0.5 tabular-nums">{selectedRow.temp} °C</span>
                   </div>
                   {renderValidBadge(selectedRow.dht_valid)}
                 </div>
-                <div className="p-3 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-between">
+                <div className="p-3 rounded-lg bg-white border border-slate-200 flex items-center justify-between">
                   <div>
                     <span className="text-[10px] text-slate-500 block">Humidity</span>
                     <span className="text-sm font-bold text-slate-950 block mt-0.5 tabular-nums">{selectedRow.hum} %</span>
