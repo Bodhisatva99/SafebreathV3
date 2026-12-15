@@ -15,15 +15,15 @@ export interface ReleaseInfo {
 }
 
 const DEFAULT_RELEASE: ReleaseInfo = {
-  tagName: 'V3.0.5',
-  releaseName: 'Safebreath V3.0.5',
+  tagName: 'V3.0.6',
+  releaseName: 'Safebreath V3.0.6',
   apkName: 'SafeBreathV3.apk',
   apkUrl: APP_DOWNLOAD_URL,
   htmlUrl: 'https://github.com/Bodhisatva99/SafebreathV3/releases',
-  sizeBytes: 18778173,
+  sizeBytes: 18794557,
   sizeLabel: '17.9 MB',
-  sha256Short: '2ea8a043…4e44d',
-  publishedDate: 'Nov 2026',
+  sha256Short: '46bb55d1…a0eca',
+  publishedDate: 'Dec 15, 2026',
   isLiveFetched: false,
 };
 
@@ -42,7 +42,8 @@ async function fetchLatestReleaseOnce(): Promise<ReleaseInfo> {
   inflightPromise = (async () => {
     try {
       const serverRes = await fetch('/api/release/latest');
-      if (serverRes.ok) {
+      const contentType = serverRes.headers.get('content-type') || '';
+      if (serverRes.ok && contentType.includes('application/json')) {
         const meta = (await serverRes.json()) as {
           tagName?: string;
           releaseName?: string;

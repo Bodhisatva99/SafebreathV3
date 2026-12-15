@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Download, Loader2 } from 'lucide-react';
 import { useLatestRelease } from '../lib/useLatestRelease';
+import { downloadApkInPage } from '../lib/downloadHelper';
 
 interface DownloadAppButtonProps {
   variant?: 'hero' | 'header' | 'mobile-nav' | 'card' | 'footer' | 'inline';
@@ -12,24 +13,49 @@ export const DownloadAppButton: React.FC<DownloadAppButtonProps> = ({
   className = '',
 }) => {
   const [downloading, setDownloading] = useState(false);
+  const [progress, setProgress] = useState<number | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const mountedRef = useRef(true);
   const release = useLatestRelease();
 
   useEffect(() => {
+    mountedRef.current = true;
     return () => {
+      mountedRef.current = false;
       if (timerRef.current) clearTimeout(timerRef.current);
     };
   }, []);
 
-  const handleDownloadClick = () => {
+  const handleDownloadClick = async (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    if (downloading) return;
+
     setDownloading(true);
+    setProgress(null);
     if (timerRef.current) clearTimeout(timerRef.current);
-    timerRef.current = setTimeout(() => setDownloading(false), 3500);
+
+    await downloadApkInPage(release.apkUrl, release.apkName, (pct) => {
+      if (mountedRef.current) setProgress(pct);
+    });
+
+    if (mountedRef.current) {
+      timerRef.current = setTimeout(() => {
+        if (mountedRef.current) {
+          setDownloading(false);
+          setProgress(null);
+        }
+      }, 1200);
+    }
   };
 
-  // Same-origin /api/download-apk proxy streams the GitHub APK with
-  // Content-Disposition: attachment and no X-Frame-Options restriction,
-  // triggering an immediate in-page download without opening another tab.
+  const downloadingLabel =
+    progress !== null && progress > 0 && progress < 100
+      ? `Downloading ${progress}%…`
+      : 'Downloading…';
+
+  // Same-origin /api/download-apk verified via fetch->Blob with automatic fallback to
+  // release.apkUrl, preventing iframe cookie/header issues and never navigating away.
   const sharedAnchorProps = {
     href: '/api/download-apk',
     download: release.apkName,
@@ -49,7 +75,7 @@ export const DownloadAppButton: React.FC<DownloadAppButtonProps> = ({
         ) : (
           <Download className="w-3.5 h-3.5 text-white shrink-0" />
         )}
-        <span>{downloading ? 'Downloading…' : 'Download App'}</span>
+        <span>{downloading ? downloadingLabel : 'Download App'}</span>
       </a>
     );
   }
@@ -65,7 +91,7 @@ export const DownloadAppButton: React.FC<DownloadAppButtonProps> = ({
         ) : (
           <Download className="w-4 h-4 shrink-0" />
         )}
-        <span>{downloading ? 'Downloading…' : `Download Android APK (${release.tagName})`}</span>
+        <span>{downloading ? downloadingLabel : `Download Android APK (${release.tagName})`}</span>
       </a>
     );
   }
@@ -83,7 +109,7 @@ export const DownloadAppButton: React.FC<DownloadAppButtonProps> = ({
         )}
         <span>
           {downloading
-            ? 'Downloading…'
+            ? downloadingLabel
             : `Download APK (${release.tagName} · ${release.sizeLabel})`}
         </span>
       </a>
@@ -101,7 +127,7 @@ export const DownloadAppButton: React.FC<DownloadAppButtonProps> = ({
         ) : (
           <Download className="w-3.5 h-3.5 text-slate-950 shrink-0" />
         )}
-        <span>{downloading ? 'Downloading…' : `Download APK (${release.tagName})`}</span>
+        <span>{downloading ? downloadingLabel : `Download APK (${release.tagName})`}</span>
       </a>
     );
   }
@@ -117,7 +143,7 @@ export const DownloadAppButton: React.FC<DownloadAppButtonProps> = ({
         ) : (
           <Download className="w-3.5 h-3.5 shrink-0" />
         )}
-        <span>{downloading ? 'Downloading…' : `Download SafeBreath APK (${release.tagName})`}</span>
+        <span>{downloading ? downloadingLabel : `Download SafeBreath APK (${release.tagName})`}</span>
       </a>
     );
   }
@@ -133,7 +159,7 @@ export const DownloadAppButton: React.FC<DownloadAppButtonProps> = ({
       ) : (
         <Download className="w-4 h-4 group-hover:translate-y-0.5 transition-transform shrink-0" />
       )}
-      <span>{downloading ? 'Downloading…' : `Download Android App`}</span>
+      <span>{downloading ? downloadingLabel : `Download Android App`}</span>
     </a>
   );
 };

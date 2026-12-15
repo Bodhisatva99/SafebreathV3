@@ -29,15 +29,15 @@ interface CachedReleaseMeta {
 
 let cachedRelease: CachedReleaseMeta | null = null;
 
-async function resolveLatestReleaseMeta(): Promise<CachedReleaseMeta> {
+async function resolveLatestReleaseMeta(forceFresh = false): Promise<CachedReleaseMeta> {
   const now = Date.now();
-  if (cachedRelease && cachedRelease.expiresAt > now) {
+  if (!forceFresh && cachedRelease && cachedRelease.expiresAt > now) {
     return cachedRelease;
   }
 
   try {
     const metaRes = await fetch(LATEST_RELEASE_API, {
-      signal: AbortSignal.timeout(4000),
+      signal: AbortSignal.timeout(5000),
       headers: {
         Accept: 'application/vnd.github+json',
         'User-Agent': 'SafeBreath-V3-Web-Server',
@@ -60,17 +60,19 @@ async function resolveLatestReleaseMeta(): Promise<CachedReleaseMeta> {
         json.assets?.find((a) => a.name?.toLowerCase().endsWith('.apk')) ?? json.assets?.[0];
 
       const resolved: CachedReleaseMeta = {
-        tagName: json.tag_name || 'V3.0.5',
-        releaseName: json.name || json.tag_name || 'Safebreath V3.0.5',
+        tagName: json.tag_name || 'V3.0.6',
+        releaseName: json.name || json.tag_name || 'Safebreath V3.0.6',
         apkName: apkAsset?.name || 'SafeBreathV3.apk',
         apkUrl: apkAsset?.browser_download_url || FALLBACK_APK_URL,
         htmlUrl: json.html_url || FALLBACK_HTML_URL,
-        sizeBytes: apkAsset?.size ?? 18778173,
+        sizeBytes: apkAsset?.size ?? 18794557,
         sha256: apkAsset?.digest?.replace(/^sha256:/i, '') ?? '',
         publishedAt: json.published_at ?? null,
-        expiresAt: now + 120_000,
+        expiresAt: now + 60_000,
       };
-      cachedRelease = resolved;
+      if (apkAsset?.browser_download_url) {
+        cachedRelease = resolved;
+      }
       return resolved;
     }
   } catch {
@@ -79,17 +81,40 @@ async function resolveLatestReleaseMeta(): Promise<CachedReleaseMeta> {
 
   return (
     cachedRelease ?? {
-      tagName: 'V3.0.5',
-      releaseName: 'Safebreath V3.0.5',
+      tagName: 'V3.0.6',
+      releaseName: 'Safebreath V3.0.6',
       apkName: 'SafeBreathV3.apk',
       apkUrl: FALLBACK_APK_URL,
       htmlUrl: FALLBACK_HTML_URL,
-      sizeBytes: 18778173,
-      sha256: '',
+      sizeBytes: 18794557,
+      sha256: '46bb55d1e9a4283b1cc1c99623911a9251adb36a28ba82cc0e8c22c7c44a0eca',
       publishedAt: null,
       expiresAt: now + 30_000,
     }
   );
+}
+
+async function fetchApkUpstream(url: string, rangeHeader?: string): Promise<globalThis.Response> {
+  const controller = new AbortController();
+  const connectTimer = setTimeout(() => controller.abort(), 15_000);
+  try {
+    const headers: Record<string, string> = {
+      'User-Agent': 'SafeBreath-V3-Web-Server',
+    };
+    if (rangeHeader) {
+      headers.Range = rangeHeader;
+    }
+    const upstream = await fetch(url, {
+      redirect: 'follow',
+      signal: controller.signal,
+      headers,
+    });
+    clearTimeout(connectTimer);
+    return upstream;
+  } catch (err) {
+    clearTimeout(connectTimer);
+    throw err;
+  }
 }
 
 async function startServer(): Promise<void> {
@@ -110,14 +135,31 @@ async function startServer(): Promise<void> {
   // GitHub's X-Frame-Options: deny inside embedded preview iframes.
   app.get('/api/download-apk', async (req: Request, res: Response) => {
     try {
-      const target = await resolveLatestReleaseMeta();
-      const upstream = await fetch(target.apkUrl, {
-        redirect: 'follow',
-        signal: AbortSignal.timeout(45_000),
-        headers: {
-          'User-Agent': 'SafeBreath-V3-Web-Server',
-        },
-      });
+      const rangeHeader = typeof req.headers.range === 'string' ? req.headers.range : undefined;
+      let target = await resolveLatestReleaseMeta();
+      let upstream: globalThis.Response | null = null;
+
+      try {
+        upstream = await fetchApkUpstream(target.apkUrl, rangeHeader);
+      } catch {
+        upstream = null;
+      }
+
+      if (!upstream || !upstream.ok || !upstream.body) {
+        // Bust cached metadata and retry directly via GitHub's canonical latest asset redirect
+        cachedRelease = null;
+        if (target.apkUrl !== FALLBACK_APK_URL) {
+          target = await resolveLatestReleaseMeta(true);
+          try {
+            upstream = await fetchApkUpstream(target.apkUrl, rangeHeader);
+          } catch {
+            upstream = null;
+          }
+        }
+        if (!upstream || !upstream.ok || !upstream.body) {
+          upstream = await fetchApkUpstream(FALLBACK_APK_URL, rangeHeader);
+        }
+      }
 
       if (!upstream.ok || !upstream.body) {
         res.status(502).send('Unable to fetch APK release artifact.');
@@ -126,12 +168,20 @@ async function startServer(): Promise<void> {
 
       const safeFilename = target.apkName.replace(/[^a-zA-Z0-9._-]/g, '') || 'SafeBreathV3.apk';
       const contentLength = upstream.headers.get('content-length');
+      const contentRange = upstream.headers.get('content-range');
+      const acceptRanges = upstream.headers.get('accept-ranges');
 
-      res.status(200);
+      res.status(upstream.status === 206 ? 206 : 200);
       res.setHeader('Content-Type', 'application/vnd.android.package-archive');
       res.setHeader('Content-Disposition', `attachment; filename="${safeFilename}"`);
       res.setHeader('Cache-Control', 'no-store');
       res.setHeader('X-Content-Type-Options', 'nosniff');
+      if (acceptRanges) {
+        res.setHeader('Accept-Ranges', acceptRanges);
+      }
+      if (contentRange) {
+        res.setHeader('Content-Range', contentRange);
+      }
       if (contentLength) {
         res.setHeader('Content-Length', contentLength);
       }
@@ -140,8 +190,16 @@ async function startServer(): Promise<void> {
         upstream.body as unknown as Parameters<typeof Readable.fromWeb>[0]
       );
 
-      req.on('close', () => {
+      if (req.method === 'HEAD') {
         if (!nodeStream.destroyed) {
+          nodeStream.destroy();
+        }
+        res.end();
+        return;
+      }
+
+      res.on('close', () => {
+        if (!res.writableFinished && !nodeStream.destroyed) {
           nodeStream.destroy();
         }
       });
