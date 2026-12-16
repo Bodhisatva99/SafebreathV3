@@ -68,12 +68,12 @@ export const DownloadAppButton: React.FC<DownloadAppButtonProps> = ({
     return (
       <a
         {...sharedAnchorProps}
-        className={`hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-slate-950 hover:bg-slate-800 text-white transition-colors text-xs font-semibold shrink-0 whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600/40 min-h-[36px] cursor-pointer ${className}`}
+        className={`hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-white hover:bg-slate-200 text-slate-950 transition-colors text-xs font-semibold shrink-0 whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 min-h-[36px] cursor-pointer ${className}`}
       >
         {downloading ? (
-          <Loader2 className="w-3.5 h-3.5 text-emerald-400 animate-spin shrink-0" />
+          <Loader2 className="w-3.5 h-3.5 text-emerald-700 animate-spin shrink-0" />
         ) : (
-          <Download className="w-3.5 h-3.5 text-white shrink-0" />
+          <Download className="w-3.5 h-3.5 text-slate-950 shrink-0" />
         )}
         <span>{downloading ? downloadingLabel : 'Download App'}</span>
       </a>
@@ -84,10 +84,10 @@ export const DownloadAppButton: React.FC<DownloadAppButtonProps> = ({
     return (
       <a
         {...sharedAnchorProps}
-        className={`w-full flex items-center justify-center gap-2 px-4 py-3 rounded-lg bg-slate-950 hover:bg-slate-800 text-white font-semibold text-sm transition-colors min-h-[44px] whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600/40 cursor-pointer ${className}`}
+        className={`w-full flex items-center justify-center gap-2 px-4 py-3 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm transition-colors min-h-[44px] whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/60 cursor-pointer ${className}`}
       >
         {downloading ? (
-          <Loader2 className="w-4 h-4 text-emerald-400 animate-spin shrink-0" />
+          <Loader2 className="w-4 h-4 text-white animate-spin shrink-0" />
         ) : (
           <Download className="w-4 h-4 shrink-0" />
         )}
@@ -152,7 +152,7 @@ export const DownloadAppButton: React.FC<DownloadAppButtonProps> = ({
   return (
     <a
       {...sharedAnchorProps}
-      className={`px-6 py-3 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-sm transition-colors shadow-xs flex items-center justify-center gap-2 group whitespace-nowrap min-h-[46px] focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600/40 cursor-pointer ${className}`}
+      className={`px-6 py-3 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm transition-colors flex items-center justify-center gap-2 group whitespace-nowrap min-h-[46px] focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/60 cursor-pointer ${className}`}
     >
       {downloading ? (
         <Loader2 className="w-4 h-4 text-white animate-spin shrink-0" />

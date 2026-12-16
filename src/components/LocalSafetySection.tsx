@@ -22,7 +22,7 @@ export const LocalSafetySection: React.FC = () => {
       {/* Dual Loops Comparison */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Loop A */}
-        <div className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 space-y-6">
+        <div className="bg-white border border-slate-200 rounded-xl p-6 sm:p-8 space-y-6">
           <div className="flex items-center justify-between border-b border-slate-200 pb-4">
             <span className="text-xs font-mono font-semibold text-emerald-700">
               Loop A · Local Safety Core
@@ -35,7 +35,7 @@ export const LocalSafetySection: React.FC = () => {
           <div className="space-y-2">
             <h3 className="text-xl font-bold text-slate-950">Autonomous Physical Alarm</h3>
             <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-              Hardwired directly into the ESP32 DevKit core. Evaluates Schmitt-trigger hysteresis and sensor faults locally with zero network dependency.
+              Hardwired directly into the ESP32 DevKit (<code className="font-mono text-xs">dev_master</code>) core. Evaluates Schmitt-trigger hysteresis and sensor faults locally with zero network dependency.
             </p>
           </div>
 
@@ -74,20 +74,20 @@ export const LocalSafetySection: React.FC = () => {
         </div>
 
         {/* Loop B */}
-        <div className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 space-y-6">
+        <div className="bg-white border border-slate-200 rounded-xl p-6 sm:p-8 space-y-6">
           <div className="flex items-center justify-between border-b border-slate-200 pb-4">
             <span className="text-xs font-mono font-semibold text-slate-700">
               Loop B · Cloud &amp; Archive
             </span>
             <span className="text-xs font-mono text-slate-500 font-semibold tabular-nums">
-              1–3 s Sync
+              5.55 s Med. (#755674794)
             </span>
           </div>
 
           <div className="space-y-2">
             <h3 className="text-xl font-bold text-slate-950">Remote Observability &amp; Audit Trail</h3>
             <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-              Managed asynchronously by the ESP32-CAM gateway and onboard MicroSD card. Archives incident logs locally and streams telemetry to Supabase and the Android client.
+              Managed asynchronously by the ESP32-CAM (<code className="font-mono text-xs">cam_gateway</code>) and 1-bit SD_MMC card. Archives CSV logs locally and streams telemetry to Supabase and the Android client while isolating storage degradation from sensing channels.
             </p>
           </div>
 

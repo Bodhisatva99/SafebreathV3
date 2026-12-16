@@ -1,151 +1,275 @@
 import React, { useState } from 'react';
-import { ClipboardCheck, Camera, FileCode2, CheckCircle2 } from 'lucide-react';
+import {
+  ClipboardCheck,
+  FileCode2,
+  AlertCircle,
+  CheckCircle2,
+} from 'lucide-react';
+import { ENDURANCE_BENCHMARK } from '../data/hardwareData';
 
 interface ValidationTestItem {
   id: string;
-  category: 'Metrology' | 'Timing & Acoustics' | 'Fail-Safe & Cloud';
+  category: 'Endurance & Degraded Mode' | 'Metrology & Alarms' | 'Hardware & Telemetry';
   title: string;
   apparatus: string;
   acceptanceTarget: string;
-  status: 'Pending Physical Run';
+  status: 'Verified (#755674794)' | 'Next Milestone';
 }
 
 const VALIDATION_PROTOCOLS: ValidationTestItem[] = [
   {
-    id: 'VAL-01',
-    category: 'Metrology',
-    title: 'CO Reference Gas Accuracy',
-    apparatus: 'ZE07-CO UART2 vs. certified CO span cylinders (0, 35, 70, 200 ppm)',
-    acceptanceTarget: 'Within +/- 5% or +/- 5 ppm of reference gas after 3-min warm-up',
-    status: 'Pending Physical Run',
+    id: 'END-01',
+    category: 'Endurance & Degraded Mode',
+    title: '4 h 37 min Continuous Integrated Endurance Run',
+    apparatus: 'Portable prototype running Firmware f3.0rev4.0 (Session #755674794, 14 Dec 2026)',
+    acceptanceTarget: '2,504 / 2,504 rows with all 4 validity flags, nano_online & ze07_online true; 0 faults',
+    status: 'Verified (#755674794)',
   },
   {
-    id: 'VAL-02',
-    category: 'Metrology',
-    title: 'MQ-6 LPG Step & Curve Fit',
-    apparatus: 'Sealed test chamber with controlled propane/isobutane injection (0–2,000 ppm)',
-    acceptanceTarget: 'Verified Rs/R0 log curve fit crossing 500 ppm warn & 1,500 ppm danger gates',
-    status: 'Pending Physical Run',
+    id: 'END-02',
+    category: 'Endurance & Degraded Mode',
+    title: 'Deliberate microSD Degraded-Mode Isolation',
+    apparatus: 'Operator microSD removal & reinsertion + mobile hotspot off/on during active run',
+    acceptanceTarget: '1,926 degraded rows isolated cleanly without flipping system_fault or corrupting gas validity',
+    status: 'Verified (#755674794)',
   },
   {
-    id: 'VAL-03',
-    category: 'Metrology',
-    title: 'MQ-135 Baseline Burn-In Stability',
-    apparatus: '>= 48 h continuous heater preheat + 24 h clean-air ADC log (16-sample averaging)',
-    acceptanceTarget: 'Clean-air Rs/R0 baseline drift < 5% over 24 h ambient stability run',
-    status: 'Pending Physical Run',
+    id: 'END-03',
+    category: 'Endurance & Degraded Mode',
+    title: 'Zero Event-Loss & Packet Counter Integrity',
+    apparatus: 'Supabase sensor_logs_rows (2).csv audit across 2,504 sequential session records',
+    acceptanceTarget: '0 ev_loss flags, 0 dropped_events, 5.55 s median interval (233.51 s max gap noted)',
+    status: 'Verified (#755674794)',
   },
   {
     id: 'VAL-04',
-    category: 'Timing & Acoustics',
-    title: 'Exposure-to-Output T90 Timing',
-    apparatus: 'ZE07-CO step exposure from clean air to 100 ppm reference gas',
-    acceptanceTarget: 'Sensor reaches 90% steady-state reading within <= 60 s datasheet spec',
-    status: 'Pending Physical Run',
+    category: 'Metrology & Alarms',
+    title: 'Reference-Gas Span Calibration (CO, MQ-135, MQ-6)',
+    apparatus: 'Sealed chamber with certified CO/propane cylinders and reference air-quality instrument',
+    acceptanceTarget: 'Replace firmware-derived unvalidated MQ curves with calibrated error bounds & uncertainty',
+    status: 'Next Milestone',
   },
   {
     id: 'VAL-05',
-    category: 'Timing & Acoustics',
-    title: 'MCU Decision Latency Benchmark',
-    apparatus: 'Dual-channel logic analyzer on UART2/Nano RX vs. ESP32 GPIO 13 gate drive',
-    acceptanceTarget: 'Measured trigger-to-GPIO-13 rise time < 10 ms across 100 hazard trials',
-    status: 'Pending Physical Run',
+    category: 'Metrology & Alarms',
+    title: 'Controlled Alarm Threshold & Recovery Sweep',
+    apparatus: 'Step gas exposure crossing CO 35/70 ppm and LPG 500/1500 ppm gates (0 alarms in #755674794)',
+    acceptanceTarget: 'Measure threshold latency, false-trigger margin, hysteresis lock, and post-exposure recovery',
+    status: 'Next Milestone',
   },
   {
     id: 'VAL-06',
-    category: 'Timing & Acoustics',
-    title: 'Measured Enclosure SPL @ Distance',
-    apparatus: 'Calibrated Class-2 SPL meter placed at 10 cm and 1 m from enclosure vent',
-    acceptanceTarget: 'Document measured dBA through physical grille vs. 85 dB @ 10 cm bare rating',
-    status: 'Pending Physical Run',
+    category: 'Metrology & Alarms',
+    title: 'Fault & Open-Circuit Injection Check',
+    apparatus: 'Disconnect nano_node A0/A1, ZE07 UART2 (16/17), and inject corrupt DHT22 (D2) checksum',
+    acceptanceTarget: 'ST7789 IPS & Supabase mark SENSOR FAULT cleanly without masking failed probes as NORMAL',
+    status: 'Next Milestone',
   },
   {
     id: 'VAL-07',
-    category: 'Fail-Safe & Cloud',
-    title: 'Wi-Fi-Disabled Local Alarm & Touch UI Run',
-    apparatus: 'Router powered off; inject CO > 70 ppm / LPG > 1,500 ppm at sensor head',
-    acceptanceTarget: 'GPIO 13 buzzer latches, 1.3" ST7789 IPS shows DANGER & 5x TTP223 (UP/DOWN/LEFT/RIGHT/SELECT) responds offline',
-    status: 'Pending Physical Run',
+    category: 'Hardware & Telemetry',
+    title: 'Repeated Full-Discharge 1S4P Battery Runtime',
+    apparatus: 'Multiple complete discharge cycles across 4× 18650 cells + IP5310 with voltage/SoC logging',
+    acceptanceTarget: 'Add battery voltage & state-of-charge fields to telemetry and quantify portable runtime',
+    status: 'Next Milestone',
   },
   {
     id: 'VAL-08',
-    category: 'Fail-Safe & Cloud',
-    title: 'SD_MMC Buffering & Cloud Replay',
-    apparatus: '60 s Wi-Fi cut during active sampling -> reconnect & inspect Supabase ledger',
-    acceptanceTarget: 'Zero lost seq_id rows between MicroSD CSV & public.sensor_logs replay',
-    status: 'Pending Physical Run',
+    category: 'Hardware & Telemetry',
+    title: 'Dedicated Wi-Fi, Upload & SD State Instrumentation',
+    apparatus: 'Expose timestamped Wi-Fi, cloud-upload, local-sampling, and SD availability fields in firmware',
+    acceptanceTarget: 'Diagnose max record gaps (233.51 s in #755674794) separately from local 5.55 s sampling',
+    status: 'Next Milestone',
   },
   {
     id: 'VAL-09',
-    category: 'Fail-Safe & Cloud',
-    title: 'Fault & Open-Circuit Injection',
-    apparatus: 'Unplug Nano A0/A1, pull ZE07 RX/TX, and inject corrupt DHT22 checksum',
-    acceptanceTarget: '1.3" ST7789 IPS & dashboard report SENSOR FAULT; never misclassify as NORMAL',
-    status: 'Pending Physical Run',
+    category: 'Hardware & Telemetry',
+    title: 'Enclosure Acoustic SPL & Logic Timing',
+    apparatus: 'Class-2 SPL meter @ 10 cm / 1 m outside metal mesh + logic probe on GPIO 13 buzzer drive',
+    acceptanceTarget: 'Quantify physical enclosure SPL attenuation vs. 85 dB bare rating and < 10 ms MCU target',
+    status: 'Next Milestone',
   },
   {
     id: 'VAL-10',
-    category: 'Fail-Safe & Cloud',
-    title: 'Multi-Unit device_id Isolation',
-    apparatus: 'Two active gateway payloads with distinct device_id tags on same project',
-    acceptanceTarget: 'Live & history UI filters isolate per-node telemetry without cross-talk',
-    status: 'Pending Physical Run',
+    category: 'Hardware & Telemetry',
+    title: 'Long-Term Aging, Drift & Thermal/RH Cross-Sensitivity',
+    apparatus: 'Multi-week ambient exposure across varying enclosure airflow and humidity profiles',
+    acceptanceTarget: 'Document SnO2 baseline aging curves and multi-unit device_id isolation in production',
+    status: 'Next Milestone',
   },
 ];
 
-const MEDIA_CHECKLIST = [
-  {
-    title: '1. Completed Assembly Photo',
-    detail: 'High-resolution photograph of vented physical enclosure, 1.3" ST7789 IPS readout, 5x TTP223 touch bezel, and external gas inlets.',
-  },
-  {
-    title: '2. Internal Wiring Harness Photo',
-    detail: 'Clear view of ESP32 Main Controller, Arduino Nano (1k/2k divider), ESP32-CAM 1-bit SD_MMC bus (14/15/2), ST7789 SPI (18/19/14/21), and crossed UARTs.',
-  },
-  {
-    title: '3. 60-Second Continuous Proof Video',
-    detail: 'Uncut clip demonstrating Wi-Fi disabled, live 1.3" ST7789 IPS updates, 5-key TTP223 navigation/select control, alarm latching, and SD logging.',
-  },
-];
+type MatrixFilter = 'all' | 'verified' | 'milestone';
 
 export const ValidationReadinessSection: React.FC = () => {
-  const [filter, setFilter] = useState<'all' | 'Metrology' | 'Timing & Acoustics' | 'Fail-Safe & Cloud'>('all');
+  const [filter, setFilter] = useState<MatrixFilter>('all');
 
-  const items =
-    filter === 'all'
-      ? VALIDATION_PROTOCOLS
-      : VALIDATION_PROTOCOLS.filter((item) => item.category === filter);
+  const verifiedCount = VALIDATION_PROTOCOLS.filter((p) => p.status === 'Verified (#755674794)').length;
+  const milestoneCount = VALIDATION_PROTOCOLS.length - verifiedCount;
+
+  const items = VALIDATION_PROTOCOLS.filter((item) => {
+    if (filter === 'verified') return item.status === 'Verified (#755674794)';
+    if (filter === 'milestone') return item.status === 'Next Milestone';
+    return true;
+  });
 
   return (
-    <div id="validation-matrix" className="scroll-mt-20 bg-white rounded-2xl border border-slate-200 shadow-[0_1px_3px_rgba(15,23,42,0.04)] p-6 sm:p-8 space-y-6">
+    <div
+      id="validation-matrix"
+      className="scroll-mt-20 bg-white rounded-xl border border-slate-200 p-6 sm:p-8 space-y-6"
+    >
+      {/* Header */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-5 border-b border-slate-200">
         <div className="space-y-1.5 max-w-2xl">
-          <div className="flex items-center gap-2 text-xs font-mono font-semibold text-amber-700">
+          <div className="flex items-center gap-2 text-xs font-mono font-semibold text-emerald-700">
             <ClipboardCheck className="w-4 h-4 shrink-0" />
-            <span>Quality Assurance · Bench Verification Matrix</span>
+            <span>Measured Endurance Report &amp; Validation Matrix · Firmware f3.0rev4.0</span>
           </div>
           <h3 className="text-xl sm:text-2xl font-bold text-slate-950 tracking-tight">
-            10-Point Physical Proof &amp; Bench Test Protocol
+            {ENDURANCE_BENCHMARK.elapsedDuration} Endurance Benchmark &amp; Next Validation Milestones
           </h3>
           <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-            Every threshold and timing specification above separates datasheet ratings from physical bench verification. Protocols below track calibration runs and enclosure acoustic certification milestones.
+            Quantitative analysis of Supabase export{' '}
+            <code className="font-mono text-[11px] text-slate-900">{ENDURANCE_BENCHMARK.sourceExport}</code> (
+            <strong className="text-slate-950 font-semibold">
+              {ENDURANCE_BENCHMARK.archiveTotalRecords.toLocaleString()} records across {ENDURANCE_BENCHMARK.archiveSessions} sessions
+            </strong>
+            , {ENDURANCE_BENCHMARK.archiveSpan}), isolating principal endurance Session{' '}
+            <code className="font-mono text-[11px] text-emerald-700 font-semibold">#{ENDURANCE_BENCHMARK.sessionId}</code>{' '}
+            ({ENDURANCE_BENCHMARK.testDate}).
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-1 p-1 bg-slate-100 rounded-lg border border-slate-200 self-start lg:self-auto">
-          {(['all', 'Metrology', 'Timing & Acoustics', 'Fail-Safe & Cloud'] as const).map((cat) => (
+        <div className="text-xs font-mono text-slate-500 self-start lg:self-auto shrink-0">
+          Session #{ENDURANCE_BENCHMARK.sessionId} · 10-Protocol Audit
+        </div>
+      </div>
+
+      {/* 4 Endurance Summary KPI Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <div className="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-1">
+          <div className="text-[11px] font-mono text-slate-500">Session #{ENDURANCE_BENCHMARK.sessionId} Span</div>
+          <div className="text-xl font-bold font-mono text-slate-950 tabular-nums">
+            {ENDURANCE_BENCHMARK.elapsedDuration}
+          </div>
+          <div className="text-[11px] text-slate-600 font-mono">
+            {ENDURANCE_BENCHMARK.testDate} · {ENDURANCE_BENCHMARK.windowIst}
+          </div>
+        </div>
+
+        <div className="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-1">
+          <div className="text-[11px] font-mono text-slate-500">Channel &amp; Node Validity</div>
+          <div className="text-xl font-bold font-mono text-emerald-700 tabular-nums">
+            {ENDURANCE_BENCHMARK.allValidityTrue.toLocaleString()} / {ENDURANCE_BENCHMARK.sessionRecords.toLocaleString()}
+          </div>
+          <div className="text-[11px] text-slate-600">
+            All 4 sensors + <code className="font-mono">nano_online</code> &amp; <code className="font-mono">ze07_online</code> true
+          </div>
+        </div>
+
+        <div className="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-1">
+          <div className="text-[11px] font-mono text-slate-500">Faults, Alarms &amp; Drops</div>
+          <div className="text-xl font-bold font-mono text-slate-950 tabular-nums">
+            0 / 0 / 0
+          </div>
+          <div className="text-[11px] text-slate-600">
+            0 alarms · 0 faults · 0 thermal latches · 0 ev_loss
+          </div>
+        </div>
+
+        <div className="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-1">
+          <div className="text-[11px] font-mono text-slate-500">Sampling &amp; Degraded Mode</div>
+          <div className="text-xl font-bold font-mono text-slate-950 tabular-nums">
+            {ENDURANCE_BENCHMARK.medianIntervalSec} s med.
+          </div>
+          <div className="text-[11px] text-slate-600">
+            {ENDURANCE_BENCHMARK.maxIntervalSec} s max gap · {ENDURANCE_BENCHMARK.degradedRecords.toLocaleString()} degraded rows
+          </div>
+        </div>
+      </div>
+
+      {/* Measured Telemetry Ranges + Degraded Mode & Enclosure Notes */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div className="lg:col-span-7 rounded-xl border border-slate-200 overflow-hidden">
+          <div className="px-4 py-3 bg-slate-50 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+            <span className="text-xs font-bold text-slate-950">
+              Device-Reported Channel Values (#{ENDURANCE_BENCHMARK.sessionId})
+            </span>
+            <span className="text-[11px] font-mono text-amber-700 font-semibold">
+              Unvalidated vs. Reference Gas
+            </span>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs font-mono">
+              <thead className="bg-slate-50/70 text-slate-500 text-[11px] border-b border-slate-200">
+                <tr>
+                  <th className="py-2.5 px-4 font-semibold">Channel</th>
+                  <th className="py-2.5 px-4 font-semibold text-right">Min</th>
+                  <th className="py-2.5 px-4 font-semibold text-right">Median</th>
+                  <th className="py-2.5 px-4 font-semibold text-right">Max</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-200 text-slate-900">
+                {ENDURANCE_BENCHMARK.channelRanges.map((row) => (
+                  <tr key={row.channel} className="hover:bg-slate-50/70">
+                    <td className="py-2.5 px-4 font-sans font-medium text-slate-950">{row.channel}</td>
+                    <td className="py-2.5 px-4 text-right tabular-nums text-slate-600">
+                      {row.min} {row.unit}
+                    </td>
+                    <td className="py-2.5 px-4 text-right tabular-nums font-semibold text-slate-950">
+                      {row.median} {row.unit}
+                    </td>
+                    <td className="py-2.5 px-4 text-right tabular-nums text-slate-900">
+                      {row.max} {row.unit}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div className="lg:col-span-5 rounded-xl bg-slate-50 border border-slate-200 p-4 sm:p-5 space-y-3 text-xs text-slate-600 leading-relaxed">
+          <div className="font-bold text-slate-950 flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 text-emerald-700 shrink-0" />
+            <span>Degraded-Mode &amp; Physical Hardware Scope</span>
+          </div>
+          <p>
+            <strong className="text-slate-950">microSD &amp; Hotspot Exercise:</strong> Operator-performed microSD removal/reinsertion asserted{' '}
+            <code className="font-mono text-[11px] text-slate-900">system_degraded</code> across{' '}
+            <strong className="text-slate-950">{ENDURANCE_BENCHMARK.degradedRecords.toLocaleString()}</strong> rows while all 4 gas/climate validity flags and both controller online flags stayed true (<code className="font-mono text-[11px]">system_fault = false</code>). Separate mobile hotspot off/on cycling was also exercised while powered; because the CSV omits dedicated SD/Wi-Fi state timestamps, no exact reconnect duration is claimed.
+          </p>
+          <p>
+            <strong className="text-slate-950">Portable Build &amp; Power Disclosure:</strong>{' '}
+            {ENDURANCE_BENCHMARK.enclosureSummary} Because the CSV does not log battery voltage or state-of-charge, no certified battery capacity or full-discharge runtime is claimed yet.
+          </p>
+        </div>
+      </div>
+
+      {/* Filter Controls for Verification Matrix */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
+        <div className="flex flex-wrap items-center gap-1 p-1 bg-slate-100 rounded-lg border border-slate-200 self-start">
+          {[
+            { id: 'all' as MatrixFilter, label: `All Protocols (${VALIDATION_PROTOCOLS.length})` },
+            { id: 'verified' as MatrixFilter, label: `Verified #${ENDURANCE_BENCHMARK.sessionId} (${verifiedCount})` },
+            { id: 'milestone' as MatrixFilter, label: `Next Milestones (${milestoneCount})` },
+          ].map((btn) => (
             <button
-              key={cat}
+              key={btn.id}
               type="button"
-              onClick={() => setFilter(cat)}
+              onClick={() => setFilter(btn.id)}
               className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
-                filter === cat ? 'bg-white text-slate-950 shadow-xs' : 'text-slate-600 hover:text-slate-950'
+                filter === btn.id ? 'bg-white text-slate-950 shadow-xs' : 'text-slate-600 hover:text-slate-950'
               }`}
             >
-              {cat === 'all' ? 'All (10)' : cat}
+              {btn.label}
             </button>
           ))}
         </div>
+
+        <span className="text-[11px] font-mono text-slate-500">
+          {verifiedCount} verified in Session #{ENDURANCE_BENCHMARK.sessionId} · {milestoneCount} next validation milestones
+        </span>
       </div>
 
       {/* Validation Matrix Table */}
@@ -155,63 +279,48 @@ export const ValidationReadinessSection: React.FC = () => {
             <tr>
               <th className="py-3 px-4 font-semibold">ID</th>
               <th className="py-3 px-4 font-semibold">Test Protocol</th>
-              <th className="py-3 px-4 font-semibold">Apparatus / Condition</th>
-              <th className="py-3 px-4 font-semibold">Pass / Acceptance Target</th>
-              <th className="py-3 px-4 font-semibold">Bench Status</th>
+              <th className="py-3 px-4 font-semibold">Apparatus / Evidence Basis</th>
+              <th className="py-3 px-4 font-semibold">Observed Result / Target</th>
+              <th className="py-3 px-4 font-semibold">Status</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-200">
-            {items.map((item) => (
-              <tr key={item.id} className="hover:bg-slate-50/80 transition-colors">
-                <td className="py-3 px-4 font-mono font-bold text-slate-950 whitespace-nowrap">{item.id}</td>
-                <td className="py-3 px-4">
-                  <div className="font-semibold text-slate-950">{item.title}</div>
-                  <div className="text-[11px] font-mono text-slate-500">{item.category}</div>
-                </td>
-                <td className="py-3 px-4 text-slate-600">{item.apparatus}</td>
-                <td className="py-3 px-4 text-slate-900">{item.acceptanceTarget}</td>
-                <td className="py-3 px-4 whitespace-nowrap">
-                  <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold text-amber-700">
-                    <span aria-hidden="true">○</span>
-                    {item.status}
-                  </span>
-                </td>
-              </tr>
-            ))}
+            {items.map((item) => {
+              const isVerified = item.status === 'Verified (#755674794)';
+              return (
+                <tr key={item.id} className="hover:bg-slate-50/80 transition-colors">
+                  <td className="py-3 px-4 font-mono font-bold text-slate-950 whitespace-nowrap">{item.id}</td>
+                  <td className="py-3 px-4">
+                    <div className="font-semibold text-slate-950">{item.title}</div>
+                    <div className="text-[11px] font-mono text-slate-500">{item.category}</div>
+                  </td>
+                  <td className="py-3 px-4 text-slate-600">{item.apparatus}</td>
+                  <td className="py-3 px-4 text-slate-900">{item.acceptanceTarget}</td>
+                  <td className="py-3 px-4 whitespace-nowrap">
+                    {isVerified ? (
+                      <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold text-emerald-700">
+                        <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                        <span>{item.status}</span>
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold text-amber-700">
+                        <span aria-hidden="true">○</span>
+                        <span>{item.status}</span>
+                      </span>
+                    )}
+                  </td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
-      </div>
-
-      {/* Physical Evidence Package Checklist */}
-      <div className="rounded-xl bg-slate-50 border border-slate-200 p-5 space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div className="flex items-center gap-2 text-xs font-mono font-bold text-slate-950">
-            <Camera className="w-4 h-4 text-emerald-700" />
-            <span>Physical Prototype Media Evidence Checklist</span>
-          </div>
-          <span className="text-[11px] font-mono font-semibold text-amber-700 self-start sm:self-auto">
-            0 / 10 Bench Runs Completed · 3 Media Artifacts Pending
-          </span>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {MEDIA_CHECKLIST.map((m) => (
-            <div key={m.title} className="bg-white rounded-lg p-4 border border-slate-200 space-y-1.5">
-              <div className="text-xs font-bold text-slate-950 flex items-center gap-1.5">
-                <CheckCircle2 className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                <span>{m.title}</span>
-              </div>
-              <p className="text-[11px] text-slate-600 leading-relaxed">{m.detail}</p>
-            </div>
-          ))}
-        </div>
       </div>
 
       {/* Integrity Notice */}
       <div className="flex items-start gap-2.5 text-[11px] font-mono text-slate-500">
         <FileCode2 className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
         <span>
-          Zero simulated metrics are presented as bench results. Once physical lab logs and photos are captured, attach calibrated CSV artifacts directly to these protocol IDs.
+          Scope &amp; Reproducibility: Statistics isolate Session #{ENDURANCE_BENCHMARK.sessionId} from {ENDURANCE_BENCHMARK.sourceExport} ({ENDURANCE_BENCHMARK.schemaColumns} columns). Certified gas-concentration claims, controlled alarm activation latency, and full-discharge battery metrics await dedicated chamber and voltage instrumentation.
         </span>
       </div>
     </div>

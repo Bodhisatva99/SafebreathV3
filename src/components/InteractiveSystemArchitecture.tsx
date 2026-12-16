@@ -47,14 +47,14 @@ export const InteractiveSystemArchitecture: React.FC = () => {
     {
       id: 'nano',
       number: '03',
-      name: 'Arduino Nano Sensor Node',
-      subtitle: '16-Sample ADC Averaging & DHT22',
-      desc: 'Executes 16-sample ADC averaging on A0 (MQ-135) & A1 (MQ-6) and reads DHT22 on D2, streaming over crossed 115200 UART (D1 TX -> ESP32 GPIO 3 RX; D0 RX <- GPIO 1 TX).',
+      name: 'Arduino Nano (nano_node)',
+      subtitle: 'Sensor Acquisition Node (5V ATmega328P)',
+      desc: 'Acquires MQ-135 (A0), MQ-6 (A1), and DHT22 (D2); leaves A2–A5 floating solely to seed firmware RNG; streams over 115200 UART (D1 TX -> 5V/3.3V divider -> GPIO 3 RX0; D0 RX <- GPIO 1 TX0).',
       metrics: [
-        'ATmega328P 16 MHz Sensor Node',
-        '16-Sample ADC Averaging',
-        'MQ-135 (A0), MQ-6 (A1), DHT22 (D2)',
-        '115200 Baud -> ESP32 UART0 (1/3)',
+        'ATmega328P 5V Sensor Node',
+        'A0 (MQ-135) · A1 (MQ-6) · D2 (DHT22)',
+        'A2–A5 Floating (RNG Entropy Seed)',
+        '115200 Serial -> dev_master UART0',
       ],
       icon: <Cpu className="w-4 h-4 text-slate-800" />,
       delayMs: '500 ms Frame Cycle',
@@ -62,14 +62,14 @@ export const InteractiveSystemArchitecture: React.FC = () => {
     {
       id: 'esp32',
       number: '04',
-      name: 'ESP32 DevKit Main Controller',
-      subtitle: 'UART0/1/2 Fusion · ST7789 · 5x TTP223',
-      desc: 'Fuses Nano UART0 (GPIO 3/1) + ZE07 UART2 (GPIO 16/17), drives ST7789 240x240 TFT (18/19/14/21, CS -1), scans 5x TTP223 active-HIGH buttons (25/26/27/32/33), triggers GPIO 13 buzzer, and relays via UART1 (22/23).',
+      name: 'ESP32 DevKit (dev_master)',
+      subtitle: 'Local Processing, ST7789, Touch & Buzzer',
+      desc: 'Fuses nano_node UART0 (3/1) + ZE07 UART2 (16/17), evaluates channel validity and warning states locally, drives ST7789 SPI (18/19/14/21, CS -1, BLK 3.3V), 5x TTP223 (25–33), and GPIO 13 buzzer.',
       metrics: [
-        '3x UARTs: 1/3 (Nano), 22/23 (CAM), 16/17 (CO)',
-        'ST7789 SPI: SCK18 MOSI19 DC14 RST21',
-        '5x TTP223: 25, 26, 27, 32, 33',
-        'Offline Buzzer Alarm on GPIO 13',
+        'UART0 (1/3), UART1 (22/23), UART2 (16/17)',
+        'ST7789 SPI: SCK18 SDA19 DC14 RES21',
+        '5x TTP223: 25, 26, 27, 32, 33 (Int. PD)',
+        'GPIO 13 Local Buzzer (Offline)',
       ],
       icon: <ShieldCheck className="w-4 h-4 text-emerald-700" />,
       delayMs: '< 10 ms Design Target',
@@ -77,29 +77,29 @@ export const InteractiveSystemArchitecture: React.FC = () => {
     {
       id: 'gateway',
       number: '05',
-      name: 'ESP32-CAM Gateway',
-      subtitle: '1-Bit SD_MMC & Cloud Gateway (No esp_camera)',
-      desc: 'Receives UART telemetry on GPIO 3 (RX) / GPIO 1 (TX) @ 115200 baud, initializes MicroSD in 1-bit mode (CLK 14, CMD 15, DATA0 2), and handles Supabase cloud sync without esp_camera.',
+      name: 'ESP32-CAM (cam_gateway)',
+      subtitle: 'Wi-Fi Cloud & 1-Bit SD_MMC Gateway',
+      desc: 'Receives UART1 on U0R (GPIO 3) / U0T (GPIO 1) @ 115200, writes local 1-bit SD_MMC records (14/15/2) while keeping Flash LED GPIO 4 forced OFF, and never initializes the camera sensor.',
       metrics: [
-        'Crossed UART (1 TX / 3 RX @ 115200)',
-        '1-Bit SD_MMC (CLK 14, CMD 15, D0 2)',
-        'esp_camera Not Initialized in F3.0',
-        '802.11 b/g/n Wi-Fi Cloud Sync',
+        'U0T GPIO1 / U0R GPIO3 (@ 115200 USB-UART)',
+        '1-Bit SD_MMC: CLK 14, CMD 15, D0 2',
+        'GPIO 4 Flash LED Forced OFF',
+        'OV2640 Camera Never Initialized',
       ],
       icon: <HardDrive className="w-4 h-4 text-slate-700" />,
-      delayMs: 'Periodic Cloud Sync',
+      delayMs: '5.55 s Median Export',
     },
     {
       id: 'supabase',
       number: '06',
       name: 'Supabase Cloud Persistence',
-      subtitle: 'PostgreSQL Telemetry Ledger',
-      desc: 'Persists sensor readings, sequence IDs, controller health flags (co_valid, voc_valid, lpg_valid, dht_valid, nano_online, ze07_online), and alarm states.',
+      subtitle: '33-Column Structured Telemetry Ledger',
+      desc: 'Stores structured gas readings, sensor validity flags (co_valid..dht_valid), nano_online/ze07_online, system_degraded, thermal_latched, and event-loss counters (6,364 rows / 41 sessions exported).',
       metrics: [
-        'PostgreSQL Ledger Storage',
+        '6,364 Records · 41 Sessions Exported',
+        '33-Column Structured Schema',
         'Realtime WebSocket Broadcast',
-        'Audit History & CSV Export',
-        'Read-Only Public Dashboard View',
+        'Read-Only Public Dashboard & CSV',
       ],
       icon: <Database className="w-4 h-4 text-slate-700" />,
       delayMs: 'Realtime WebSocket / Poll',
@@ -126,7 +126,7 @@ export const InteractiveSystemArchitecture: React.FC = () => {
   return (
     <div className="space-y-5">
       {/* Top 7-Stage Pipeline Ribbon */}
-      <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 overflow-x-auto">
+      <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 overflow-x-auto">
         <div className="flex items-center min-w-[680px] justify-between">
           {layers.map((layer, idx) => {
             const isSelected = activeLayer === idx;
@@ -164,7 +164,7 @@ export const InteractiveSystemArchitecture: React.FC = () => {
       </div>
 
       {/* Stage Details */}
-      <div className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-[0_1px_3px_rgba(15,23,42,0.04)] grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <div className="bg-white rounded-xl border border-slate-200 p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         <div className="lg:col-span-7 space-y-4">
           <div className="flex flex-wrap items-center gap-3 text-xs font-mono">
             <span className="font-bold text-emerald-700 uppercase tracking-wider">
@@ -197,8 +197,8 @@ export const InteractiveSystemArchitecture: React.FC = () => {
 
         <div className="lg:col-span-5 bg-slate-50 rounded-xl border border-slate-200 p-5 space-y-4 text-xs font-mono">
           <div className="flex items-center justify-between pb-2.5 border-b border-slate-200 text-slate-500">
-            <span className="font-bold text-slate-950">STAGE TIMING &amp; BOUNDARY</span>
-            <span className="text-emerald-700 font-semibold">FIRMWARE F3.0</span>
+            <span className="font-bold text-slate-950">Stage Timing &amp; Boundary</span>
+            <span className="text-emerald-700 font-semibold">f3.0rev4.0</span>
           </div>
 
           <div className="space-y-2.5 text-slate-600">

@@ -319,10 +319,10 @@ export const PrecisionHardwareSimulator: React.FC = () => {
     }
   };
 
-  const ipsPageLabels = ['PG 1/3 · LIVE GAS', 'PG 2/3 · DHT22 ENV', 'PG 3/3 · F3.0 PINOUT'] as const;
+  const ipsPageLabels = ['PG 1/3 · LIVE GAS', 'PG 2/3 · DHT22 ENV', 'PG 3/3 · f3.0rev4.0'] as const;
 
   return (
-    <div className="bg-slate-50 text-slate-950 rounded-2xl border border-slate-200 p-5 sm:p-7 space-y-6">
+    <div className="bg-slate-50 text-slate-950 rounded-xl border border-slate-200 p-5 sm:p-7 space-y-6">
       {/* Control Header with Explicit Simulation Mode Clarity */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-slate-200">
         <div>
@@ -578,7 +578,7 @@ export const PrecisionHardwareSimulator: React.FC = () => {
             {/* Simulated ST7789 RGB565 IPS Canvas */}
             <div className="bg-[#090d14] rounded-xl p-4 font-mono text-xs text-slate-100 min-h-[205px] flex flex-col justify-between border border-slate-800 shadow-inner">
               <div className="flex items-center justify-between border-b border-white/10 pb-1.5 text-[11px]">
-                <span className="font-bold tracking-wider text-emerald-400">SAFEBREATH F3.0</span>
+                <span className="font-bold tracking-wider text-emerald-400">SAFEBREATH f3.0rev4.0</span>
                 <div className="flex items-center gap-1.5">
                   {sirenMuted && (
                     <span className="text-[9px] font-bold bg-amber-500/20 text-amber-300 border border-amber-400/40 px-1.5 py-0.2 rounded">
@@ -714,7 +714,7 @@ export const PrecisionHardwareSimulator: React.FC = () => {
               </div>
             </div>
 
-            {/* Interactive 5x TTP223 Capacitive Touch Keypad (F3.0 Active-HIGH w/ Internal Pulldowns) */}
+            {/* Interactive 5x TTP223 Capacitive Touch Keypad (f3.0rev4.0 Active-HIGH w/ Internal Pulldowns) */}
             <div className="pt-1 space-y-2">
               <div className="flex items-center justify-between text-[11px] font-mono text-slate-500">
                 <span className="flex items-center gap-1.5 font-semibold text-slate-950">

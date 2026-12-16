@@ -12,7 +12,7 @@ interface FooterProps {
 export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
   const release = useLatestRelease();
   return (
-    <footer className="border-t border-slate-800 bg-slate-950 text-slate-300 text-xs py-16 px-4 sm:px-6 lg:px-8">
+    <footer className="border-t border-slate-800 bg-[#0B0F14] text-slate-300 text-xs py-16 px-4 sm:px-6 lg:px-8">
       <div className="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 mb-12">
         <div className="space-y-4 sm:col-span-2 lg:col-span-1">
           <button
@@ -24,7 +24,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
             <SafeBreathLogo width={160} variant="dark" className="w-[152px] h-auto" />
           </button>
           <p className="text-slate-400 text-xs leading-relaxed">
-            Connected multi-gas safety and atmospheric telemetry uniting factory-calibrated electrochemical CO sensing, baseline-normalized gas indicators, autonomous local alarms, offline MicroSD archiving, and real-time cloud observability.
+            Portable multi-gas atmospheric monitor uniting electrochemical CO sensing (ZE07-CO), broad-response VOC and LPG indicators (MQ-135, MQ-6), DHT22 climate compensation, 1-bit SD_MMC logging, and cloud observability across <code className="font-mono text-[11px] text-slate-300">nano_node</code>, <code className="font-mono text-[11px] text-slate-300">dev_master</code>, and <code className="font-mono text-[11px] text-slate-300">cam_gateway</code>.
           </p>
           <div className="pt-1">
             <DownloadAppButton variant="footer" />
@@ -104,13 +104,19 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
             </li>
             <li>
               <button type="button" onClick={() => onNavigate('technology')} className="hover:text-white transition-colors cursor-pointer text-left">
-                F3.0 CAD Schematic &amp; Pinout
+                f3.0rev4.0 CAD Schematic &amp; Pinout
               </button>
             </li>
             <li>
-              <button type="button" onClick={() => onNavigate('data')} className="hover:text-white transition-colors cursor-pointer text-left">
-                Historical Sensor Logs
-              </button>
+              <a
+                href="/assets/aistudio/Firmware_pinout_diagram_-_Claude_8db8a4d2.pdf"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-white inline-flex items-center gap-1 transition-colors"
+              >
+                <span>Wiring Pinout Diagram (PDF)</span>
+                <ArrowUpRight className="w-3 h-3" />
+              </a>
             </li>
             <li>
               <a
@@ -130,14 +136,14 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
       <div className="max-w-7xl mx-auto pt-8 border-t border-slate-800 space-y-3 text-[11px] text-slate-400">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
           <div>
-            Copyright © {new Date().getFullYear()} SafeBreath Atmospheric Safety Systems · Firmware F3.0.
+            Copyright © {new Date().getFullYear()} SafeBreath V3 · Firmware f3.0rev4.0.
           </div>
           <div className="font-mono text-slate-400">
-            CO · VOC Ind. · LPG · DHT22 · 1.3&quot; ST7789 · 5x TTP223
+            nano_node · dev_master · cam_gateway · 1S4P IP5310
           </div>
         </div>
         <p className="text-[10.5px] leading-relaxed text-slate-500">
-          Operational Notice: SafeBreath V3 is an early-warning environmental telemetry unit. Always follow emergency ventilation and gas shutoff procedures when hazardous concentrations are detected, and verify periodic sensor calibration against manufacturer specifications.
+          Field Instrument Notice: SafeBreath V3 is an integrated multi-channel gas monitoring system. Device-reported gas values reflect onboard firmware calculations pending accredited reference-gas chamber certification; always follow standard industrial ventilation and emergency gas shutoff procedures.
         </p>
       </div>
     </footer>

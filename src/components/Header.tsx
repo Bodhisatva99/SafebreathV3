@@ -35,22 +35,20 @@ export const Header: React.FC<HeaderProps> = ({ currentSection, onNavigate }) =>
   };
 
   return (
-    <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-xl border-b border-slate-200 text-slate-950">
+    <header className="sticky top-0 z-50 bg-[#0B0F14]/95 backdrop-blur-xl border-b border-slate-800/80 text-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-8">
-        {/* Zone 1: Brand Identity */}
         <div className="flex items-center shrink-0">
           <button
             type="button"
             onClick={() => handleNavClick('product')}
-            className="text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600/40 rounded-md py-1 transition-opacity hover:opacity-80 cursor-pointer whitespace-nowrap shrink-0"
+            className="text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 rounded-md py-1 transition-opacity hover:opacity-85 cursor-pointer whitespace-nowrap shrink-0"
             aria-label="SafeBreath Home"
           >
-            <SafeBreathLogo variant="light" showSubtitle={false} className="w-[144px] sm:w-[152px] h-auto" />
+            <SafeBreathLogo variant="dark" showSubtitle={false} className="w-[144px] sm:w-[152px] h-auto" />
           </button>
         </div>
 
-        {/* Zone 2: Clean single-line navigation links */}
-        <nav aria-label="Primary navigation" className="hidden lg:flex items-center gap-8 h-16 text-[13px] font-medium text-slate-600">
+        <nav aria-label="Primary navigation" className="hidden lg:flex items-center gap-8 h-16 text-[13px] font-medium text-slate-400">
           {primaryNav.map((link) => {
             const isActive = currentSection === link.id;
             return (
@@ -59,27 +57,26 @@ export const Header: React.FC<HeaderProps> = ({ currentSection, onNavigate }) =>
                 key={link.id}
                 onClick={() => handleNavClick(link.id)}
                 aria-current={isActive ? 'location' : undefined}
-                className={`h-full px-1 inline-flex items-center focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600/40 whitespace-nowrap shrink-0 transition-colors relative hover:text-slate-950 cursor-pointer ${
-                  isActive ? 'text-slate-950 font-semibold' : 'text-slate-600'
+                className={`h-full px-1 inline-flex items-center focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 whitespace-nowrap shrink-0 transition-colors relative hover:text-white cursor-pointer ${
+                  isActive ? 'text-white font-semibold' : 'text-slate-400'
                 }`}
               >
                 <span>{link.label}</span>
                 {isActive && (
-                  <span aria-hidden="true" className="absolute bottom-0 left-0 right-0 h-[2px] bg-emerald-700" />
+                  <span aria-hidden="true" className="absolute bottom-0 left-0 right-0 h-[2px] bg-emerald-500" />
                 )}
               </button>
             );
           })}
         </nav>
 
-        {/* Zone 3: Single primary CTA + Mobile Drawer Toggle */}
         <div className="flex items-center gap-3 shrink-0">
           <DownloadAppButton variant="header" />
 
           <button
             type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="lg:hidden p-2 rounded-lg text-slate-950 hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600/40 min-h-[44px] min-w-[44px] flex items-center justify-center transition-colors cursor-pointer"
+            className="lg:hidden p-2 rounded-lg text-slate-200 hover:bg-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 min-h-[44px] min-w-[44px] flex items-center justify-center transition-colors cursor-pointer"
             aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={mobileMenuOpen}
           >
@@ -88,26 +85,25 @@ export const Header: React.FC<HeaderProps> = ({ currentSection, onNavigate }) =>
         </div>
       </div>
 
-      {/* Mobile & Tablet Navigation Drawer */}
       {mobileMenuOpen && (
         <>
           <div
             aria-hidden="true"
             onClick={() => setMobileMenuOpen(false)}
-            className="lg:hidden fixed inset-0 top-16 bg-slate-950/20 backdrop-blur-[1px] z-40"
+            className="lg:hidden fixed inset-0 top-16 bg-slate-950/60 backdrop-blur-[1px] z-40"
           />
-          <div className="lg:hidden relative z-50 bg-white border-b border-slate-200 px-4 pt-3 pb-6 space-y-1.5 shadow-xl">
+          <div className="lg:hidden relative z-50 bg-[#0F151E] border-b border-slate-800 px-4 pt-3 pb-6 space-y-1.5 shadow-2xl">
             <button
               type="button"
               onClick={() => handleNavClick('product')}
               className={`w-full text-left px-4 py-3 rounded-lg text-sm font-medium transition-colors min-h-[44px] flex items-center justify-between cursor-pointer ${
                 currentSection === 'product'
-                  ? 'bg-slate-100 text-slate-950 font-semibold'
-                  : 'text-slate-600 hover:bg-slate-50'
+                  ? 'bg-slate-800 text-white font-semibold'
+                  : 'text-slate-300 hover:bg-slate-800/60'
               }`}
             >
               <span>Overview</span>
-              <span className="text-xs text-slate-400">Top</span>
+              <span className="text-xs text-slate-500">Top</span>
             </button>
 
             {primaryNav.map((link) => (
@@ -117,24 +113,24 @@ export const Header: React.FC<HeaderProps> = ({ currentSection, onNavigate }) =>
                 onClick={() => handleNavClick(link.id)}
                 className={`w-full text-left px-4 py-3 rounded-lg text-sm font-medium transition-colors min-h-[44px] flex items-center justify-between cursor-pointer ${
                   currentSection === link.id
-                    ? 'bg-slate-100 text-slate-950 font-semibold'
-                    : 'text-slate-600 hover:bg-slate-50'
+                    ? 'bg-slate-800 text-white font-semibold'
+                    : 'text-slate-300 hover:bg-slate-800/60'
                 }`}
               >
                 <span>{link.label}</span>
-                <span className="text-xs text-slate-400">Section</span>
+                <span className="text-xs text-slate-500">Section</span>
               </button>
             ))}
 
-            <div className="pt-3 space-y-2.5 border-t border-slate-200">
+            <div className="pt-3 space-y-2.5 border-t border-slate-800">
               <DownloadAppButton variant="mobile-nav" />
 
               <button
                 type="button"
                 onClick={() => handleNavClick('simulator')}
-                className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-lg bg-slate-100 text-slate-950 font-semibold text-sm hover:bg-slate-200 transition-colors min-h-[44px] cursor-pointer"
+                className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-lg bg-slate-800 text-white font-semibold text-sm hover:bg-slate-700 transition-colors min-h-[44px] cursor-pointer"
               >
-                <Play className="w-3.5 h-3.5 fill-current text-emerald-700 shrink-0" />
+                <Play className="w-3.5 h-3.5 fill-current text-emerald-400 shrink-0" />
                 <span>Open Logic Simulator</span>
               </button>
             </div>

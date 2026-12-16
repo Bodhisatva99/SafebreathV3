@@ -371,7 +371,7 @@ export const LiveTelemetryExperience: React.FC<LiveTelemetryExperienceProps> = (
       : '▲';
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-7 space-y-5">
+    <div className="bg-white rounded-xl border border-slate-200 p-5 sm:p-7 space-y-5">
       {/* Live Cloud Stream & Fail-Safe Status Ribbon */}
       <div
         aria-live="polite"
@@ -775,7 +775,7 @@ export const LiveTelemetryExperience: React.FC<LiveTelemetryExperienceProps> = (
             Last DB Fetch: <strong className="text-slate-900">{formattedLastFetch}</strong>
           </span>
           <span>
-            Firmware: <strong className="text-slate-900">{currentLog?.firmware_rev || 'F3.0 (16x ADC)'}</strong>
+            Firmware: <strong className="text-slate-900">{currentLog?.firmware_rev || 'f3.0rev4.0 (16x ADC)'}</strong>
           </span>
         </div>
       </div>

@@ -376,7 +376,7 @@ export const DataHistorySection: React.FC = () => {
     : null;
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-7 space-y-5">
+    <div className="bg-white rounded-xl border border-slate-200 p-5 sm:p-7 space-y-5">
       {/* Toolbar */}
       <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 pb-4 border-b border-slate-200">
         <div className="text-xs font-mono text-slate-600 space-y-1">

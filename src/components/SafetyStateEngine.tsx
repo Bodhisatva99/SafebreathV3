@@ -144,7 +144,7 @@ export const SafetyStateEngine: React.FC = () => {
   const yCurrent = latchedState === 'DANGER' ? yDanger : latchedState === 'WARNING' ? yWarn : ySafe;
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-200 shadow-[0_1px_3px_rgba(15,23,42,0.04)] p-6 sm:p-8 space-y-7">
+    <div className="bg-white rounded-xl border border-slate-200 p-6 sm:p-8 space-y-7">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-200">
         <div>
           <span className="text-xs font-mono text-emerald-700 font-semibold block">

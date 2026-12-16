@@ -53,7 +53,7 @@ export const TechnicalSpecsSection: React.FC = () => {
     };
     if (
       triggerTextDownload(
-        'safebreath-v3-f3.0-engineering-package.json',
+        'safebreath-v3-f3.0rev4.0-engineering-package.json',
         JSON.stringify(doc, null, 2),
         'application/json'
       )
@@ -64,16 +64,16 @@ export const TechnicalSpecsSection: React.FC = () => {
   };
 
   return (
-    <div id="pinout" className="scroll-mt-20 bg-white rounded-2xl border border-slate-200 shadow-[0_1px_3px_rgba(15,23,42,0.04)] p-6 sm:p-8 space-y-8">
+    <div id="pinout" className="scroll-mt-20 bg-white rounded-xl border border-slate-200 p-6 sm:p-8 space-y-8">
       {/* Header + Document Package Download + Segmented Tabs */}
       <div className="space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
           <div>
             <div className="text-xs font-mono font-semibold text-emerald-700">
-              Engineering Document &amp; Spec Center · Firmware F3.0
+              Engineering Document &amp; Spec Center · Firmware f3.0rev4.0
             </div>
             <h3 className="text-2xl font-bold tracking-tight text-slate-950 mt-1">
-              F3.0 GPIO Pinout Matrix, Datasheet Spec Sheet &amp; INR Economics
+              f3.0rev4.0 GPIO Pinout Matrix, Datasheet Spec Sheet &amp; Reference BOM
             </h3>
           </div>
 
@@ -87,7 +87,7 @@ export const TechnicalSpecsSection: React.FC = () => {
             ) : (
               <Download className="w-3.5 h-3.5" />
             )}
-            <span>{exportedPkg ? 'Spec Package Exported' : 'Export F3.0 Spec Package (JSON)'}</span>
+            <span>{exportedPkg ? 'Spec Package Exported' : 'Export f3.0rev4.0 Spec Package (JSON)'}</span>
           </button>
         </div>
 
@@ -149,16 +149,16 @@ export const TechnicalSpecsSection: React.FC = () => {
         </div>
       </div>
 
-      {/* Tab 0: Complete GPIO Pinout Reference (Firmware F3.0) */}
+      {/* Tab 0: Complete GPIO Pinout Reference (Firmware f3.0rev4.0) */}
       {activeTab === 'pinout' && (
         <div className="space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-1 p-1 bg-slate-100 rounded-lg border border-slate-200 self-start">
               {[
                 { id: 'all' as BoardFilter, label: `All Boards (${HARDWARE_PINS.length})` },
-                { id: 'esp32' as BoardFilter, label: 'ESP32 DevKit (11)' },
-                { id: 'nano' as BoardFilter, label: 'Arduino Nano (5)' },
-                { id: 'cam' as BoardFilter, label: 'ESP32-CAM Gateway (4)' },
+                { id: 'esp32' as BoardFilter, label: `dev_master (${HARDWARE_PINS.filter((r) => r.board.includes('DevKit')).length})` },
+                { id: 'nano' as BoardFilter, label: `nano_node (${HARDWARE_PINS.filter((r) => r.board.includes('Nano')).length})` },
+                { id: 'cam' as BoardFilter, label: `cam_gateway (${HARDWARE_PINS.filter((r) => r.board.includes('ESP32-CAM')).length})` },
               ].map((b) => (
                 <button
                   key={b.id}
@@ -176,7 +176,7 @@ export const TechnicalSpecsSection: React.FC = () => {
             </div>
 
             <span className="text-xs font-mono text-emerald-700 font-semibold">
-              Extracted from F3.0 Firmware Source
+              Extracted from Firmware f3.0rev4.0 Source
             </span>
           </div>
 
@@ -255,7 +255,7 @@ export const TechnicalSpecsSection: React.FC = () => {
                   <td className="py-3 px-4 font-bold">Aosong DHT22 (AM2302)</td>
                   <td className="py-3 px-4">-40 to +80 °C (±0.5 °C) · 0–100 % RH (±2 %)</td>
                   <td className="py-3 px-4">&lt; 2 s power stabilization</td>
-                  <td className="py-3 px-4">Single-wire frame on Nano D2 (F3.0 upgrade)</td>
+                  <td className="py-3 px-4">Single-wire frame on Nano D2 (f3.0rev4.0)</td>
                   <td className="py-3 px-4 font-sans text-slate-600">Upgraded from DHT11; ambient indicator only, not a fire detector</td>
                 </tr>
                 <tr>
@@ -263,7 +263,7 @@ export const TechnicalSpecsSection: React.FC = () => {
                   <td className="py-3 px-4">240x240 GMT130-v1.0 SPI + 5x Active-HIGH Keys (Int. Pulldown)</td>
                   <td className="py-3 px-4">&lt; 0.5 s capacitive auto-cal</td>
                   <td className="py-3 px-4">SPI (18/19/14/21, CS -1) · Touch (25/26/27/32/33)</td>
-                  <td className="py-3 px-4 font-sans text-slate-600">F3.0 upgrade from SSD1306 OLED &amp; 2 touch inputs; BLK @ 3.3V</td>
+                  <td className="py-3 px-4 font-sans text-slate-600">f3.0rev4.0 upgrade from SSD1306 OLED &amp; 2 touch inputs; BLK @ 3.3V</td>
                 </tr>
                 <tr>
                   <td className="py-3 px-4 font-bold">TMB12A05 Buzzer</td>
@@ -276,8 +276,8 @@ export const TechnicalSpecsSection: React.FC = () => {
                   <td className="py-3 px-4 font-bold">ESP32-CAM MicroSD</td>
                   <td className="py-3 px-4">1-Bit SD_MMC (CLK 14, CMD 15, DATA0 2)</td>
                   <td className="py-3 px-4">Mount on boot</td>
-                  <td className="py-3 px-4">115200 baud UART (GPIO 1/3) &harr; Master (GPIO 23/22)</td>
-                  <td className="py-3 px-4 font-sans text-slate-600">OV2640 esp_camera uninitialized; gateway + SD logging only</td>
+                  <td className="py-3 px-4">115200 baud UART (U0T 1 / U0R 3) &harr; dev_master (23/22)</td>
+                  <td className="py-3 px-4 font-sans text-slate-600">OV2640 never initialized; GPIO 4 flash LED forced OFF</td>
                 </tr>
               </tbody>
             </table>
@@ -496,77 +496,77 @@ export const TechnicalSpecsSection: React.FC = () => {
         </div>
       )}
 
-      {/* Tab 3: Controllers with Explicit F3.0 GPIO Pin Mappings */}
+      {/* Tab 3: Controllers with Explicit f3.0rev4.0 GPIO Pin Mappings */}
       {activeTab === 'controllers' && (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
           <div className="p-6 rounded-xl bg-slate-50 border border-slate-200 space-y-4">
             <div>
-              <span className="text-xs font-mono text-emerald-700 font-semibold">Node 01 · Sensor Node</span>
-              <h4 className="text-lg font-bold text-slate-950 mt-0.5">Arduino Nano V3</h4>
+              <span className="text-xs font-mono text-emerald-700 font-semibold">Node 01 · nano_node</span>
+              <h4 className="text-lg font-bold text-slate-950 mt-0.5">Arduino Nano (5V)</h4>
               <p className="text-xs text-slate-600 leading-relaxed mt-1.5">
-                Samples MQ-135 &amp; MQ-6 with 16-sample ADC averaging, decodes DHT22 on D2, and streams @ 115200 baud to ESP32 UART0.
+                Samples MQ-135 (A0), MQ-6 (A1), and DHT22 (D2); leaves A2–A5 floating for RNG seeding; streams @ 115200 baud to dev_master.
               </p>
             </div>
             <div className="space-y-1.5 pt-3 border-t border-slate-200 text-[11px] font-mono">
-              <div className="flex justify-between"><span className="text-slate-600">MQ-135 VOC (16x Avg)</span><strong className="text-slate-950">A0</strong></div>
-              <div className="flex justify-between"><span className="text-slate-600">MQ-6 LPG (16x Avg)</span><strong className="text-slate-950">A1</strong></div>
-              <div className="flex justify-between"><span className="text-slate-600">DHT22 Temp/RH</span><strong className="text-slate-950">D2</strong></div>
-              <div className="flex justify-between"><span className="text-slate-600">ESP32 UART (115200)</span><strong className="text-emerald-700">D0 (RX) / D1 (TX)</strong></div>
-              <div className="flex justify-between"><span className="text-slate-600">Power &amp; Reference</span><strong className="text-slate-950">5V / Common GND</strong></div>
+              <div className="flex justify-between"><span className="text-slate-600">MQ-135 Analog Out</span><strong className="text-slate-950">A0</strong></div>
+              <div className="flex justify-between"><span className="text-slate-600">MQ-6 Analog Out</span><strong className="text-slate-950">A1</strong></div>
+              <div className="flex justify-between"><span className="text-slate-600">DHT22 1-Wire Data</span><strong className="text-slate-950">D2</strong></div>
+              <div className="flex justify-between"><span className="text-slate-600">RNG Seed (Floating)</span><strong className="text-amber-700">A2–A5 (NC)</strong></div>
+              <div className="flex justify-between"><span className="text-slate-600">UART (115200 · 5V→3.3V)</span><strong className="text-emerald-700">D1 TX / D0 RX</strong></div>
             </div>
           </div>
 
           <div className="p-6 rounded-xl bg-slate-50 border border-slate-200 space-y-4">
             <div>
-              <span className="text-xs font-mono text-emerald-700 font-semibold">Node 02 · Main Controller</span>
-              <h4 className="text-lg font-bold text-slate-950 mt-0.5">ESP32 DevKit V1</h4>
+              <span className="text-xs font-mono text-emerald-700 font-semibold">Node 02 · dev_master</span>
+              <h4 className="text-lg font-bold text-slate-950 mt-0.5">ESP32 DevKit (3.3V)</h4>
               <p className="text-xs text-slate-600 leading-relaxed mt-1.5">
-                3 Hardware UARTs (Nano UART0, CAM UART1, ZE07 UART2), ST7789 240x240 TFT, 5x TTP223 touch keys, and buzzer GPIO 13.
+                3 Hardware UARTs (Nano UART0, CAM UART1, ZE07 UART2), ST7789 240×240 TFT, 5× TTP223 touch keys, and buzzer GPIO 13.
               </p>
             </div>
             <div className="space-y-1.5 pt-3 border-t border-slate-200 text-[11px] font-mono">
-              <div className="flex justify-between"><span className="text-slate-600">ST7789 (SCK/MOSI/DC/RST)</span><strong className="text-slate-950">18/19/14/21 (CS -1)</strong></div>
-              <div className="flex justify-between"><span className="text-slate-600">5x TTP223 (U/D/L/R/SEL)</span><strong className="text-slate-950">25,26,27,32,33</strong></div>
-              <div className="flex justify-between"><span className="text-slate-600">Buzzer Signal</span><strong className="text-slate-950">GPIO 13</strong></div>
-              <div className="flex justify-between"><span className="text-slate-600">Nano UART0 (USB Shared)</span><strong className="text-slate-950">GPIO 3 (RX) / 1 (TX)</strong></div>
-              <div className="flex justify-between"><span className="text-slate-600">CAM UART1 (115200)</span><strong className="text-slate-950">GPIO 23 (RX) / 22 (TX)</strong></div>
-              <div className="flex justify-between"><span className="text-slate-600">ZE07 UART2 (9600)</span><strong className="text-emerald-700">GPIO 16 (RX) / 17 (TX)</strong></div>
+              <div className="flex justify-between"><span className="text-slate-600">ST7789 (SCK/SDA/DC/RES)</span><strong className="text-slate-950">18/19/14/21 (CS -1)</strong></div>
+              <div className="flex justify-between"><span className="text-slate-600">5× TTP223 (U/D/L/R/SEL)</span><strong className="text-slate-950">25,26,27,32,33</strong></div>
+              <div className="flex justify-between"><span className="text-slate-600">Buzzer (High/Low)</span><strong className="text-slate-950">GPIO 13</strong></div>
+              <div className="flex justify-between"><span className="text-slate-600">Nano UART0 (USB Shared)</span><strong className="text-amber-700">RX0: 3 / TX0: 1</strong></div>
+              <div className="flex justify-between"><span className="text-slate-600">CAM UART1 (115200)</span><strong className="text-slate-950">RX1: 23 / TX1: 22</strong></div>
+              <div className="flex justify-between"><span className="text-slate-600">ZE07 UART2 (9600)</span><strong className="text-emerald-700">RX2: 16 / TX2: 17</strong></div>
             </div>
           </div>
 
           <div className="p-6 rounded-xl bg-slate-50 border border-slate-200 space-y-4">
             <div>
-              <span className="text-xs font-mono text-emerald-700 font-semibold">Node 03 · Gateway</span>
+              <span className="text-xs font-mono text-emerald-700 font-semibold">Node 03 · cam_gateway</span>
               <h4 className="text-lg font-bold text-slate-950 mt-0.5">ESP32-CAM Gateway</h4>
               <p className="text-xs text-slate-600 leading-relaxed mt-1.5">
-                Communication gateway, 1-bit MicroSD logger, and cloud/event handler. OV2640 camera is NOT initialized in F3.0 source.
+                Wi-Fi cloud sync and 1-bit SD_MMC logger. OV2640 camera is never initialized; GPIO 4 onboard flash LED stays forced OFF.
               </p>
             </div>
             <div className="space-y-1.5 pt-3 border-t border-slate-200 text-[11px] font-mono">
-              <div className="flex justify-between"><span className="text-slate-600">Master UART (115200)</span><strong className="text-slate-950">GPIO 1 (TX) / 3 (RX)</strong></div>
+              <div className="flex justify-between"><span className="text-slate-600">Master UART (USB Shared)</span><strong className="text-amber-700">U0T: 1 / U0R: 3</strong></div>
               <div className="flex justify-between"><span className="text-slate-600">MicroSD (1-Bit Mode)</span><strong className="text-slate-950">CLK14 CMD15 D0:2</strong></div>
-              <div className="flex justify-between"><span className="text-slate-600">Wi-Fi Radio</span><strong className="text-emerald-700">Internal RF</strong></div>
-              <div className="flex justify-between"><span className="text-slate-600">esp_camera (OV2640)</span><strong className="text-slate-500">Not Initialized (F3.0)</strong></div>
+              <div className="flex justify-between"><span className="text-slate-600">Flash LED</span><strong className="text-slate-950">GPIO 4 (Forced OFF)</strong></div>
+              <div className="flex justify-between"><span className="text-slate-600">OV2640 Camera</span><strong className="text-slate-500">Never Initialized</strong></div>
             </div>
           </div>
         </div>
       )}
 
-      {/* Tab 4: Crossed Serial & Packet Architecture (F3.0) */}
+      {/* Tab 4: Crossed Serial & Packet Architecture (f3.0rev4.0) */}
       {activeTab === 'packet' && (
         <div className="space-y-4">
           <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 leading-relaxed space-y-1.5">
             <div className="font-mono font-bold text-slate-950">
-              F3.0 Crossed Serial Routing &amp; Important UART0 Notice
+              f3.0rev4.0 Crossed Serial Routing &amp; Wiring Safety Checks
             </div>
             <p>
-              <strong className="text-slate-950">1. Nano &harr; Main ESP32 UART0 (115200 baud):</strong> Nano TX (D1 via voltage divider) &rarr; ESP32 GPIO 3 (RX); Nano RX (D0) &larr; ESP32 GPIO 1 (TX). Shares ESP32 USB programming/debug UART.
+              <strong className="text-slate-950">1. nano_node &harr; dev_master UART0 (115200 baud):</strong> Nano D1 (TX) &rarr; ESP32 GPIO 3 (RX0) via 5V&rarr;3.3V divider/level shifter; ESP32 GPIO 1 (TX0) &rarr; Nano D0 (RX). Runs on USB-UART pins — unplug wires to flash or monitor.
             </p>
             <p>
-              <strong className="text-slate-950">2. ZE07-CO &harr; Main ESP32 UART2 (9600 baud):</strong> ZE07 TX &rarr; ESP32 GPIO 16 (RX); ZE07 RX &larr; ESP32 GPIO 17 (TX).
+              <strong className="text-slate-950">2. ZE07-CO &harr; dev_master UART2 (9600 baud):</strong> ZE07 TX &rarr; ESP32 GPIO 16 (RX2); ZE07 RX &rarr; ESP32 GPIO 17 (TX2).
             </p>
             <p>
-              <strong className="text-slate-950">3. Main ESP32 UART1 &harr; ESP32-CAM (115200 baud):</strong> ESP32 GPIO 22 (TX) &rarr; CAM GPIO 3 (RX); ESP32 GPIO 23 (RX) &larr; CAM GPIO 1 (TX). Carries the fused packet structure below over common GND:
+              <strong className="text-slate-950">3. dev_master UART1 &harr; cam_gateway (115200 baud):</strong> ESP32 GPIO 22 (TX1) &rarr; CAM GPIO 3 (U0R); CAM GPIO 1 (U0T) &rarr; ESP32 GPIO 23 (RX1). Also runs on CAM USB-UART pins (unplug to flash/monitor); all 3 boards share common GND.
             </p>
           </div>
 
@@ -597,7 +597,7 @@ export const TechnicalSpecsSection: React.FC = () => {
         </div>
       )}
 
-      {/* Tab 5: Indian Competition Economics & BOM */}
+      {/* Tab 5: Reference Unit Cost Structure & BOM */}
       {activeTab === 'bom' && (
         <div className="space-y-6">
           {/* Complete Unit Economics Breakdown */}
@@ -611,11 +611,11 @@ export const TechnicalSpecsSection: React.FC = () => {
             </div>
 
             <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
-              <div className="text-[11px] font-mono text-slate-500">Enclosure, PSU &amp; Harness</div>
+              <div className="text-[11px] font-mono text-slate-500">Enclosure, Mesh &amp; 1S4P Power</div>
               <div className="text-2xl font-bold font-mono text-slate-950 tabular-nums mt-1">
                 ₹{ECONOMICS_SUMMARY.enclosureWiringPsuInr.toLocaleString('en-IN')}
               </div>
-              <div className="text-[11px] text-slate-500 mt-0.5">ABS case, PCB/wiring, 5V PSU</div>
+              <div className="text-[11px] text-slate-500 mt-0.5">PVC carbon-fibre case, mesh, 4×18650 + IP5310</div>
             </div>
 
             <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">

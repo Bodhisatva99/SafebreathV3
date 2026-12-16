@@ -6,6 +6,7 @@ import {
   ZoomIn,
   ZoomOut,
   RotateCcw,
+  FileText,
 } from 'lucide-react';
 
 type WireNet = 'all' | 'power' | 'uart' | 'spi' | 'analog' | 'digital';
@@ -48,71 +49,71 @@ export const CircuitDiagramViewer: React.FC = () => {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [isFullscreen]);
 
-  // Components based strictly on SafeBreath V3 Firmware F3.0 source pinout
+  // Components based strictly on SafeBreath V3 Firmware f3.0rev4.0 source pinout
   const components: CircuitComponent[] = [
     {
       id: 'esp32',
-      name: 'ESP32 DevKit (Main Controller)',
-      type: '3x Hardware UART · SPI TFT · 5x TTP223 Master',
+      name: 'ESP32 DevKit (dev_master)',
+      type: 'ESP32-WROOM-32 · UART0/1/2 · SPI TFT · 5x TTP223',
       voltage: '3.3V Logic / 5V VIN',
-      role: 'F3.0 Main controller: UART0 to Nano (GPIO 1 TX / 3 RX @ 115200, shares USB UART), UART1 to CAM (GPIO 22 TX / 23 RX @ 115200), UART2 to ZE07-CO (GPIO 16 RX / 17 TX @ 9600), ST7789 SPI (18/19/14/21, CS -1), 5x TTP223 touch keys (25/26/27/32/33), and buzzer (13).',
+      role: 'dev_master: UART0 to nano_node (GPIO 3 RX0 / 1 TX0 @ 115200, USB-UART pins), UART1 to cam_gateway (GPIO 23 RX1 / 22 TX1 @ 115200), UART2 to ZE07-CO (GPIO 16 RX2 / 17 TX2 @ 9600), ST7789 SPI (18/19/14/21, CS -1, BLK 3.3V), 5x TTP223 (25/26/27/32/33 active-HIGH w/ int. pulldowns), buzzer (13).',
       x: 340,
       y: 170,
       width: 250,
       height: 330,
       pins: [
-        { pin: 'GPIO 18 / 19', label: 'ST7789 SPI SCK / MOSI', targetComponent: 'st7789', targetPin: 'SCK / SDA', voltage: '3.3V SPI', net: 'spi', note: '240x240 ST7789 GMT130-v1.0 SPI clock & data' },
-        { pin: 'GPIO 14 / 21', label: 'ST7789 DC / RST (CS = -1)', targetComponent: 'st7789', targetPin: 'DC / RES', voltage: '3.3V SPI Ctrl', net: 'spi', note: 'CS not connected (-1); BLK connected to 3.3V' },
-        { pin: 'GPIO 25 / 26 / 27', label: 'TTP223 UP / DOWN / LEFT', targetComponent: 'ttp223', targetPin: 'UP, DOWN, LEFT', voltage: '3.3V Active-HIGH', net: 'digital', note: 'Configured active-HIGH with ESP32 internal pulldowns' },
-        { pin: 'GPIO 32 / 33', label: 'TTP223 RIGHT / SELECT', targetComponent: 'ttp223', targetPin: 'RIGHT, SELECT', voltage: '3.3V Active-HIGH', net: 'digital', note: 'Configured active-HIGH with ESP32 internal pulldowns' },
-        { pin: 'GPIO 13', label: 'Buzzer Signal', targetComponent: 'buzzer', targetPin: 'Buzzer Driver', voltage: '3.3V Digital', net: 'digital', note: 'Drives 5V piezo hazard sounder offline' },
-        { pin: 'GPIO 3 (RX) / 1 (TX)', label: 'Nano UART0 (115200)', targetComponent: 'arduino-nano', targetPin: 'D1 (TX) / D0 (RX)', voltage: '3.3V UART0', net: 'uart', note: 'Crossed link; shares ESP32 USB programming/debug UART (use 1k/2k divider from Nano 5V TX)' },
-        { pin: 'GPIO 23 (RX) / 22 (TX)', label: 'CAM UART1 (115200)', targetComponent: 'esp32-cam', targetPin: 'GPIO 1 (TX) / 3 (RX)', voltage: '3.3V UART1', net: 'uart', note: 'Crossed serial bridge to ESP32-CAM gateway' },
-        { pin: 'GPIO 16 (RX) / 17 (TX)', label: 'ZE07-CO UART2 (9600)', targetComponent: 'ze07-co', targetPin: 'TX / RX', voltage: '3.3V UART2', net: 'uart', note: 'Direct electrochemical Carbon Monoxide data' },
-        { pin: 'VIN / GND', label: 'Power & Common Ground', targetComponent: 'power-rail', targetPin: '5V / Common GND', voltage: '+5.0V / 0V', net: 'power', note: 'All three boards share common ground' }
+        { pin: 'GPIO 18 / 19', label: 'ST7789 SPI SCK / MOSI (SDA)', targetComponent: 'st7789', targetPin: 'SCK / SDA', voltage: '3.3V SPI', net: 'spi', note: '240x240 ST7789 SPI clock & data' },
+        { pin: 'GPIO 14 / 21', label: 'ST7789 DC / RES (CS = -1)', targetComponent: 'st7789', targetPin: 'DC / RES', voltage: '3.3V SPI Ctrl', net: 'spi', note: 'CS unused (-1); BLK connected to 3.3V' },
+        { pin: 'GPIO 25 / 26 / 27', label: 'Touch UP / DOWN / LEFT', targetComponent: 'ttp223', targetPin: 'UP, DOWN, LEFT', voltage: '3.3V Active-HIGH', net: 'digital', note: 'Active-HIGH inputs with ESP32 internal pull-downs' },
+        { pin: 'GPIO 32 / 33', label: 'Touch RIGHT / SELECT', targetComponent: 'ttp223', targetPin: 'RIGHT, SELECT', voltage: '3.3V Active-HIGH', net: 'digital', note: 'Active-HIGH inputs with ESP32 internal pull-downs' },
+        { pin: 'GPIO 13', label: 'Local Buzzer (High / Low)', targetComponent: 'buzzer', targetPin: 'Buzzer Input', voltage: '3.3V Digital', net: 'digital', note: 'Drives local warning buzzer offline' },
+        { pin: 'GPIO 3 (RX0) / 1 (TX0)', label: 'nano_node UART0 (115200)', targetComponent: 'arduino-nano', targetPin: 'D1 (TX) / D0 (RX)', voltage: '3.3V (5V Div)', net: 'uart', note: 'USB-UART pins: unplug to flash/open serial monitor; use divider/level shifter on Nano D1->GPIO3' },
+        { pin: 'GPIO 23 (RX1) / 22 (TX1)', label: 'cam_gateway UART1 (115200)', targetComponent: 'esp32-cam', targetPin: 'U0T GPIO1 / U0R GPIO3', voltage: '3.3V UART1', net: 'uart', note: 'Crossed link to cam_gateway USB-UART pins (U0T/U0R)' },
+        { pin: 'GPIO 16 (RX2) / 17 (TX2)', label: 'ZE07-CO UART2 (9600)', targetComponent: 'ze07-co', targetPin: 'TX / RX', voltage: '3.3V UART2', net: 'uart', note: 'Dedicated electrochemical Carbon Monoxide data link' },
+        { pin: 'VIN / GND', label: 'IP5310 5V Bus & Common GND', targetComponent: 'power-rail', targetPin: '5V / Common GND', voltage: '+5.0V / 0V', net: 'power', note: 'Powered via 4x 18650 (1S4P) + IP5310; common GND across all 3 boards' }
       ]
     },
     {
       id: 'arduino-nano',
-      name: 'Arduino Nano (Sensor Node)',
-      type: 'Analog ADC (16x Avg) & DHT22 MCU',
+      name: 'Arduino Nano (nano_node)',
+      type: 'ATmega328P, 5V · Sensors & RNG Seed',
       voltage: '5V DC Logic',
-      role: 'Samples MQ-135 (A0) and MQ-6 (A1) with 16-sample ADC averaging and reads DHT22 (D2). Crossed 115200-baud UART: D1 (TX) -> ESP32 GPIO 3 (RX) and D0 (RX) <- ESP32 GPIO 1 (TX).',
+      role: 'nano_node: reads MQ-135 (A0), MQ-6 (A1), DHT22 (D2); leaves A2–A5 floating (read only to seed RNG); crossed 115200 Serial UART: D1 (TX) -> 5V/3.3V divider -> dev_master GPIO 3 (RX0) & D0 (RX) <- GPIO 1 (TX0).',
       x: 40,
       y: 190,
       width: 220,
       height: 270,
       pins: [
-        { pin: 'A0', label: 'MQ-135 VOC Input', targetComponent: 'mq-135', targetPin: 'AO', voltage: '0-5V Analog', net: 'analog', note: '16-sample ADC averaging in F3.0 firmware' },
-        { pin: 'A1', label: 'MQ-6 LPG Input', targetComponent: 'mq-6', targetPin: 'AO', voltage: '0-5V Analog', net: 'analog', note: '16-sample ADC averaging in F3.0 firmware' },
-        { pin: 'D2', label: 'DHT22 Temp & Humidity', targetComponent: 'dht22', targetPin: 'DATA', voltage: '5V Digital', net: 'digital', note: 'Upgraded from DHT11 to DHT22 in F3.0' },
-        { pin: 'D1 (TX)', label: 'UART TX -> ESP32 GPIO 3 (RX)', targetComponent: 'esp32', targetPin: 'GPIO 3 (RX) UART0', voltage: '5V -> 3.3V Div', net: 'uart', note: '115200 baud via 1kΩ/2kΩ voltage divider' },
-        { pin: 'D0 (RX)', label: 'UART RX <- ESP32 GPIO 1 (TX)', targetComponent: 'esp32', targetPin: 'GPIO 1 (TX) UART0', voltage: '3.3V Logic HIGH', net: 'uart', note: '115200 baud crossed serial from ESP32 UART0' },
-        { pin: '5V / GND', label: 'Sensor Power & Common GND', targetComponent: 'power-rail', targetPin: '5V / Common GND', voltage: '+5.0V / 0V', net: 'power' }
+        { pin: 'A0', label: 'MQ-135 Analog Out', targetComponent: 'mq-135', targetPin: 'Analog Out', voltage: '0–5V Analog', net: 'analog', note: 'Broad-response air-quality channel' },
+        { pin: 'A1', label: 'MQ-6 Analog Out', targetComponent: 'mq-6', targetPin: 'Analog Out', voltage: '0–5V Analog', net: 'analog', note: 'LPG-oriented combustible gas channel' },
+        { pin: 'D2', label: 'DHT22 Data (1-Wire)', targetComponent: 'dht22', targetPin: 'DATA', voltage: '5V 1-Wire', net: 'digital', note: 'Ambient temperature & relative humidity' },
+        { pin: 'A2–A5', label: 'Not Connected (Floating)', targetComponent: 'internal', targetPin: 'Floating Pins', voltage: 'Unconnected', net: 'analog', note: 'Read solely to seed RNG — leave floating' },
+        { pin: 'D1 (TX) / D0 (RX)', label: 'Serial -> dev_master (115200)', targetComponent: 'esp32', targetPin: 'GPIO 3 (RX0) / 1 (TX0)', voltage: '5V ⇄ 3.3V Div', net: 'uart', note: 'Use 5V->3.3V divider/level shifter on D1->GPIO3; unplug to flash' },
+        { pin: '5V / GND', label: '5V Rail & Common GND', targetComponent: 'power-rail', targetPin: '5V / Common GND', voltage: '+5.0V / 0V', net: 'power' }
       ]
     },
     {
       id: 'esp32-cam',
-      name: 'ESP32-CAM (Gateway)',
-      type: 'Gateway · 1-Bit SD_MMC · No esp_camera',
+      name: 'ESP32-CAM (cam_gateway)',
+      type: 'Wi-Fi · 1-Bit SD_MMC · GPIO 4 Flash OFF',
       voltage: '5V Supply / Common GND',
-      role: 'Crossed 115200 UART (TX GPIO 1 -> ESP32 GPIO 23 RX; RX GPIO 3 <- ESP32 GPIO 22 TX). MicroSD initialized in 1-bit mode (CLK 14, CMD 15, DATA0 2). esp_camera NOT initialized.',
+      role: 'cam_gateway: U0T (GPIO 1) -> dev_master GPIO 23 (RX1) & U0R (GPIO 3) <- GPIO 22 (TX1) @ 115200 (USB-UART pins; unplug to flash/monitor). MicroSD runs 1-bit mode (GPIO 14, 15, 2) so Flash LED GPIO 4 stays free and forced OFF. Camera never initialized.',
       x: 650,
       y: 205,
       width: 215,
       height: 165,
       pins: [
-        { pin: 'GPIO 1 (TX)', label: 'Gateway UART TX', targetComponent: 'esp32', targetPin: 'GPIO 23 (RX) UART1', voltage: '3.3V UART', net: 'uart', note: 'Crossed 115200 baud to ESP32 Main Controller UART1' },
-        { pin: 'GPIO 3 (RX)', label: 'Gateway UART RX', targetComponent: 'esp32', targetPin: 'GPIO 22 (TX) UART1', voltage: '3.3V UART', net: 'uart', note: 'Crossed 115200 baud from ESP32 Main Controller UART1' },
-        { pin: 'GPIO 14 / 15 / 2', label: 'MicroSD 1-Bit SD_MMC', targetComponent: 'internal', targetPin: 'CLK 14 · CMD 15 · D0 2', voltage: '3.3V SD Bus', net: 'spi', note: 'Initialized in 1-bit SD_MMC mode for CSV logging' },
-        { pin: 'Wi-Fi / Camera', label: 'Cloud Sync · OV2640 Off', targetComponent: 'cloud', targetPin: 'Supabase (No esp_camera)', voltage: 'Internal RF', net: 'digital', note: 'esp_camera is not initialized in F3.0 gateway firmware' },
-        { pin: '5V / GND', label: 'Power & Common GND', targetComponent: 'power-rail', targetPin: '5V / Common GND', voltage: '+5V / 0V', net: 'power' }
+        { pin: 'U0T (GPIO 1)', label: 'Gateway TX -> dev_master RX1', targetComponent: 'esp32', targetPin: 'GPIO 23 (RX1)', voltage: '3.3V UART', net: 'uart', note: 'USB-UART pin — unplug to flash/open serial monitor' },
+        { pin: 'U0R (GPIO 3)', label: 'Gateway RX <- dev_master TX1', targetComponent: 'esp32', targetPin: 'GPIO 22 (TX1)', voltage: '3.3V UART', net: 'uart', note: 'USB-UART pin — unplug to flash/open serial monitor' },
+        { pin: 'GPIO 14, 15, 2', label: 'Onboard MicroSD (1-Bit SD_MMC)', targetComponent: 'internal', targetPin: 'CLK 14 · CMD 15 · D0 2', voltage: '3.3V SD Bus', net: 'spi', note: '1-bit SD_MMC leaves GPIO 4 free' },
+        { pin: 'GPIO 4', label: 'Onboard Flash LED (Forced OFF)', targetComponent: 'internal', targetPin: 'Forced LOW / OFF', voltage: '3.3V Digital', net: 'digital', note: 'Explicitly forced OFF; camera sensor never initialized' },
+        { pin: '5V / GND', label: 'Power & Common GND', targetComponent: 'power-rail', targetPin: '5V / Common GND', voltage: '+5.0V / 0V', net: 'power' }
       ]
     },
     {
       id: 'ttp223',
       name: '5x TTP223 Capacitive Buttons',
-      type: 'UP, DOWN, LEFT, RIGHT, SELECT (F3.0)',
+      type: 'UP, DOWN, LEFT, RIGHT, SELECT (f3.0rev4.0)',
       voltage: '3.3V Active-HIGH',
       role: 'Five capacitive touch modules configured as active-HIGH inputs with ESP32 internal pulldowns: UP (GPIO 25), DOWN (GPIO 26), LEFT (GPIO 27), RIGHT (GPIO 32), SELECT (GPIO 33).',
       x: 650,
@@ -148,7 +149,7 @@ export const CircuitDiagramViewer: React.FC = () => {
       name: 'MQ-135 VOC Sensor',
       type: 'SnO2 Broad-Response Probe',
       voltage: '5V Heater & Circuit',
-      role: 'VOC analog indicator wired to Arduino Nano A0 (16-sample ADC averaging in F3.0).',
+      role: 'VOC analog indicator wired to Arduino Nano A0 (16-sample ADC averaging in f3.0rev4.0).',
       x: 40,
       y: 50,
       width: 220,
@@ -163,7 +164,7 @@ export const CircuitDiagramViewer: React.FC = () => {
       name: 'MQ-6 LPG & Propane Sensor',
       type: 'Combustible Gas Probe',
       voltage: '5V Heater & Circuit',
-      role: 'LPG analog sensor wired to Arduino Nano A1 (16-sample ADC averaging in F3.0).',
+      role: 'LPG analog sensor wired to Arduino Nano A1 (16-sample ADC averaging in f3.0rev4.0).',
       x: 40,
       y: 490,
       width: 220,
@@ -176,24 +177,24 @@ export const CircuitDiagramViewer: React.FC = () => {
     {
       id: 'dht22',
       name: 'DHT22 (AM2302) Climate Probe',
-      type: 'Temperature & Humidity (F3.0 Upgrade)',
+      type: 'Temperature & Humidity (f3.0rev4.0)',
       voltage: '5V Rail',
-      role: 'Upgraded from DHT11 in F3.0: ambient temperature (-40 to +80 °C ±0.5 °C) & relative humidity (0–100% ±2%) wired to Arduino Nano D2.',
+      role: 'Upgraded from DHT11 in f3.0rev4.0: ambient temperature (-40 to +80 °C ±0.5 °C) & relative humidity (0–100% ±2%) wired to Arduino Nano D2.',
       x: 40,
       y: 610,
       width: 220,
       height: 105,
       pins: [
-        { pin: 'DATA', label: 'Temp & Humidity Signal', targetComponent: 'arduino-nano', targetPin: 'D2', voltage: '5V Digital', net: 'digital', note: 'Upgraded from DHT11 in F3.0' },
+        { pin: 'DATA', label: 'Temp & Humidity Signal', targetComponent: 'arduino-nano', targetPin: 'D2', voltage: '5V Digital', net: 'digital', note: 'Upgraded from DHT11 in f3.0rev4.0' },
         { pin: 'VCC / GND', label: '5V & Common GND', targetComponent: 'power-rail', targetPin: '5V / GND BUS', voltage: '+5V / 0V', net: 'power' }
       ]
     },
     {
       id: 'st7789',
       name: '1.3" ST7789 7-Pin TFT (240x240)',
-      type: 'GMT130-v1.0 HD 65K Color SPI (F3.0)',
+      type: 'GMT130-v1.0 HD 65K Color SPI (f3.0rev4.0)',
       voltage: '3.3V BLK & Supply',
-      role: 'Replaces SSD1306 OLED in F3.0. Connected via SCK (18), MOSI (19), DC (14), RST (21), CS = Not Connected (-1), BLK = 3.3V.',
+      role: 'Replaces SSD1306 OLED in f3.0rev4.0. Connected via SCK (18), MOSI (19), DC (14), RST (21), CS = Not Connected (-1), BLK = 3.3V.',
       x: 650,
       y: 40,
       width: 215,
@@ -201,7 +202,7 @@ export const CircuitDiagramViewer: React.FC = () => {
       pins: [
         { pin: 'SCK / MOSI', label: 'SPI Clock & Data', targetComponent: 'esp32', targetPin: 'GPIO 18 / 19', voltage: '3.3V SPI', net: 'spi' },
         { pin: 'DC / RES', label: 'Command & Reset', targetComponent: 'esp32', targetPin: 'GPIO 14 / 21', voltage: '3.3V SPI Ctrl', net: 'spi' },
-        { pin: 'CS', label: 'Chip Select', targetComponent: 'internal', targetPin: 'Not Connected (-1)', voltage: 'N/A', net: 'spi', note: 'Left unconnected (-1) in F3.0 firmware' },
+        { pin: 'CS', label: 'Chip Select', targetComponent: 'internal', targetPin: 'Not Connected (-1)', voltage: 'N/A', net: 'spi', note: 'Left unconnected (-1) in f3.0rev4.0 firmware' },
         { pin: 'BLK / VCC / GND', label: 'Backlight & Supply', targetComponent: 'power-rail', targetPin: '3.3V / Supply / GND', voltage: '3.3V / 0V', net: 'power' }
       ]
     },
@@ -253,22 +254,36 @@ export const CircuitDiagramViewer: React.FC = () => {
               isFullscreen ? 'text-emerald-400' : 'text-emerald-700'
             }`}
           >
-            SafeBreath V3 CAD Schematic · Firmware F3.0
+            SafeBreath V3 Wiring Schematic · Firmware f3.0rev4.0
           </div>
           <h3
             className={`text-xl sm:text-2xl font-bold mt-1 ${
               isFullscreen ? 'text-white' : 'text-slate-950'
             }`}
           >
-            F3.0 Circuit Diagram &amp; Crossed UART Pinout
+            f3.0rev4.0 Circuit Diagram &amp; Crossed UART Pinout
           </h3>
           <p className={`text-xs sm:text-sm ${isFullscreen ? 'text-slate-400' : 'text-slate-600'}`}>
-            Exact F3.0 source wiring: DHT22 (D2), ST7789 240x240 SPI (18/19/14/21), 5x TTP223 (25/26/27/32/33), crossed UART0/1/2, and 1-bit SD_MMC (14/15/2).
+            Verified against f3.0rev4.0 firmware: nano_node (A0, A1, D2, floating A2–A5), dev_master (18/19/14/21, 25–33, 13, UART0/1/2), and cam_gateway (1-bit SD 14/15/2, GPIO 4 flash OFF).
           </p>
         </div>
 
         {/* Toolbar */}
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <a
+            href="/assets/aistudio/Firmware_pinout_diagram_-_Claude_8db8a4d2.pdf"
+            target="_blank"
+            rel="noopener noreferrer"
+            className={`p-2 px-3 rounded-lg border text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer ${
+              isFullscreen
+                ? 'border-slate-700 bg-slate-900 hover:bg-slate-800 text-slate-200'
+                : 'border-slate-200 bg-white hover:bg-slate-50 text-slate-700'
+            }`}
+            title="Open official f3.0rev4.0 wiring diagram PDF"
+          >
+            <FileText className="w-3.5 h-3.5 text-emerald-700" />
+            <span>Wiring PDF</span>
+          </a>
           <div
             className={`flex items-center rounded-lg p-1 border text-xs ${
               isFullscreen
@@ -374,12 +389,12 @@ export const CircuitDiagramViewer: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
         {/* Left: Vector CAD Circuit Schematic Canvas (8 Cols) */}
-        <div className="lg:col-span-8 bg-[#0b0e14] rounded-2xl border border-slate-800 p-4 sm:p-6 relative overflow-hidden">
+        <div className="lg:col-span-8 bg-[#0b0e14] rounded-xl border border-slate-800 p-4 sm:p-6 relative overflow-hidden">
 
           {/* Schematic Title Block */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-400 pb-3 mb-3 border-b border-slate-800 font-mono">
             <div className="flex items-center gap-2">
-              <span className="text-emerald-400 font-bold tracking-wider">DWG · SAFEBREATH-V3-F3.0-SCHEMATIC</span>
+              <span className="text-emerald-400 font-bold tracking-wider">DWG · SAFEBREATH-V3-f3.0rev4.0-SCHEMATIC</span>
             </div>
             <div className="text-[11px] text-slate-400 flex items-center gap-2">
               <span className="lg:hidden text-emerald-400">
@@ -585,16 +600,16 @@ export const CircuitDiagramViewer: React.FC = () => {
               <span className="flex items-center gap-1.5"><span className="w-3.5 h-0.5 bg-sky-400 rounded-full" /> Digital (5x TTP223 / DHT22)</span>
             </div>
             <div className="text-[11px] text-emerald-400 font-semibold">
-              SafeBreath Firmware F3.0
+              Firmware f3.0rev4.0
             </div>
           </div>
         </div>
 
         {/* Right: Component Pinout & Electrical Characteristics Inspector (4 Cols) */}
-        <div className="lg:col-span-4 bg-white rounded-2xl border border-slate-200 p-6 shadow-[0_1px_3px_rgba(15,23,42,0.04)] space-y-6">
+        <div className="lg:col-span-4 bg-white rounded-xl border border-slate-200 p-6 space-y-6">
           <div className="pb-3 border-b border-slate-100">
             <div className="flex items-center justify-between mb-1">
-              <span className="text-xs font-mono text-emerald-700 uppercase font-semibold">F3.0 Component Pinout</span>
+              <span className="text-xs font-mono text-emerald-700 uppercase font-semibold">f3.0rev4.0 Component Pinout</span>
               <span className="text-xs font-mono text-slate-600 font-semibold">
                 {selectedComp.voltage}
               </span>
@@ -661,15 +676,17 @@ export const CircuitDiagramViewer: React.FC = () => {
             </div>
           </div>
 
-          {/* Engineering Note on UART0 & Common Ground */}
-          <div className="p-3.5 rounded-xl bg-emerald-50/80 border border-emerald-200 text-xs space-y-1.5">
-            <div className="flex items-center gap-1.5 font-bold text-emerald-900">
-              <Zap className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
-              <span>F3.0 UART0 &amp; Common Ground Notice</span>
+          {/* Engineering Note on USB-UART, 5V->3.3V Level Shift & 1-Bit SD */}
+          <div className="p-3.5 rounded-xl bg-amber-50/80 border border-amber-200 text-xs space-y-1.5">
+            <div className="flex items-center gap-1.5 font-bold text-amber-950">
+              <Zap className="w-3.5 h-3.5 text-amber-700 shrink-0" />
+              <span>Pre-Wiring Checklist (f3.0rev4.0)</span>
             </div>
-            <p className="text-emerald-800 text-[11px] leading-relaxed">
-              Nano ↔ ESP32 uses crossed UART0 (GPIO 3 RX / GPIO 1 TX @ 115200), which shares USB programming/debug on the main ESP32. Use common GND across all three boards and shift Nano 5V TX to 3.3V.
-            </p>
+            <ul className="text-amber-900 text-[11px] leading-relaxed space-y-1 list-disc pl-4">
+              <li>Use a divider or level shifter on Nano <code className="font-mono font-semibold">D1 (5V) → dev_master GPIO 3 (3.3V)</code>.</li>
+              <li>Both inter-board links use <code className="font-mono font-semibold">GPIO 1/3</code> USB-UART pins — unplug them to flash or open a serial monitor.</li>
+              <li>Leave Nano <code className="font-mono font-semibold">A2–A5</code> floating (read for RNG); <code className="font-mono font-semibold">cam_gateway</code> 1-bit SD keeps <code className="font-mono font-semibold">GPIO 4</code> free (forced OFF).</li>
+            </ul>
           </div>
         </div>
 

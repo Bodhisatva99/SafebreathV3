@@ -1,0 +1,534 @@
+# ABSTRACT
+
+SafeBreath is a portable, multi-channel environmental monitoring prototype designed to monitor gas-related indicators, provide immediate local feedback and maintain a connected history of sensor readings and device status.
+
+The current V3 implementation combines three embedded controllers with multiple sensing modules. An Arduino Nano acquires data from an MQ-135 air-quality sensor, an MQ-6 gas sensor and a DHT22 temperature and humidity sensor. An ESP32-WROOM-32 processes the incoming sensor data alongside a ZE07-CO carbon-monoxide module and manages the device's local display, touch interface and buzzer. An ESP32-CAM acts as the connectivity and storage gateway, handling Wi-Fi communication and microSD logging.
+
+The system uses a Supabase-backed cloud service to store structured telemetry for access through a companion Android application and website. A key architectural principle is that local monitoring and immediate warning functions are kept on the device rather than being dependent on a cloud response.
+
+The supplied telemetry export contains **6,364 records across 41 sessions**, covering 21 September to 15 December 2026. The principal endurance session, recorded on 14 December 2026, contains **2,504 records over 4 hours, 37 minutes and 13 seconds**. In every record of this session, all four sensor-validity flags remained true, and both the Nano and ZE07-CO online-status flags remained true. No system-fault, system-alarm, thermal-latch, event-loss or dropped-event indicators were recorded.
+
+The endurance session also included operator-performed degraded-mode testing involving deliberate microSD removal and reinsertion. A separate mobile-hotspot off/on test was also performed while the hardware remained powered.
+
+These results demonstrate sustained operation of the integrated prototype and its telemetry system. They do not establish certified gas-measurement accuracy. Reference-gas calibration, controlled alarm testing and repeated long-duration testing remain important next steps.
+
+---
+
+# 1. INTRODUCTION
+
+## 1.1 Background
+
+Indoor environments can contain several types of airborne hazards. These include carbon monoxide produced by incomplete combustion, liquefied petroleum gas (LPG) associated with fuel leaks, and other gases or vapours that can affect indoor air quality.
+
+Different sensing technologies are needed to monitor different gas-related conditions. A single low-cost sensor cannot reliably identify every possible airborne hazard. Furthermore, collecting a sensor reading alone is not sufficient for a useful monitoring system. The user also needs to understand the device's current status and receive an appropriate warning when configured conditions are reached.
+
+SafeBreath was developed to explore an integrated solution combining multiple sensing channels, local monitoring, warning functions and connected data storage in one portable device.
+
+## 1.2 Problem Statement
+
+Many basic gas-monitoring prototypes provide only a sensor reading or a simple buzzer output. They may not provide a structured record of measurements, remote access to historical data or clear information about the condition of the monitoring system itself.
+
+SafeBreath addresses this engineering problem by combining multiple gas-related sensing channels with local processing, user feedback and connected telemetry.
+
+The project also investigates how monitoring and warning functions can remain local while network communication and cloud storage are handled separately.
+
+## 1.3 Aim
+
+To design and develop a portable multi-channel gas and air-quality monitoring prototype that acquires sensor data, processes device status, provides local user feedback and maintains a connected record of measurements while keeping immediate monitoring and warning functions independent of internet availability.
+
+## 1.4 Objectives
+
+1. Integrate MQ-135, MQ-6, ZE07-CO and DHT22 sensing channels into one device.
+2. Separate sensor acquisition, local processing and connectivity functions across embedded controllers.
+3. Implement local monitoring through an ST7789 display, touch navigation and buzzer.
+4. Transmit structured telemetry to a Supabase-backed cloud service.
+5. Provide remote access to recorded data through an Android application and website.
+6. Support microSD-based local data storage through the ESP32-CAM gateway.
+7. Monitor sensor validity, controller status and system-level operating conditions.
+8. Evaluate sustained operation and selected network/storage degraded-mode conditions using recorded telemetry.
+
+---
+
+# 2. SYSTEM DESIGN AND ARCHITECTURE
+
+## 2.1 Overview
+
+SafeBreath V3 uses a distributed embedded architecture. Instead of assigning every operation to one microcontroller, the system divides its responsibilities among three boards.
+
+The Arduino Nano is responsible for acquiring readings from the MQ-135, MQ-6 and DHT22 sensors. The ESP32-WROOM-32 handles local processing and user interaction. The ESP32-CAM manages communication and storage-related operations.
+
+This separation is the central architectural decision in the project. It keeps the immediate sensing and warning path distinct from the network and cloud path.
+
+## 2.2 Controller Responsibilities
+
+**Arduino Nano — Sensor Acquisition**
+
+The Arduino Nano interfaces with:
+- MQ-135 air-quality sensor
+- MQ-6 LPG-oriented gas sensor
+- DHT22 temperature and humidity sensor
+
+It samples these sensors and transmits the resulting data to the main ESP32 controller through a serial communication interface.
+
+**ESP32-WROOM-32 — Local Processing and Interface**
+
+The main ESP32:
+- Receives the Nano's sensor data.
+- Interfaces with the ZE07-CO carbon-monoxide module.
+- Processes incoming measurements.
+- Tracks channel validity and device status.
+- Evaluates configured states and trends.
+- Updates the ST7789 display.
+- Handles touch-based navigation.
+- Controls the local buzzer according to the configured warning logic.
+
+The immediate monitoring and warning functions are handled locally by this controller.
+
+**ESP32-CAM — Connectivity and Storage Gateway**
+
+The ESP32-CAM handles:
+- Wi-Fi connectivity.
+- Communication with the cloud service.
+- Telemetry transfer.
+- microSD-based local record storage.
+- Network and storage-related status reporting.
+
+It acts as the gateway between the local embedded system and the connected services.
+
+**Cloud and User Applications**
+
+Supabase stores structured sensor telemetry and device-status records. The Android application and website provide interfaces through which the recorded information can be viewed remotely.
+
+## 2.3 Operational Sequence
+
+1. The Arduino Nano acquires readings from the MQ-135, MQ-6 and DHT22.
+2. The Nano transmits the acquired information to the ESP32-WROOM-32.
+3. The ESP32 receives the sensor stream and obtains the ZE07-CO measurement.
+4. The controller evaluates sensor validity, operating status and configured warning conditions.
+5. The local display and touch interface are updated, and the buzzer is activated when the configured warning logic requires it.
+6. The ESP32-CAM handles connected telemetry and microSD storage.
+7. The cloud service stores the structured records for access through the website and Android application.
+
+---
+
+# 3. HARDWARE AND SENSING CHANNELS
+
+## 3.1 MQ-135 — Broad Air-Quality Response
+
+The MQ-135 is a semiconductor gas sensor that responds to several gases and vapours associated with air-quality monitoring.
+
+In SafeBreath, it provides a broad-response air-quality-related channel. Its output is processed by the firmware and represented in the telemetry as a VOC-related field.
+
+The MQ-135 is not a selective instrument capable of identifying individual VOC compounds. Therefore, the firmware-reported VOC-related value is treated as a broad-response estimate rather than a verified measurement of a specific chemical.
+
+## 3.2 MQ-6 — LPG-Oriented Gas Response
+
+The MQ-6 is a semiconductor gas sensor intended for combustible-gas detection, particularly LPG-related gases such as propane and butane.
+
+It supplies the LPG-oriented response channel in SafeBreath. The sensor output is acquired by the Arduino Nano and transmitted to the main controller.
+
+Its reported values require sensor-specific calibration and controlled testing before they can be treated as independently validated gas concentrations.
+
+## 3.3 ZE07-CO — Carbon Monoxide Detection
+
+The ZE07-CO is an electrochemical carbon-monoxide detection module.
+
+It provides a dedicated CO sensing channel to the ESP32 controller through its digital communication interface.
+
+The manufacturer's published specifications list a detection range of 0–500 ppm and a resolution of 0.1 ppm. These are module specifications; they do not establish the measurement accuracy of the complete SafeBreath device without independent calibration and testing. [1]
+
+## 3.4 DHT22 — Temperature and Humidity
+
+The DHT22 measures ambient temperature and relative humidity.
+
+These measurements provide environmental context for interpreting the gas-related sensor channels and help the system maintain a record of the surrounding conditions.
+
+## 3.5 Sensing Channel Summary
+
+| Channel | Hardware | Function |
+|---|---|---|
+| Carbon monoxide | ZE07-CO | Dedicated electrochemical CO sensing |
+| Broad air-quality response | MQ-135 | Response to several gases and vapours |
+| LPG-oriented response | MQ-6 | Combustible-gas response, particularly LPG |
+| Temperature | DHT22 | Ambient temperature |
+| Humidity | DHT22 | Relative humidity |
+
+**Measurement interpretation:** The CO value is reported by the ZE07-CO module. The MQ-135 and MQ-6 values are firmware-derived estimates and have not been independently validated against reference-gas measurements. The project therefore does not claim certified gas-measurement accuracy.
+
+---
+
+# 4. HARDWARE IMPLEMENTATION
+
+## 4.1 Main Components
+
+The current prototype integrates:
+- Arduino Nano.
+- ESP32-WROOM-32 development board.
+- ESP32-CAM.
+- MQ-135 gas sensor.
+- MQ-6 gas sensor.
+- ZE07-CO carbon-monoxide module.
+- DHT22 temperature and humidity sensor.
+- 1.3-inch ST7789 display.
+- Touch-input interface.
+- Buzzer.
+- microSD storage.
+- Four 18650 rechargeable cells.
+- IP5310 power-management module.
+
+## 4.2 User Interface
+
+The device uses a front-mounted ST7789 display to present monitoring information. Touch inputs provide navigation and interaction with the local interface.
+
+A buzzer is incorporated into the local warning system. This allows the device to provide an audible indication through its configured alert logic without requiring the user to access the website or mobile application.
+
+## 4.3 Enclosure and Portability
+
+The prototype uses a compact PVC-based enclosure with a carbon-fibre-pattern exterior finish. The front panel contains the display, touch-navigation area and project identification.
+
+A metal-mesh guard is used over the sensor section. The enclosure brings the sensing hardware, controllers, user interface and power system together into a portable assembly.
+
+## 4.4 Power System
+
+The device is powered using four 18650 cells connected in parallel in a 1S4P arrangement, with an IP5310 power-management module.
+
+This arrangement provides a portable power source for the integrated prototype. The telemetry export used for this report does not contain battery-voltage or state-of-charge measurements, so this report does not claim a measured battery capacity or a validated full-discharge runtime.
+
+---
+
+# 5. FIRMWARE AND CONNECTED SOFTWARE
+
+## 5.1 Embedded Firmware
+
+The firmware divides sensor acquisition, local processing and network/storage operations among the three controllers.
+
+The Nano-to-ESP32 serial interface carries sensor information to the main controller. The main ESP32 tracks sensor validity, online status, operating states and trends, and manages the local display and warning outputs.
+
+The ESP32-CAM handles Wi-Fi and microSD-related operations and communicates with the connected backend.
+
+The telemetry structure includes fields such as:
+
+- `co_ppm`
+- `voc_ppm`
+- `lpg_ppm`
+- `temp`
+- `hum`
+- `co_valid`
+- `voc_valid`
+- `lpg_valid`
+- `dht_valid`
+- `nano_online`
+- `ze07_online`
+- `system_alarm`
+- `system_fault`
+- `system_degraded`
+- `thermal_latched`
+- `ev_loss`
+- `dropped_events`
+
+These fields allow the exported records to be examined not only for measurements but also for sensor validity and system status.
+
+## 5.2 Cloud Data Storage
+
+The ESP32-CAM gateway sends telemetry through Wi-Fi to the Supabase-backed service.
+
+The cloud database stores structured records that can be retrieved for historical review. This creates a persistent data record beyond the values currently visible on the device display.
+
+## 5.3 Android Application and Website
+
+The project includes a companion Android application and website connected to the backend.
+
+These interfaces provide access to the information stored by the system. They extend the monitoring experience beyond the physical device and allow recorded information to be reviewed remotely.
+
+## 5.4 microSD Storage
+
+The ESP32-CAM also supports local microSD logging.
+
+The local storage path provides an additional record mechanism alongside cloud telemetry. The firmware includes retention handling for older stored data.
+
+## 5.5 Local Monitoring During Network Interruption
+
+An important design principle is that the local sensing and warning path is handled by the ESP32 controller.
+
+Wi-Fi and cloud services are handled separately by the ESP32-CAM gateway. Therefore, the architecture does not require a cloud response before the main controller can process sensor information or operate its local interface and warning outputs.
+
+---
+
+# 6. TESTING AND METHODOLOGY
+
+## 6.1 Test Approach
+
+The assembled prototype was operated using the current V3 firmware and connected telemetry backend.
+
+The supplied Supabase sensor-log export was analysed by session identifier. This allowed the longest documented endurance run to be evaluated independently of earlier development and testing sessions.
+
+The analysis examined:
+- Record timestamps.
+- Session identifiers.
+- Sensor-validity flags.
+- Nano and ZE07-CO online-status flags.
+- System alarm and fault indicators.
+- Degraded-state indicators.
+- Thermal-latch indicators.
+- Event-loss flags.
+- Dropped-event counters.
+- Device-reported sensor values.
+
+## 6.2 Dataset Overview
+
+The supplied CSV export contains:
+
+- **Total records:** 6,364
+- **Unique sessions:** 41
+- **First recorded timestamp:** 21 September 2026
+- **Latest recorded timestamp:** 15 December 2026
+- **Columns:** 33
+
+The longest selected session is identified by session ID `755674794`.
+
+## 6.3 Main Endurance Test
+
+The selected endurance session was recorded on 14 December 2026.
+
+| Test detail | Result |
+|---|---|
+| Test date | 14 December 2026 |
+| Start time | 17:27:01 IST |
+| End time | 22:04:14 IST |
+| Elapsed time | 4 hours, 37 minutes, 13 seconds |
+| Telemetry records | 2,504 |
+| Session ID | 755674794 |
+
+The device was operated as a portable monitoring prototype during this session. The records were then examined to evaluate sustained telemetry production, sensor validity and system-status reporting.
+
+This was an engineering endurance and integration test, not a controlled gas-exposure experiment or a sensor-calibration study.
+
+## 6.4 Degraded-Mode Testing
+
+A deliberate microSD removal and reinsertion exercise was performed to examine how the system reports a degraded storage condition.
+
+The firmware uses `system_degraded` as a composite subsystem-status indicator. A degraded state does not necessarily mean that the gas-sensing channels have failed.
+
+In the selected session, the flag was asserted in 1,926 of the 2,504 records. At the same time, both controller online-status flags remained true, all four sensor-validity flags remained true, and the system-fault flag remained false.
+
+The CSV does not contain a dedicated timestamped microSD-state field. Therefore, the precise start and end of the physical card-removal interval cannot be reconstructed from the CSV alone. The SD-card removal/reinsertion exercise is recorded as an operator-performed test condition rather than a time interval independently established by a dedicated telemetry field.
+
+A separate connectivity exercise was also performed by switching the mobile hotspot off and back on while the device remained powered. The supplied export does not contain a dedicated Wi-Fi state or reconnection-time field, so no numerical network-recovery time is claimed.
+
+---
+
+# 7. RESULTS
+
+## 7.1 Main Endurance Results
+
+The following results were calculated from the selected session, rather than by combining unrelated sessions.
+
+| Metric | Observed result |
+|---|---:|
+| Elapsed timestamp span | 4 h 37 min 13 s |
+| Telemetry records | 2,504 |
+| Records with all four validity flags true | 2,504 / 2,504 |
+| Nano online-status flag true | 2,504 / 2,504 |
+| ZE07-CO online-status flag true | 2,504 / 2,504 |
+| Records with system alarm | 0 |
+| Records with system fault | 0 |
+| Records with thermal latch | 0 |
+| Event-loss flags | 0 |
+| Maximum dropped-event count | 0 |
+| Median interval between records | 5.55 seconds |
+| Largest interval between adjacent records | 233.51 seconds |
+
+## 7.2 Interpretation
+
+The selected session produced 2,504 structured telemetry records over a period of 4 hours, 37 minutes and 13 seconds.
+
+All four sensor-validity flags remained true throughout the exported session. Both the Nano and ZE07-CO online-status flags also remained true in every record.
+
+No system-alarm, system-fault, thermal-latch, event-loss or dropped-event indicators were recorded.
+
+The median interval between adjacent records was approximately 5.55 seconds. However, the largest interval was 233.51 seconds. This shows that telemetry was generally repeated at short intervals but was not perfectly uniform throughout the entire test.
+
+The result demonstrates sustained operation and continued production of structured telemetry records. It does not establish uninterrupted sampling at an exact fixed interval.
+
+## 7.3 Device-Reported Measurement Values
+
+The following values are taken directly from the firmware-reported fields in the selected session.
+
+| Channel | Minimum | Median | Maximum |
+|---|---:|---:|---:|
+| CO channel (ppm field) | 0.5 | 0.5 | 4.8 |
+| VOC-related channel (ppm field) | 1.5 | 2.2 | 37.9 |
+| LPG-related channel (ppm field) | 4.6 | 8.9 | 30.6 |
+| Temperature (°C) | 29.0 | 29.9 | 31.9 |
+| Relative humidity (%) | 63.4 | 71.1 | 75.2 |
+
+These are device-reported values, not independently reference-calibrated concentrations.
+
+The MQ-135-derived field is interpreted as a broad-response air-quality estimate, not identification or measurement of a particular VOC compound. The MQ-6-derived field is an LPG-oriented estimate that still requires reference calibration. The CO field is the output reported by the ZE07-CO module; the complete assembled device has not yet undergone an independent reference-gas accuracy test.
+
+---
+
+# 8. DISCUSSION
+
+## 8.1 Distributed Architecture
+
+The main engineering feature of SafeBreath V3 is its division of responsibilities across three embedded controllers.
+
+The Nano focuses on sensor acquisition, the ESP32-WROOM-32 handles local processing and user feedback, and the ESP32-CAM manages connectivity and storage.
+
+This approach separates the immediate monitoring and warning path from the cloud gateway. It also allows the system to track the status of its sensing and communication subsystems.
+
+## 8.2 Local and Remote Monitoring
+
+SafeBreath combines two forms of monitoring.
+
+The local monitoring path provides the on-device display, touch interaction and buzzer functions. The connected path provides cloud storage and access through the Android application and website.
+
+The separation is important because local monitoring should not require a successful internet connection. Remote monitoring adds convenience and historical access without being the sole means of interacting with the device.
+
+## 8.3 System Status and Degraded Operation
+
+The telemetry shows that a system can report a degraded subsystem state while its sensor channels remain marked valid.
+
+In the main endurance session, `system_degraded` was true in 1,926 records. However, all four sensor-validity flags remained true, both controller online-status flags remained true and `system_fault` remained false.
+
+This distinction is important when interpreting the results. A composite degraded-state indicator describes the status of one or more supporting subsystems; it should not automatically be interpreted as a failure of gas sensing.
+
+The deliberate microSD removal/reinsertion exercise provided an opportunity to examine this behaviour.
+
+## 8.4 Significance of the Endurance Test
+
+The 4-hour-37-minute session provides measurable evidence that the prototype operated over an extended period and continued to generate structured records.
+
+The session also provides a useful basis for evaluating sensor-validity reporting, controller online-status flags and event-loss indicators.
+
+However, one long-duration session is not sufficient to establish a typical battery runtime or long-term reliability rating. Repeated testing is required.
+
+---
+
+# 9. LIMITATIONS AND FUTURE VALIDATION
+
+SafeBreath V3 is a student-built engineering prototype. Its results should be interpreted within the scope of the tests conducted.
+
+## 9.1 Reference-Gas Calibration
+
+The MQ-135 and MQ-6 channels require further calibration using known gas concentrations or an appropriate reference instrument.
+
+The firmware-reported ppm fields should not be treated as certified concentrations until the assembled system has been calibrated and its uncertainty documented.
+
+## 9.2 Sensor Selectivity
+
+The MQ-135 responds to several gases and vapours. It cannot independently identify individual VOC compounds.
+
+The MQ-6 is intended for combustible-gas sensing and is LPG-oriented, but it also requires controlled calibration and careful interpretation.
+
+## 9.3 Alarm Validation
+
+The endurance session recorded no system alarms. This is useful for evaluating normal operation, but it does not prove that every alarm threshold has been triggered and validated.
+
+Controlled testing is required to measure:
+- Threshold response.
+- Alarm activation time.
+- False-trigger behaviour.
+- Recovery behaviour after the test condition is removed.
+
+## 9.4 Repeated Battery-Endurance Testing
+
+The available export documents one principal long-duration session.
+
+Additional tests should be conducted across multiple runs, preferably through the full useful battery discharge period. Battery voltage and state-of-charge information should be recorded so that runtime can be evaluated quantitatively.
+
+## 9.5 Telemetry Timing
+
+The largest observed gap between adjacent records was 233.51 seconds.
+
+This interval should be investigated in future tests. Local sensor-sampling continuity should also be distinguished from successful cloud-upload timing.
+
+## 9.6 Better Subsystem Instrumentation
+
+Future firmware revisions should expose separate timestamped status fields for:
+- Wi-Fi connection state.
+- Cloud telemetry state.
+- microSD availability.
+- Local sampling state.
+- Cloud-upload timing.
+
+This would make it easier to identify the source and duration of a degraded condition from telemetry alone.
+
+## 9.7 Long-Term Environmental Evaluation
+
+Further testing should evaluate sensor ageing, cross-sensitivity, humidity and temperature effects, enclosure airflow and longer operating periods.
+
+---
+
+# 10. POTENTIAL APPLICATIONS
+
+The SafeBreath architecture could be further explored for:
+
+- Indoor air-quality awareness.
+- Kitchen and domestic environmental monitoring.
+- Small workshops and storage areas.
+- Educational demonstrations of embedded sensing.
+- Connected environmental-data monitoring.
+
+These are potential areas for further development. Actual use in safety-critical environments would require validated calibration, appropriately established alarm limits, robust environmental and power testing, and relevant product certification.
+
+---
+
+# 11. CONCLUSION
+
+SafeBreath V3 demonstrates the integration of multiple gas-related sensing channels, local processing, a user interface, warning outputs, connected telemetry and local storage into one portable embedded system.
+
+Its most important engineering feature is the separation of sensor acquisition, local monitoring and network/storage responsibilities across three controllers. The main ESP32 handles local processing and user feedback, while the ESP32-CAM manages connectivity and storage.
+
+The supplied Supabase export contains 6,364 records across 41 sessions. The principal endurance session, recorded on 14 December 2026, contains 2,504 records over 4 hours, 37 minutes and 13 seconds. During this session, all four sensor-validity flags and both controller online-status flags remained true in every exported record. No system alarms, system faults, thermal latches, event-loss flags or dropped events were recorded.
+
+The tests also included deliberate microSD removal/reinsertion and a separate mobile-hotspot off/on exercise. These broaden the evaluation beyond normal operation, although the current export does not provide dedicated timestamped fields to establish the exact duration of the SD-card or Wi-Fi conditions.
+
+The work demonstrates more than a basic sensor display: it is an integrated embedded system that acquires multiple channels, evaluates local conditions, communicates subsystem status, retains structured records and provides connected access to those records.
+
+The next stage of development will focus on reference-gas calibration, controlled alarm testing, repeated battery-endurance experiments and more detailed subsystem telemetry.
+
+**SafeBreath V3 is an evolving engineering prototype designed to make multi-channel environmental monitoring more integrated, locally responsive and accessible through connected data.**
+
+---
+
+# 12. REFERENCES
+
+[1] Zhengzhou Winsen Electronics Technology Co., Ltd. “Electrochemical CO Sensor Module ZE07-CO.”  
+https://www.winsen-sensor.com/product/ze07-co.html
+
+[2] Zhengzhou Winsen Electronics Technology Co., Ltd. “MQ-6 MOS Flammable Gas Sensor for Methane CH4 LPG Detection.”  
+https://www.winsen-sensor.com/product/mq-6.html
+
+[3] Zhengzhou Winsen Electronics Technology Co., Ltd. “MQ135 Air Quality Gas Sensor — Product Manual.”  
+https://www.winsen-sensor.com/manual/mq135.html
+
+[4] Espressif Systems. “ESP32 Technical Documentation.”  
+https://www.espressif.com/en/support/documents/technical-documents
+
+[5] Science Society of India. “INSEF Online Regional Fair 2026–27 — Selected Projects.”  
+https://www.sciencesociety.in/insef/INSEF%20Online_Selection_2026-27.htm
+
+[6] Science Society of India. “INSEF 2026–27 Submission and Judging Information.”  
+https://www.sciencesociety.in/insef/
+
+---
+
+# 13. DATA AND REPRODUCIBILITY NOTES
+
+The quantitative analysis in this report is based on the student-provided Supabase export `sensor_logs_rows (2).csv`.
+
+The export contains 6,364 rows and 33 columns, grouped into 41 session identifiers. Its timestamps cover 21 September to 15 December 2026.
+
+The main endurance analysis isolates session ID `755674794`. Other sessions are not combined with its statistics.
+
+The elapsed duration is calculated from the difference between the first and last `created_at` timestamps in that session.
+
+The median and maximum record intervals are calculated from adjacent timestamps after sorting the session by time.
+
+Sensor-validity, online-status, alarm, fault, thermal-latch, event-loss and dropped-event counts are calculated directly from the exported status fields.
+
+The reported gas-channel ranges are taken from the device-reported `co_ppm`, `voc_ppm` and `lpg_ppm` columns. They are not represented as independently calibrated gas concentrations.
+
+Operator-reported actions, including the hotspot off/on check and deliberate microSD removal/reinsertion exercise, are distinguished from information directly encoded in the CSV. The export does not contain dedicated timestamped Wi-Fi or SD-card-state columns.
