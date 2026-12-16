@@ -69,7 +69,7 @@ export const TechnicalSpecsSection: React.FC = () => {
       <div className="space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
           <div>
-            <div className="text-xs font-mono font-semibold text-emerald-700">
+            <div className="text-xs font-sans font-semibold text-emerald-700">
               Engineering Document &amp; Spec Center · Firmware f3.0rev4.0
             </div>
             <h3 className="text-2xl font-bold tracking-tight text-slate-950 mt-1">
@@ -379,7 +379,7 @@ export const TechnicalSpecsSection: React.FC = () => {
                     aria-label="10-bit ADC input level"
                     className="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer"
                   />
-                  <div className="flex justify-between text-[10px] font-mono text-slate-500">
+                  <div className="flex justify-between text-[11px] font-mono text-slate-500">
                     <span>10 ADC (High Rs)</span>
                     <span>Baseline R0: {baselineADC} ADC</span>
                     <span>800 ADC (Low Rs)</span>
@@ -388,19 +388,19 @@ export const TechnicalSpecsSection: React.FC = () => {
 
                 <div className="grid grid-cols-3 gap-3 text-center font-mono text-xs">
                   <div className="p-3.5 rounded-lg bg-white border border-slate-200">
-                    <span className="text-[10px] text-slate-500 block">Sensor Rs</span>
+                    <span className="text-[11px] text-slate-500 block">Sensor Rs</span>
                     <span className="font-bold text-slate-950 text-sm mt-0.5 block tabular-nums">
                       {rSensor.toFixed(2)} kΩ
                     </span>
                   </div>
                   <div className="p-3.5 rounded-lg bg-white border border-slate-200">
-                    <span className="text-[10px] text-slate-500 block">Ratio Rs/R0</span>
+                    <span className="text-[11px] text-slate-500 block">Ratio Rs/R0</span>
                     <span className="font-bold text-emerald-700 text-sm mt-0.5 block tabular-nums">
                       {rsR0Ratio.toFixed(3)}
                     </span>
                   </div>
                   <div className="p-3.5 rounded-lg bg-white border border-amber-200">
-                    <span className="text-[10px] text-amber-800 block">Model Est. (Unval.)</span>
+                    <span className="text-[11px] text-amber-800 block">Model Est. (Unval.)</span>
                     <span className="font-bold text-amber-950 text-sm mt-0.5 block tabular-nums">
                       {estimatedPpm} {calcSensor === 'mq135' ? 'ind.' : 'est.'}
                     </span>
@@ -460,7 +460,7 @@ export const TechnicalSpecsSection: React.FC = () => {
                         strokeDasharray="3 3"
                         strokeWidth="1"
                       />
-                      <text x={baseLineX + 4} y={20} fill="#64748b" fontSize="8" fontFamily="monospace">
+                      <text x={baseLineX + 4} y={20} fill="#64748b" fontSize="8" fontFamily="IBM Plex Mono, monospace">
                         R0 ({baselineADC})
                       </text>
                       <polyline
@@ -484,7 +484,7 @@ export const TechnicalSpecsSection: React.FC = () => {
                     </svg>
                   );
                 })()}
-                <div className="flex justify-between text-[10px] font-mono text-slate-500">
+                <div className="flex justify-between text-[11px] font-mono text-slate-500">
                   <span>Dashed gray: clean-air R0 reference</span>
                   <span className="text-amber-700 font-semibold">
                     Active: {calculatorAdc} ADC → {rsR0Ratio.toFixed(2)} Rs/R0

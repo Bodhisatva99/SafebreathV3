@@ -451,7 +451,7 @@ export const PrecisionHardwareSimulator: React.FC = () => {
               onChange={(e) => updateCo(Number(e.target.value))}
               className="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer"
             />
-            <div className="flex justify-between text-[10px] font-mono text-slate-400">
+            <div className="flex justify-between text-[11px] font-mono text-slate-500">
               <span>0</span>
               <span>Warn: 35</span>
               <span>Danger: 70</span>
@@ -475,7 +475,7 @@ export const PrecisionHardwareSimulator: React.FC = () => {
               onChange={(e) => updateVoc(Number(e.target.value))}
               className="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer"
             />
-            <div className="flex justify-between text-[10px] font-mono text-slate-400">
+            <div className="flex justify-between text-[11px] font-mono text-slate-500">
               <span>10</span>
               <span>Warn: 200</span>
               <span>Danger: 400</span>
@@ -499,7 +499,7 @@ export const PrecisionHardwareSimulator: React.FC = () => {
               onChange={(e) => updateLpg(Number(e.target.value))}
               className="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer"
             />
-            <div className="flex justify-between text-[10px] font-mono text-slate-400">
+            <div className="flex justify-between text-[11px] font-mono text-slate-500">
               <span>50</span>
               <span>Warn: 500</span>
               <span>Danger: 1500</span>
@@ -893,7 +893,7 @@ export const PrecisionHardwareSimulator: React.FC = () => {
               </button>
             </div>
 
-            <div className="bg-slate-50 text-slate-900 rounded-lg p-3 h-32 overflow-y-auto font-mono text-[9px] space-y-1 leading-tight border border-slate-200">
+            <div className="bg-slate-50 text-slate-900 rounded-lg p-3 h-36 overflow-y-auto font-mono text-[10.5px] space-y-1 leading-relaxed border border-slate-200">
               {csvLogs.map((row, idx) => (
                 <div
                   key={idx}
@@ -904,7 +904,7 @@ export const PrecisionHardwareSimulator: React.FC = () => {
               ))}
             </div>
 
-            <div className="text-[10px] text-slate-500 flex justify-between pt-0.5">
+            <div className="text-[11px] text-slate-500 flex justify-between pt-0.5">
               <span>Example SD_MMC Row</span>
               <span className="tabular-nums">Seq #{sequenceId}</span>
             </div>
@@ -939,7 +939,7 @@ export const PrecisionHardwareSimulator: React.FC = () => {
                     window.setTimeout(() => setCopiedPayload(false), 2000);
                   }
                 }}
-                className="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-700 hover:text-emerald-800 cursor-pointer"
+                className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 hover:text-emerald-800 cursor-pointer"
                 title="Copy sample JSON frame"
               >
                 {copiedPayload ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
@@ -947,7 +947,7 @@ export const PrecisionHardwareSimulator: React.FC = () => {
               </button>
             </div>
 
-            <pre className="bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-[9px] text-slate-900 overflow-x-auto leading-relaxed">
+            <pre className="bg-slate-50 border border-slate-200 rounded-lg p-3 text-[10.5px] text-slate-900 overflow-x-auto leading-relaxed">
 {`{
   "seq_id": ${sequenceId},
   "co_ppm": ${coPpm},

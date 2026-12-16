@@ -11,6 +11,9 @@ import {
   FileDown,
   Check,
   ExternalLink,
+  Flame,
+  WifiOff,
+  FlaskConical,
 } from 'lucide-react';
 import { triggerTextDownload } from '../lib/downloadHelper';
 import { useLiveTelemetry } from '../lib/useLiveTelemetry';
@@ -141,12 +144,16 @@ export const ProductPage: React.FC<ProductPageProps> = ({ onNavigate }) => {
   return (
     <div className="w-full overflow-x-hidden bg-white text-slate-950">
       {/* BAND 1: Flagship Dark Obsidian Instrument Hero + Live Node Console */}
-      <section className="relative bg-[#0B0F14] text-white pt-12 sm:pt-16 pb-14 sm:pb-20 overflow-hidden border-b border-slate-800">
+      <section className="relative bg-[#0B0F14] text-white pt-10 sm:pt-14 pb-12 sm:pb-16 overflow-hidden border-b border-slate-800">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(#1e293b_1px,transparent_1px)] [background-size:24px_24px] opacity-35"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_78%_18%,rgba(16,185,129,0.12),transparent_58%)]"
         />
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgba(148,163,184,0.04)_1px,transparent_1px),linear-gradient(to_bottom,rgba(148,163,184,0.04)_1px,transparent_1px)] bg-[size:64px_64px]"
+        />
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
             {/* Left Editorial Headline & Clear Primary Action */}
             <motion.div
@@ -417,17 +424,17 @@ export const ProductPage: React.FC<ProductPageProps> = ({ onNavigate }) => {
             </motion.div>
           </div>
 
-          {/* Full-Width Key Specs Hairline Bar */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-px bg-slate-800 rounded-xl border border-slate-800 overflow-hidden">
-            <div className="bg-[#0F151E] p-5 sm:p-6">
-              <div className="text-xs font-mono text-slate-400">Sensing Matrix</div>
-              <div className="text-base sm:text-lg font-semibold text-white mt-1">CO · VOC Ind. · LPG · DHT22</div>
+          {/* Full-Width Unboxed Key Specs Hairline Bar */}
+          <div className="border-t border-slate-800/90 pt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-800/90">
+            <div className="py-4 sm:py-0 sm:pr-6">
+              <div className="text-[11px] font-mono text-slate-400">Sensing Matrix</div>
+              <div className="text-base font-semibold text-white mt-1">CO · VOC Ind. · LPG · DHT22</div>
               <div className="text-xs text-slate-400 mt-0.5">16-sample averaging (nano_node)</div>
             </div>
 
-            <div className="bg-[#0F151E] p-5 sm:p-6">
-              <div className="text-xs font-mono text-slate-400">Endurance Run (#{ENDURANCE_BENCHMARK.sessionId})</div>
-              <div className="text-base sm:text-lg font-semibold text-emerald-400 mt-1 tabular-nums">
+            <div className="py-4 sm:py-0 sm:px-6">
+              <div className="text-[11px] font-mono text-slate-400">Endurance Run (#{ENDURANCE_BENCHMARK.sessionId})</div>
+              <div className="text-base font-semibold text-emerald-400 mt-1 tabular-nums">
                 4 h 37 min · {ENDURANCE_BENCHMARK.sessionRecords.toLocaleString()} Rows
               </div>
               <div className="text-xs text-slate-400 mt-0.5">
@@ -435,15 +442,15 @@ export const ProductPage: React.FC<ProductPageProps> = ({ onNavigate }) => {
               </div>
             </div>
 
-            <div className="bg-[#0F151E] p-5 sm:p-6">
-              <div className="text-xs font-mono text-slate-400">Portable Build &amp; Power</div>
-              <div className="text-base sm:text-lg font-semibold text-white mt-1">ST7789 + 5× TTP223</div>
+            <div className="py-4 sm:py-0 sm:px-6">
+              <div className="text-[11px] font-mono text-slate-400">Portable Build &amp; Power</div>
+              <div className="text-base font-semibold text-white mt-1">ST7789 + 5× TTP223</div>
               <div className="text-xs text-slate-400 mt-0.5">PVC carbon-fibre · 4× 18650 IP5310</div>
             </div>
 
-            <div className="bg-[#0F151E] p-5 sm:p-6">
-              <div className="text-xs font-mono text-slate-400">Telemetry Archive</div>
-              <div className="text-base sm:text-lg font-semibold text-white mt-1 tabular-nums">
+            <div className="py-4 sm:py-0 sm:pl-6">
+              <div className="text-[11px] font-mono text-slate-400">Telemetry Archive</div>
+              <div className="text-base font-semibold text-white mt-1 tabular-nums">
                 {ENDURANCE_BENCHMARK.archiveTotalRecords.toLocaleString()} Rows · {ENDURANCE_BENCHMARK.archiveSessions} Runs
               </div>
               <div className="text-xs text-slate-400 mt-0.5">1-bit SD_MMC + Supabase PostgreSQL</div>
@@ -528,55 +535,79 @@ export const ProductPage: React.FC<ProductPageProps> = ({ onNavigate }) => {
             </div>
           </div>
 
-          {/* Unboxed 5-Stage Signal Chain */}
-          <div className="grid grid-cols-2 sm:grid-cols-5 gap-6 pt-10 border-t border-slate-200">
-            <div className="space-y-1">
-              <div className="text-xs font-mono font-semibold text-emerald-700">01. Sense</div>
+          {/* Hairline-Connected 5-Stage Signal Chain */}
+          <div className="rounded-xl border border-slate-200 bg-slate-50/60 grid grid-cols-1 sm:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 overflow-hidden">
+            <div className="p-4 sm:p-5 space-y-1">
+              <div className="flex items-center justify-between text-[11px] font-mono">
+                <span className="font-semibold text-emerald-700">Sense</span>
+                <span className="text-slate-400">T90 ≤ 60 s</span>
+              </div>
               <div className="text-sm font-bold text-slate-950">Electrochemical &amp; SnO2</div>
               <p className="text-xs text-slate-600">ZE07-CO, MQ-135, MQ-6, DHT22</p>
             </div>
-            <div className="space-y-1">
-              <div className="text-xs font-mono font-semibold text-emerald-700">02. Sample</div>
+            <div className="p-4 sm:p-5 space-y-1">
+              <div className="flex items-center justify-between text-[11px] font-mono">
+                <span className="font-semibold text-emerald-700">Sample</span>
+                <span className="text-slate-400">115200 UART</span>
+              </div>
               <div className="text-sm font-bold text-slate-950">16-Sample Nano ADC</div>
-              <p className="text-xs text-slate-600">UART0 115200 (GPIO 3/1)</p>
+              <p className="text-xs text-slate-600">nano_node A0/A1/D2 → GPIO 3</p>
             </div>
-            <div className="space-y-1">
-              <div className="text-xs font-mono font-semibold text-emerald-700">03. Decide</div>
+            <div className="p-4 sm:p-5 space-y-1">
+              <div className="flex items-center justify-between text-[11px] font-mono">
+                <span className="font-semibold text-emerald-700">Decide</span>
+                <span className="text-slate-400">&lt; 10 ms MCU</span>
+              </div>
               <div className="text-sm font-bold text-slate-950">Schmitt Hysteresis</div>
               <p className="text-xs text-slate-600">Zero false-trigger oscillation</p>
             </div>
-            <div className="space-y-1">
-              <div className="text-xs font-mono font-semibold text-emerald-700">04. Respond</div>
+            <div className="p-4 sm:p-5 space-y-1">
+              <div className="flex items-center justify-between text-[11px] font-mono">
+                <span className="font-semibold text-emerald-700">Respond</span>
+                <span className="text-slate-400">GPIO 13</span>
+              </div>
               <div className="text-sm font-bold text-slate-950">85 dB @ 10 cm Siren</div>
-              <p className="text-xs text-slate-600">1.3&quot; ST7789 + GPIO 13 + 5× Touch</p>
+              <p className="text-xs text-slate-600">1.3&quot; ST7789 + 5× Touch UI</p>
             </div>
-            <div className="col-span-2 sm:col-span-1 space-y-1">
-              <div className="text-xs font-mono font-semibold text-emerald-700">05. Archive</div>
+            <div className="p-4 sm:p-5 space-y-1">
+              <div className="flex items-center justify-between text-[11px] font-mono">
+                <span className="font-semibold text-emerald-700">Archive</span>
+                <span className="text-slate-400">5.55 s Med.</span>
+              </div>
               <div className="text-sm font-bold text-slate-950">1-Bit SD + Supabase</div>
               <p className="text-xs text-slate-600">Local CSV + Android client</p>
             </div>
           </div>
 
-          {/* Clean Hairline Target Deployment Grid (Zero Card Clutter) */}
+          {/* Clean Hairline Target Deployment Grid */}
           <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-slate-200 border-y border-slate-200">
-            <div className="py-6 md:pr-8 space-y-1.5">
-              <div className="text-xs font-mono font-semibold text-emerald-700">01. LPG &amp; Burner Bays</div>
+            <div className="py-6 md:pr-8 space-y-2">
+              <div className="flex items-center gap-2 text-xs font-sans font-semibold text-emerald-700">
+                <Flame className="w-3.5 h-3.5 shrink-0" />
+                <span>LPG &amp; Burner Bays</span>
+              </div>
               <h4 className="text-base font-bold text-slate-950">Commercial Kitchens &amp; Manifolds</h4>
               <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
                 Tracks slow LPG seepage and incomplete-combustion CO simultaneously while filtering ambient steam with electrochemical CO isolation.
               </p>
             </div>
 
-            <div className="py-6 md:px-8 space-y-1.5">
-              <div className="text-xs font-mono font-semibold text-slate-700">02. Mechanical &amp; Utility Rooms</div>
+            <div className="py-6 md:px-8 space-y-2">
+              <div className="flex items-center gap-2 text-xs font-sans font-semibold text-slate-700">
+                <WifiOff className="w-3.5 h-3.5 shrink-0" />
+                <span>Mechanical &amp; Utility Rooms</span>
+              </div>
               <h4 className="text-base font-bold text-slate-950">Off-Grid Exhaust &amp; Dead-Wi-Fi Zones</h4>
               <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
                 Decoupled local MCU alarm triggers independently of Wi-Fi status while 1-bit SD_MMC preserves complete session records on disk.
               </p>
             </div>
 
-            <div className="py-6 md:pl-8 space-y-1.5">
-              <div className="text-xs font-mono font-semibold text-slate-700">03. Labs &amp; Fabrication Shops</div>
+            <div className="py-6 md:pl-8 space-y-2">
+              <div className="flex items-center gap-2 text-xs font-sans font-semibold text-slate-700">
+                <FlaskConical className="w-3.5 h-3.5 shrink-0" />
+                <span>Labs &amp; Fabrication Shops</span>
+              </div>
               <h4 className="text-base font-bold text-slate-950">Solvent Fumes &amp; Soldering Stations</h4>
               <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
                 16-sample averaged MQ-135 normalization monitors solvent and ammonia plume shifts while explicit sensor validity flags surface probe faults.

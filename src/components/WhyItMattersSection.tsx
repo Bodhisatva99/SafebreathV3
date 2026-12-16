@@ -163,40 +163,40 @@ export const WhyItMattersSection: React.FC<WhyItMattersSectionProps> = ({
             </p>
           </div>
 
-          {/* KPI Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-            <div className="p-7 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+          {/* Unboxed Hairline KPI Ribbon */}
+          <div className="border-y border-slate-200 grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-slate-200">
+            <div className="py-6 md:pr-8 space-y-2">
               <div className="text-xs font-mono font-semibold text-emerald-700">
                 Cause-Specific · GBD 2021
               </div>
               <div className="text-3xl sm:text-4xl font-bold font-mono text-slate-950 tabular-nums">
                 28,900
               </div>
-              <p className="text-xs text-slate-600 leading-relaxed">
+              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
                 Annual deaths from unintentional carbon monoxide poisoning globally (95% UI: 21,700–32,800; PMID 37813118). Tracked by ZE07-CO.
               </p>
             </div>
 
-            <div className="p-7 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+            <div className="py-6 md:px-8 space-y-2">
               <div className="text-xs font-mono font-semibold text-slate-600">
                 Household Exposure · WHO (2021)
               </div>
               <div className="text-3xl sm:text-4xl font-bold font-mono text-slate-950 tabular-nums">
                 2.9 Million
               </div>
-              <p className="text-xs text-slate-600 leading-relaxed">
+              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
                 Annual deaths linked to household air pollution worldwide, underscoring the urgency of accessible indoor monitoring.
               </p>
             </div>
 
-            <div className="p-7 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+            <div className="py-6 md:pl-8 space-y-2">
               <div className="text-xs font-mono font-semibold text-slate-600">
                 Fire &amp; Heat Burns · WHO (2023 Est.)
               </div>
               <div className="text-3xl sm:text-4xl font-bold font-mono text-slate-950 tabular-nums">
                 ~163,000
               </div>
-              <p className="text-xs text-slate-600 leading-relaxed">
+              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
                 Estimated global deaths in 2023 from fire, heat and hot substances (WHO Oct 2026 fact sheet), supporting early LPG leak &amp; ambient tracking.
               </p>
             </div>

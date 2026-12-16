@@ -445,7 +445,7 @@ export const CircuitDiagramViewer: React.FC = () => {
                   <g className="transition-opacity">
                     <path d="M 150 155 L 150 190" fill="none" stroke="#10b981" strokeWidth="2.5" />
                     <circle cx="150" cy="172" r="3" fill="#10b981" />
-                    <text x="156" y="176" fill="#10b981" fontSize="10" fontFamily="monospace">AO → Nano A0 (16x)</text>
+                    <text x="156" y="176" fill="#10b981" fontSize="10" fontFamily="IBM Plex Mono, monospace">AO → Nano A0 (16x)</text>
                   </g>
                 )}
 
@@ -454,7 +454,7 @@ export const CircuitDiagramViewer: React.FC = () => {
                   <g className="transition-opacity">
                     <path d="M 150 490 L 150 460" fill="none" stroke="#10b981" strokeWidth="2.5" />
                     <circle cx="150" cy="475" r="3" fill="#10b981" />
-                    <text x="156" y="479" fill="#10b981" fontSize="10" fontFamily="monospace">AO → Nano A1 (16x)</text>
+                    <text x="156" y="479" fill="#10b981" fontSize="10" fontFamily="IBM Plex Mono, monospace">AO → Nano A1 (16x)</text>
                   </g>
                 )}
 
@@ -463,7 +463,7 @@ export const CircuitDiagramViewer: React.FC = () => {
                   <g className="transition-opacity">
                     <path d="M 80 610 L 80 460" fill="none" stroke="#3b82f6" strokeWidth="2" strokeDasharray="4 2" />
                     <circle cx="80" cy="535" r="3" fill="#3b82f6" />
-                    <text x="86" y="540" fill="#3b82f6" fontSize="10" fontFamily="monospace">DHT22 DATA → D2</text>
+                    <text x="86" y="540" fill="#3b82f6" fontSize="10" fontFamily="IBM Plex Mono, monospace">DHT22 DATA → D2</text>
                   </g>
                 )}
 
@@ -471,9 +471,9 @@ export const CircuitDiagramViewer: React.FC = () => {
                 {(activeNet === 'all' || activeNet === 'uart') && (
                   <g className="transition-opacity">
                     <path d="M 420 145 L 420 170" fill="none" stroke="#f59e0b" strokeWidth="2.5" />
-                    <text x="352" y="160" fill="#f59e0b" fontSize="10" fontFamily="monospace">TX → GPIO 16(RX)</text>
+                    <text x="352" y="160" fill="#f59e0b" fontSize="10" fontFamily="IBM Plex Mono, monospace">TX → GPIO 16(RX)</text>
                     <path d="M 500 145 L 500 170" fill="none" stroke="#f59e0b" strokeWidth="2" strokeDasharray="3 2" />
-                    <text x="506" y="160" fill="#f59e0b" fontSize="10" fontFamily="monospace">RX ← GPIO 17(TX)</text>
+                    <text x="506" y="160" fill="#f59e0b" fontSize="10" fontFamily="IBM Plex Mono, monospace">RX ← GPIO 17(TX)</text>
                   </g>
                 )}
 
@@ -482,12 +482,12 @@ export const CircuitDiagramViewer: React.FC = () => {
                   <g className="transition-opacity">
                     <path d="M 260 280 L 340 280" fill="none" stroke="#f59e0b" strokeWidth="2.5" />
                     <rect x="278" y="269" width="44" height="20" rx="4" fill="#1e293b" stroke="#f59e0b" strokeWidth="1.5" />
-                    <text x="300" y="282" textAnchor="middle" fill="#fbbf24" fontSize="8" fontFamily="monospace" fontWeight="bold">1k/2k DIV</text>
-                    <text x="262" y="262" fill="#f59e0b" fontSize="9" fontFamily="monospace">TX(D1) → GPIO 3(RX)</text>
+                    <text x="300" y="282" textAnchor="middle" fill="#fbbf24" fontSize="8" fontFamily="IBM Plex Mono, monospace" fontWeight="bold">1k/2k DIV</text>
+                    <text x="262" y="262" fill="#f59e0b" fontSize="9" fontFamily="IBM Plex Mono, monospace">TX(D1) → GPIO 3(RX)</text>
 
                     <path d="M 340 320 L 260 320" fill="none" stroke="#f59e0b" strokeWidth="2" strokeDasharray="4 2" />
                     <circle cx="300" cy="320" r="3" fill="#f59e0b" />
-                    <text x="262" y="335" fill="#f59e0b" fontSize="9" fontFamily="monospace">RX(D0) ← GPIO 1(TX)</text>
+                    <text x="262" y="335" fill="#f59e0b" fontSize="9" fontFamily="IBM Plex Mono, monospace">RX(D0) ← GPIO 1(TX)</text>
                   </g>
                 )}
 
@@ -495,9 +495,9 @@ export const CircuitDiagramViewer: React.FC = () => {
                 {(activeNet === 'all' || activeNet === 'spi') && (
                   <g className="transition-opacity">
                     <path d="M 590 205 L 618 205 L 618 90 L 650 90" fill="none" stroke="#a855f7" strokeWidth="2.5" />
-                    <text x="594" y="140" fill="#c084fc" fontSize="9" fontFamily="monospace">SPI: 18/19 (SCK/MOSI)</text>
+                    <text x="594" y="140" fill="#c084fc" fontSize="9" fontFamily="IBM Plex Mono, monospace">SPI: 18/19 (SCK/MOSI)</text>
                     <path d="M 590 222 L 632 222 L 632 115 L 650 115" fill="none" stroke="#a855f7" strokeWidth="2" strokeDasharray="3 2" />
-                    <text x="594" y="156" fill="#c084fc" fontSize="9" fontFamily="monospace">DC14 RST21 CS(-1)</text>
+                    <text x="594" y="156" fill="#c084fc" fontSize="9" fontFamily="IBM Plex Mono, monospace">DC14 RST21 CS(-1)</text>
                   </g>
                 )}
 
@@ -506,7 +506,7 @@ export const CircuitDiagramViewer: React.FC = () => {
                   <g className="transition-opacity">
                     <path d="M 650 430 L 590 430" fill="none" stroke="#38bdf8" strokeWidth="2.5" />
                     <circle cx="620" cy="430" r="3" fill="#38bdf8" />
-                    <text x="592" y="420" fill="#38bdf8" fontSize="8.5" fontFamily="monospace">5x Touch: 25,26,27,32,33</text>
+                    <text x="592" y="420" fill="#38bdf8" fontSize="8.5" fontFamily="IBM Plex Mono, monospace">5x Touch: 25,26,27,32,33</text>
                   </g>
                 )}
 
@@ -515,8 +515,8 @@ export const CircuitDiagramViewer: React.FC = () => {
                   <g className="transition-opacity">
                     <path d="M 590 475 L 620 475 L 620 570 L 650 570" fill="none" stroke="#ef4444" strokeWidth="2.5" />
                     <rect x="594" y="512" width="52" height="18" rx="4" fill="#1e293b" stroke="#ef4444" strokeWidth="1.5" />
-                    <text x="620" y="524" textAnchor="middle" fill="#fca5a5" fontSize="8" fontFamily="monospace" fontWeight="bold">DRIVER</text>
-                    <text x="592" y="468" fill="#ef4444" fontSize="9" fontFamily="monospace">GPIO 13 → Siren</text>
+                    <text x="620" y="524" textAnchor="middle" fill="#fca5a5" fontSize="8" fontFamily="IBM Plex Mono, monospace" fontWeight="bold">DRIVER</text>
+                    <text x="592" y="468" fill="#ef4444" fontSize="9" fontFamily="IBM Plex Mono, monospace">GPIO 13 → Siren</text>
                   </g>
                 )}
 
@@ -524,9 +524,9 @@ export const CircuitDiagramViewer: React.FC = () => {
                 {(activeNet === 'all' || activeNet === 'uart') && (
                   <g className="transition-opacity">
                     <path d="M 590 278 L 650 278" fill="none" stroke="#f59e0b" strokeWidth="2.5" />
-                    <text x="592" y="270" fill="#f59e0b" fontSize="8.5" fontFamily="monospace">22(TX)→3(RX)</text>
+                    <text x="592" y="270" fill="#f59e0b" fontSize="8.5" fontFamily="IBM Plex Mono, monospace">22(TX)→3(RX)</text>
                     <path d="M 650 308 L 590 308" fill="none" stroke="#f59e0b" strokeWidth="2" strokeDasharray="3 2" />
-                    <text x="592" y="322" fill="#f59e0b" fontSize="8.5" fontFamily="monospace">23(RX)←1(TX)</text>
+                    <text x="592" y="322" fill="#f59e0b" fontSize="8.5" fontFamily="IBM Plex Mono, monospace">23(RX)←1(TX)</text>
                   </g>
                 )}
 
@@ -534,10 +534,10 @@ export const CircuitDiagramViewer: React.FC = () => {
                 {(activeNet === 'all' || activeNet === 'power') && (
                   <g className="transition-opacity">
                     <line x1="20" y1="20" x2="880" y2="20" stroke="#ef4444" strokeWidth="3" />
-                    <text x="30" y="16" fill="#ef4444" fontSize="11" fontFamily="monospace" fontWeight="bold">+5.0V SENSOR RAIL / +3.3V LOGIC &amp; BLK</text>
+                    <text x="30" y="16" fill="#ef4444" fontSize="11" fontFamily="IBM Plex Mono, monospace" fontWeight="bold">+5.0V SENSOR RAIL / +3.3V LOGIC &amp; BLK</text>
 
                     <line x1="20" y1="720" x2="880" y2="720" stroke="#475569" strokeWidth="3" strokeDasharray="6 3" />
-                    <text x="30" y="714" fill="#94a3b8" fontSize="11" fontFamily="monospace" fontWeight="bold">COMMON GROUND PLANE (SHARED BY NANO, ESP32 MAIN &amp; ESP32-CAM)</text>
+                    <text x="30" y="714" fill="#94a3b8" fontSize="11" fontFamily="IBM Plex Mono, monospace" fontWeight="bold">COMMON GROUND PLANE (SHARED BY NANO, ESP32 MAIN &amp; ESP32-CAM)</text>
                   </g>
                 )}
               </svg>

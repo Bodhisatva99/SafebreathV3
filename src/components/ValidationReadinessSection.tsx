@@ -121,7 +121,7 @@ export const ValidationReadinessSection: React.FC = () => {
       {/* Header */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-5 border-b border-slate-200">
         <div className="space-y-1.5 max-w-2xl">
-          <div className="flex items-center gap-2 text-xs font-mono font-semibold text-emerald-700">
+          <div className="flex items-center gap-2 text-xs font-sans font-semibold text-emerald-700">
             <ClipboardCheck className="w-4 h-4 shrink-0" />
             <span>Measured Endurance Report &amp; Validation Matrix · Firmware f3.0rev4.0</span>
           </div>
@@ -145,44 +145,44 @@ export const ValidationReadinessSection: React.FC = () => {
         </div>
       </div>
 
-      {/* 4 Endurance Summary KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-        <div className="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-1">
-          <div className="text-[11px] font-mono text-slate-500">Session #{ENDURANCE_BENCHMARK.sessionId} Span</div>
-          <div className="text-xl font-bold font-mono text-slate-950 tabular-nums">
+      {/* Flagship Obsidian Endurance Benchmark Strip */}
+      <div className="rounded-xl bg-[#0B0F14] text-white border border-slate-800 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-800 overflow-hidden">
+        <div className="p-5 space-y-1">
+          <div className="text-[11px] font-mono text-slate-400">Session #{ENDURANCE_BENCHMARK.sessionId} Span</div>
+          <div className="text-2xl font-bold font-mono text-white tabular-nums">
             {ENDURANCE_BENCHMARK.elapsedDuration}
           </div>
-          <div className="text-[11px] text-slate-600 font-mono">
+          <div className="text-[11px] text-slate-400 font-mono">
             {ENDURANCE_BENCHMARK.testDate} · {ENDURANCE_BENCHMARK.windowIst}
           </div>
         </div>
 
-        <div className="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-1">
-          <div className="text-[11px] font-mono text-slate-500">Channel &amp; Node Validity</div>
-          <div className="text-xl font-bold font-mono text-emerald-700 tabular-nums">
+        <div className="p-5 space-y-1">
+          <div className="text-[11px] font-mono text-slate-400">Channel &amp; Node Validity</div>
+          <div className="text-2xl font-bold font-mono text-emerald-400 tabular-nums">
             {ENDURANCE_BENCHMARK.allValidityTrue.toLocaleString()} / {ENDURANCE_BENCHMARK.sessionRecords.toLocaleString()}
           </div>
-          <div className="text-[11px] text-slate-600">
-            All 4 sensors + <code className="font-mono">nano_online</code> &amp; <code className="font-mono">ze07_online</code> true
+          <div className="text-[11px] text-slate-400">
+            All 4 sensors + <code className="font-mono text-slate-200">nano_online</code> &amp; <code className="font-mono text-slate-200">ze07_online</code> true
           </div>
         </div>
 
-        <div className="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-1">
-          <div className="text-[11px] font-mono text-slate-500">Faults, Alarms &amp; Drops</div>
-          <div className="text-xl font-bold font-mono text-slate-950 tabular-nums">
+        <div className="p-5 space-y-1">
+          <div className="text-[11px] font-mono text-slate-400">Faults, Alarms &amp; Drops</div>
+          <div className="text-2xl font-bold font-mono text-white tabular-nums">
             0 / 0 / 0
           </div>
-          <div className="text-[11px] text-slate-600">
+          <div className="text-[11px] text-slate-400">
             0 alarms · 0 faults · 0 thermal latches · 0 ev_loss
           </div>
         </div>
 
-        <div className="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-1">
-          <div className="text-[11px] font-mono text-slate-500">Sampling &amp; Degraded Mode</div>
-          <div className="text-xl font-bold font-mono text-slate-950 tabular-nums">
+        <div className="p-5 space-y-1">
+          <div className="text-[11px] font-mono text-slate-400">Sampling &amp; Degraded Mode</div>
+          <div className="text-2xl font-bold font-mono text-white tabular-nums">
             {ENDURANCE_BENCHMARK.medianIntervalSec} s med.
           </div>
-          <div className="text-[11px] text-slate-600">
+          <div className="text-[11px] text-slate-400">
             {ENDURANCE_BENCHMARK.maxIntervalSec} s max gap · {ENDURANCE_BENCHMARK.degradedRecords.toLocaleString()} degraded rows
           </div>
         </div>
