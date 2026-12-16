@@ -62,7 +62,7 @@ export const WhyItMattersSection: React.FC<WhyItMattersSectionProps> = ({
       methodologyDetails:
         'WHO documents that indoor organic vapor exposure contributes to respiratory irritation and systemic illness. Because indoor air comprises mixtures rather than a single gas, WHO assesses individual chemicals qualitatively rather than reporting a single global death tally.',
       safeBreathConnection:
-        'SafeBreath uses an MQ-135 SnO2 element across RL = 1.0 kΩ as a broad-response air-quality & solvent vapor trend indicator relative to a clean-air baseline (not a compound-specific lab analyzer).',
+        'SafeBreath uses an MQ-135 SnO2 element across RL = 22 kΩ as a broad-response air-quality & solvent vapor trend indicator relative to a clean-air baseline (not a compound-specific lab analyzer).',
     },
     {
       id: 'lpg-gas',

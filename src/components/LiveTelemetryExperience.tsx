@@ -545,7 +545,7 @@ export const LiveTelemetryExperience: React.FC<LiveTelemetryExperienceProps> = (
               <span className="text-xs font-mono uppercase text-slate-400">ind.</span>
             </div>
             <div className="text-[11px] text-slate-500 mt-1 flex items-center justify-between font-mono">
-              <span>MQ-135 · 16x ADC Avg</span>
+              <span>MQ-135 · 32x ADC Avg</span>
               {renderValidityLabel(currentLog?.voc_valid)}
             </div>
           </div>
@@ -581,7 +581,7 @@ export const LiveTelemetryExperience: React.FC<LiveTelemetryExperienceProps> = (
               <span className="text-xs font-mono uppercase text-slate-400">ppm</span>
             </div>
             <div className="text-[11px] text-slate-500 mt-1 flex items-center justify-between font-mono">
-              <span>MQ-6 · 16x ADC Avg</span>
+              <span>MQ-6 · 32x ADC Avg</span>
               {renderValidityLabel(currentLog?.lpg_valid)}
             </div>
           </div>
@@ -775,7 +775,7 @@ export const LiveTelemetryExperience: React.FC<LiveTelemetryExperienceProps> = (
             Last DB Fetch: <strong className="text-slate-900">{formattedLastFetch}</strong>
           </span>
           <span>
-            Firmware: <strong className="text-slate-900">{currentLog?.firmware_rev || 'f3.0rev4.0 (16x ADC)'}</strong>
+            Firmware: <strong className="text-slate-900">{currentLog?.firmware_rev || 'f3.0rev4.0 (32x ADC)'}</strong>
           </span>
         </div>
       </div>

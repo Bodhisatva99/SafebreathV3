@@ -27,7 +27,7 @@ export const SafetyStateEngine: React.FC = () => {
     },
     voc: {
       name: 'Air Quality / Broadband VOC Indicator',
-      sensor: 'MQ-135 Broad-Response Indicator (RL = 1.0 kΩ)',
+      sensor: 'MQ-135 Broad-Response Indicator (RL = 22 kΩ)',
       unit: 'ind.',
       warnEnter: SHARED_THRESHOLDS.voc.warnEnter,
       warnClear: SHARED_THRESHOLDS.voc.warnClear,

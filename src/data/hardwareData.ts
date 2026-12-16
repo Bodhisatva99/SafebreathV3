@@ -9,8 +9,8 @@ export const SYSTEM_SPECS = {
   firmwareBaseline: {
     mq135BaselineADC: 49.81,
     mq6BaselineADC: 14.82,
-    loadResistorRL: 1.0, // kOhm
-    adcAveragingSamples: 16,
+    loadResistorRL: 22.0, // kOhm
+    adcAveragingSamples: 32,
     telemetryBroadcastRateSec: 5.55, // Observed median export interval (session #755674794)
     initialBurnInHours: 48,
     runtimeWarmupSec: 180,
@@ -166,7 +166,7 @@ export const BILL_OF_MATERIALS: BOMItem[] = [
   {
     component: 'MQ-135 Air-Quality Sensor',
     subsystem: 'Sensors',
-    partNumber: 'Hanwei / Winsen MQ-135 (RL = 1.0 kΩ)',
+    partNumber: 'Hanwei / Winsen MQ-135 (RL = 22 kΩ)',
     estimatedCostUsd: 2.10,
     estimatedCostInr: 165,
     supplierRef: 'Robu.in / Evelta (Nov 2026)',
@@ -176,7 +176,7 @@ export const BILL_OF_MATERIALS: BOMItem[] = [
   {
     component: 'MQ-6 Combustible LPG Sensor',
     subsystem: 'Sensors',
-    partNumber: 'Hanwei / Winsen MQ-6 (RL = 1.0 kΩ)',
+    partNumber: 'Hanwei / Winsen MQ-6 (RL = 22 kΩ)',
     estimatedCostUsd: 2.20,
     estimatedCostInr: 175,
     supplierRef: 'Robu.in / Evelta (Nov 2026)',

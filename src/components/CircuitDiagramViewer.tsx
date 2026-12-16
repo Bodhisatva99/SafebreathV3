@@ -149,7 +149,7 @@ export const CircuitDiagramViewer: React.FC = () => {
       name: 'MQ-135 VOC Sensor',
       type: 'SnO2 Broad-Response Probe',
       voltage: '5V Heater & Circuit',
-      role: 'VOC analog indicator wired to Arduino Nano A0 (16-sample ADC averaging in f3.0rev4.0).',
+      role: 'VOC analog indicator wired to Arduino Nano A0 (32-sample ADC averaging across 22 kΩ RL in f3.0rev4.0).',
       x: 40,
       y: 50,
       width: 220,
@@ -164,7 +164,7 @@ export const CircuitDiagramViewer: React.FC = () => {
       name: 'MQ-6 LPG & Propane Sensor',
       type: 'Combustible Gas Probe',
       voltage: '5V Heater & Circuit',
-      role: 'LPG analog sensor wired to Arduino Nano A1 (16-sample ADC averaging in f3.0rev4.0).',
+      role: 'LPG analog sensor wired to Arduino Nano A1 (32-sample ADC averaging across 22 kΩ RL in f3.0rev4.0).',
       x: 40,
       y: 490,
       width: 220,
@@ -363,7 +363,7 @@ export const CircuitDiagramViewer: React.FC = () => {
         {[
           { id: 'all', label: 'All Interconnects', color: 'bg-slate-900 text-white' },
           { id: 'power', label: '5V / 3.3V & Common GND', color: 'bg-red-600 text-white' },
-          { id: 'analog', label: 'Analog ADC (A0, A1 · 16x Avg)', color: 'bg-emerald-600 text-white' },
+          { id: 'analog', label: 'Analog ADC (A0, A1 · 32x Avg)', color: 'bg-emerald-600 text-white' },
           { id: 'uart', label: 'Crossed UART0 / UART1 / UART2', color: 'bg-amber-600 text-white' },
           { id: 'spi', label: 'SPI (ST7789) & 1-Bit SD_MMC', color: 'bg-purple-700 text-white' },
           { id: 'digital', label: 'Digital (DHT22 D2, 5x TTP223, Buzzer 13)', color: 'bg-blue-600 text-white' }
@@ -445,7 +445,7 @@ export const CircuitDiagramViewer: React.FC = () => {
                   <g className="transition-opacity">
                     <path d="M 150 155 L 150 190" fill="none" stroke="#10b981" strokeWidth="2.5" />
                     <circle cx="150" cy="172" r="3" fill="#10b981" />
-                    <text x="156" y="176" fill="#10b981" fontSize="10" fontFamily="IBM Plex Mono, monospace">AO → Nano A0 (16x)</text>
+                    <text x="156" y="176" fill="#10b981" fontSize="10" fontFamily="IBM Plex Mono, monospace">AO → Nano A0 (32x)</text>
                   </g>
                 )}
 
@@ -454,7 +454,7 @@ export const CircuitDiagramViewer: React.FC = () => {
                   <g className="transition-opacity">
                     <path d="M 150 490 L 150 460" fill="none" stroke="#10b981" strokeWidth="2.5" />
                     <circle cx="150" cy="475" r="3" fill="#10b981" />
-                    <text x="156" y="479" fill="#10b981" fontSize="10" fontFamily="IBM Plex Mono, monospace">AO → Nano A1 (16x)</text>
+                    <text x="156" y="479" fill="#10b981" fontSize="10" fontFamily="IBM Plex Mono, monospace">AO → Nano A1 (32x)</text>
                   </g>
                 )}
 
@@ -595,7 +595,7 @@ export const CircuitDiagramViewer: React.FC = () => {
             <div className="flex items-center gap-4 flex-wrap">
               <span className="flex items-center gap-1.5"><span className="w-3.5 h-0.5 bg-red-500 rounded-full" /> +5V / +3.3V DC</span>
               <span className="flex items-center gap-1.5"><span className="w-3.5 h-0.5 bg-amber-500 rounded-full" /> Crossed UART (0/1/2)</span>
-              <span className="flex items-center gap-1.5"><span className="w-3.5 h-0.5 bg-emerald-500 rounded-full" /> Analog ADC (16x)</span>
+              <span className="flex items-center gap-1.5"><span className="w-3.5 h-0.5 bg-emerald-500 rounded-full" /> Analog ADC (32x)</span>
               <span className="flex items-center gap-1.5"><span className="w-3.5 h-0.5 bg-purple-500 rounded-full" /> SPI (ST7789) / 1-Bit SD</span>
               <span className="flex items-center gap-1.5"><span className="w-3.5 h-0.5 bg-sky-400 rounded-full" /> Digital (5x TTP223 / DHT22)</span>
             </div>

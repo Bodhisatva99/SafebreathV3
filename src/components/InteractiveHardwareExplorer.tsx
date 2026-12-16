@@ -81,7 +81,7 @@ export const InteractiveHardwareExplorer: React.FC = () => {
             <div className="space-y-2">
               <div className="text-[11px] font-mono text-slate-500 flex items-center justify-between">
                 <span className="font-semibold text-slate-700">01. Sensing Front-End</span>
-                <span className="text-slate-700 font-medium">UART2 / 16x ADC / Single-Wire</span>
+                <span className="text-slate-700 font-medium">UART2 / 32x ADC / Single-Wire</span>
               </div>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                 {['ze07-co', 'mq-135', 'mq-6', 'dht22'].map((id) => {
@@ -108,9 +108,9 @@ export const InteractiveHardwareExplorer: React.FC = () => {
                         {id === 'ze07-co'
                           ? 'UART2 (9600)'
                           : id === 'mq-135'
-                          ? 'Nano A0 (16x)'
+                          ? 'Nano A0 (32x)'
                           : id === 'mq-6'
-                          ? 'Nano A1 (16x)'
+                          ? 'Nano A1 (32x)'
                           : 'Nano D2'}
                       </div>
                     </button>

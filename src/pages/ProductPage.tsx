@@ -172,7 +172,7 @@ export const ProductPage: React.FC<ProductPageProps> = ({ onNavigate }) => {
               </h1>
 
               <p className="text-base sm:text-lg text-slate-300 leading-relaxed max-w-xl">
-                Portable multi-channel atmospheric monitor uniting electrochemical CO sensing (ZE07-CO), 16-sample averaged VOC and LPG indicators (MQ-135, MQ-6), and DHT22 climate compensation across three controllers with a 1.3&quot; ST7789 IPS UI, 5× TTP223 touch keys, 1-bit SD_MMC black-box logging, and 1S4P IP5310 battery power.
+                Portable multi-channel atmospheric monitor uniting electrochemical CO sensing (ZE07-CO), 32-sample averaged VOC and LPG indicators (MQ-135, MQ-6), and DHT22 climate compensation across three controllers with a 1.3&quot; ST7789 IPS UI, 5× TTP223 touch keys, 1-bit SD_MMC black-box logging, and 1S4P IP5310 battery power.
               </p>
 
               <div className="space-y-3 pt-1">
@@ -429,7 +429,7 @@ export const ProductPage: React.FC<ProductPageProps> = ({ onNavigate }) => {
             <div className="py-4 sm:py-0 sm:pr-6">
               <div className="text-[11px] font-mono text-slate-400">Sensing Matrix</div>
               <div className="text-base font-semibold text-white mt-1">CO · VOC Ind. · LPG · DHT22</div>
-              <div className="text-xs text-slate-400 mt-0.5">16-sample averaging (nano_node)</div>
+              <div className="text-xs text-slate-400 mt-0.5">32-sample averaging (nano_node)</div>
             </div>
 
             <div className="py-4 sm:py-0 sm:px-6">
@@ -494,9 +494,9 @@ export const ProductPage: React.FC<ProductPageProps> = ({ onNavigate }) => {
                   <span className="font-semibold text-emerald-700">02. VOC &amp; LPG Array</span>
                   <span>MQ-135 (A0) · MQ-6 (A1)</span>
                 </div>
-                <h3 className="text-lg font-bold text-slate-950">16-Sample Averaged SnO2 Channels</h3>
+                <h3 className="text-lg font-bold text-slate-950">32-Sample Averaged SnO2 Channels</h3>
                 <p className="text-sm text-slate-600 leading-relaxed">
-                  16-sample averaged analog reads across R<sub>L</sub> = 1.0 kΩ and dynamic R<sub>s</sub>/R<sub>0</sub> normalization track air-quality drift and propane/butane seepage (&ge; 48 h initial burn-in).
+                  32-sample averaged analog reads across R<sub>L</sub> = 22 kΩ and dynamic R<sub>s</sub>/R<sub>0</sub> normalization track air-quality drift and propane/butane seepage (&ge; 48 h initial burn-in).
                 </p>
               </div>
 
@@ -550,7 +550,7 @@ export const ProductPage: React.FC<ProductPageProps> = ({ onNavigate }) => {
                 <span className="font-semibold text-emerald-700">Sample</span>
                 <span className="text-slate-400">115200 UART</span>
               </div>
-              <div className="text-sm font-bold text-slate-950">16-Sample Nano ADC</div>
+              <div className="text-sm font-bold text-slate-950">32-Sample Nano ADC</div>
               <p className="text-xs text-slate-600">nano_node A0/A1/D2 → GPIO 3</p>
             </div>
             <div className="p-4 sm:p-5 space-y-1">
@@ -610,7 +610,7 @@ export const ProductPage: React.FC<ProductPageProps> = ({ onNavigate }) => {
               </div>
               <h4 className="text-base font-bold text-slate-950">Solvent Fumes &amp; Soldering Stations</h4>
               <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                16-sample averaged MQ-135 normalization monitors solvent and ammonia plume shifts while explicit sensor validity flags surface probe faults.
+                32-sample averaged MQ-135 normalization monitors solvent and ammonia plume shifts while explicit sensor validity flags surface probe faults.
               </p>
             </div>
           </div>

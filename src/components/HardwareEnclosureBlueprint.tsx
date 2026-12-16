@@ -21,7 +21,7 @@ const BLUEPRINT_ZONES: BlueprintZone[] = [
     subtitle: 'ZE07-CO · MQ-135 · MQ-6 · DHT22',
     specLine: 'Metal-mesh intake guard · Open convection',
     detail:
-      'Electrochemical CO module (ZE07-CO, 9600 UART2 to GPIO 16/17), 16-sample averaged SnO2 VOC/LPG channels (A0/A1 across RL = 1.0 kΩ), and DHT22 temperature/humidity probe (Nano D2) shielded behind a breathable metal mesh grille.',
+      'Electrochemical CO module (ZE07-CO, 9600 UART2 to GPIO 16/17), 32-sample averaged SnO2 VOC/LPG channels (A0/A1 across RL = 22 kΩ), and DHT22 temperature/humidity probe (Nano D2) shielded behind a breathable metal mesh grille.',
   },
   {
     id: 'nano',
@@ -30,7 +30,7 @@ const BLUEPRINT_ZONES: BlueprintZone[] = [
     subtitle: 'A0 · A1 · D2 · A2–A5 Floating RNG',
     specLine: 'UART0 115200 · 5V → 3.3V divider on D1 → GPIO 3',
     detail:
-      'Acquires 16-sample averaged analog voltages on A0/A1 and DHT22 single-wire data on D2 while leaving A2–A5 floating for firmware RNG seeding. Streams crossed 115200 Serial packets across a resistive divider into dev_master GPIO 3.',
+      'Acquires 32-sample averaged analog voltages on A0/A1 and DHT22 single-wire data on D2 while leaving A2–A5 floating for firmware RNG seeding. Streams crossed 115200 Serial packets across a resistive divider into dev_master GPIO 3.',
   },
   {
     id: 'master',
@@ -198,7 +198,7 @@ export const HardwareEnclosureBlueprint: React.FC<HardwareEnclosureBlueprintProp
                 Arduino Nano
               </text>
               <text x="46" y="195" fill="#94A3B8" fontSize="9" fontFamily="IBM Plex Mono, monospace">
-                16× ADC Avg (A0/A1)
+                32× ADC Avg (A0/A1)
               </text>
               <text x="46" y="211" fill="#94A3B8" fontSize="9" fontFamily="IBM Plex Mono, monospace">
                 A2–A5 Floating RNG

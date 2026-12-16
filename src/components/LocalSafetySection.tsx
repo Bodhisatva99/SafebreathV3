@@ -49,7 +49,7 @@ export const LocalSafetySection: React.FC = () => {
             <div className="p-3 rounded-lg bg-slate-50 border border-slate-200 space-y-1">
               <div className="text-[11px] text-slate-500">02</div>
               <div className="font-bold text-slate-950">Averaging</div>
-              <div className="text-[11px] text-emerald-700">16x ADC Avg</div>
+              <div className="text-[11px] text-emerald-700">32x ADC Avg</div>
             </div>
 
             <div className="p-3 rounded-lg bg-slate-50 border border-slate-200 space-y-1">
