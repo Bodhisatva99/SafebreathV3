@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
 import {
   Wind,
   Activity,
   Cpu,
   Database,
   Smartphone,
-  ChevronRight,
   ShieldCheck,
   HardDrive,
 } from 'lucide-react';
@@ -127,35 +127,62 @@ export const InteractiveSystemArchitecture: React.FC = () => {
     <div className="space-y-5">
       {/* Top 7-Stage Pipeline Ribbon */}
       <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 overflow-x-auto">
-        <div className="flex items-center min-w-[680px] justify-between">
+        <div className="flex items-center min-w-[700px] justify-between gap-1">
           {layers.map((layer, idx) => {
             const isSelected = activeLayer === idx;
+            const isPast = idx < activeLayer;
             return (
               <React.Fragment key={layer.id}>
                 <button
                   type="button"
                   onClick={() => setActiveLayer(idx)}
-                  className={`flex flex-col items-center gap-1.5 px-3 py-2.5 rounded-xl text-center transition-colors cursor-pointer ${
+                  className={`relative flex flex-col items-center gap-1.5 px-3 py-2.5 rounded-xl text-center transition-colors cursor-pointer ${
                     isSelected
-                      ? 'bg-emerald-50/70 border border-emerald-700 text-slate-950'
+                      ? 'text-slate-950'
                       : 'hover:bg-slate-50 border border-transparent'
                   }`}
                 >
+                  {isSelected && (
+                    <motion.span
+                      layoutId="pipeline-active-stage"
+                      transition={{ type: 'spring', stiffness: 440, damping: 32 }}
+                      className="absolute inset-0 rounded-xl bg-emerald-50/80 border border-emerald-700"
+                      aria-hidden="true"
+                    />
+                  )}
                   <div
-                    className={`w-9 h-9 rounded-lg flex items-center justify-center ${
+                    className={`relative z-10 w-9 h-9 rounded-lg flex items-center justify-center transition-colors ${
                       isSelected ? 'bg-white text-emerald-700 border border-emerald-200' : 'bg-slate-100 text-slate-600'
                     }`}
                   >
                     {layer.icon}
                   </div>
-                  <span className="text-[11px] font-semibold text-slate-900 whitespace-nowrap">
+                  <span className="relative z-10 text-[11px] font-semibold text-slate-900 whitespace-nowrap">
                     {layer.name.split(' ')[0]}
                   </span>
-                  <span className="text-[11px] font-mono text-slate-500">Stage {layer.number}</span>
+                  <span className="relative z-10 text-[11px] font-mono text-slate-500">Stage {layer.number}</span>
                 </button>
 
                 {idx < layers.length - 1 && (
-                  <ChevronRight className="w-4 h-4 text-slate-300 shrink-0" />
+                  <svg viewBox="0 0 28 12" className="w-7 h-3 shrink-0" aria-hidden="true">
+                    <line
+                      x1="0"
+                      y1="6"
+                      x2="24"
+                      y2="6"
+                      stroke={isPast || isSelected ? '#059669' : '#cbd5e1'}
+                      strokeWidth="1.5"
+                      className={isSelected ? 'sb-flow-dash' : undefined}
+                    />
+                    <polyline
+                      points="19,2 25,6 19,10"
+                      fill="none"
+                      stroke={isPast || isSelected ? '#059669' : '#cbd5e1'}
+                      strokeWidth="1.5"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
                 )}
               </React.Fragment>
             );
@@ -164,36 +191,44 @@ export const InteractiveSystemArchitecture: React.FC = () => {
       </div>
 
       {/* Stage Details */}
-      <div className="bg-white rounded-xl border border-slate-200 p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        <div className="lg:col-span-7 space-y-4">
-          <div className="flex flex-wrap items-center gap-2.5 text-xs">
-            <span className="font-sans font-semibold text-emerald-700">
-              Stage {current.number} of 07
-            </span>
-            <span className="text-slate-300">·</span>
-            <span className="font-mono text-slate-500">{current.subtitle}</span>
-          </div>
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={current.id}
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -6 }}
+          transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+          className="bg-white rounded-xl border border-slate-200 p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start"
+        >
+          <div className="lg:col-span-7 space-y-4">
+            <div className="flex flex-wrap items-center gap-2.5 text-xs">
+              <span className="font-sans font-semibold text-emerald-700">
+                Stage {current.number} of 07
+              </span>
+              <span className="text-slate-300">·</span>
+              <span className="font-mono text-slate-500">{current.subtitle}</span>
+            </div>
 
-          <h3 className="text-2xl font-bold text-slate-950 tracking-tight">{current.name}</h3>
+            <h3 className="text-2xl font-bold text-slate-950 tracking-tight">{current.name}</h3>
 
-          <p className="text-slate-600 text-sm leading-relaxed">{current.desc}</p>
+            <p className="text-slate-600 text-sm leading-relaxed">{current.desc}</p>
 
-          <div className="space-y-2 pt-2">
-            <span className="text-xs font-sans font-semibold text-slate-700 block">
-              Stage Specifications
-            </span>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              {current.metrics.map((m, i) => (
-                <div
-                  key={i}
-                  className="p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs font-mono text-slate-800"
-                >
-                  {m}
-                </div>
-              ))}
+            <div className="space-y-2 pt-2">
+              <span className="text-xs font-sans font-semibold text-slate-700 block">
+                Stage Specifications
+              </span>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                {current.metrics.map((m, i) => (
+                  <div
+                    key={i}
+                    className="p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs font-mono text-slate-800"
+                  >
+                    {m}
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
-        </div>
 
         <div className="lg:col-span-5 bg-slate-50 rounded-xl border border-slate-200 p-5 space-y-4 text-xs font-mono">
           <div className="flex items-center justify-between pb-2.5 border-b border-slate-200 text-slate-500">
@@ -251,7 +286,8 @@ export const InteractiveSystemArchitecture: React.FC = () => {
             </button>
           </div>
         </div>
-      </div>
+      </motion.div>
+      </AnimatePresence>
     </div>
   );
 };

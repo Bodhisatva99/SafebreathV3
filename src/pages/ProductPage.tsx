@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { motion } from 'motion/react';
+import { motion, AnimatePresence } from 'motion/react';
 import { NavSection } from '../types';
 import {
   ArrowRight,
@@ -111,7 +111,7 @@ export const ProductPage: React.FC<ProductPageProps> = ({ onNavigate }) => {
     );
   };
 
-  const renderThresholdBar = (
+  const renderRadialGauge = (
     val: number | undefined,
     maxScale: number,
     warn: number,
@@ -119,18 +119,82 @@ export const ProductPage: React.FC<ProductPageProps> = ({ onNavigate }) => {
     isValid?: boolean
   ) => {
     const num = typeof val === 'number' && Number.isFinite(val) && isValid !== false ? val : 0;
-    const pct = Math.min(100, Math.max(0, (num / maxScale) * 100));
-    const tone =
+    const clampedRatio = Math.min(1, Math.max(0, num / maxScale));
+    const warnAngle = Math.min(1, Math.max(0, warn / maxScale)) * Math.PI;
+    const dangerAngle = Math.min(1, Math.max(0, danger / maxScale)) * Math.PI;
+
+    const strokeColor =
       isValid === false || num > danger
-        ? 'bg-rose-500'
+        ? '#f43f5e'
         : num > warn
-        ? 'bg-amber-400'
-        : 'bg-emerald-500';
+        ? '#f59e0b'
+        : '#10b981';
+
+    const cx = 56;
+    const cy = 50;
+    const r = 38;
+    const arcLen = Math.PI * r;
+    const dashOffset = arcLen * (1 - clampedRatio);
+
+    const tickCoord = (rad: number, radiusOffset: number) => {
+      const a = Math.PI - rad;
+      return {
+        x: cx + (r + radiusOffset) * Math.cos(a),
+        y: cy - (r + radiusOffset) * Math.sin(a),
+      };
+    };
+
+    const wIn = tickCoord(warnAngle, -3);
+    const wOut = tickCoord(warnAngle, 4);
+    const dIn = tickCoord(dangerAngle, -3);
+    const dOut = tickCoord(dangerAngle, 4);
 
     return (
-      <div className="mt-2.5 h-1 rounded-full bg-slate-800 overflow-hidden">
-        <div className={`h-full transition-all duration-300 ${tone}`} style={{ width: `${pct}%` }} />
-      </div>
+      <svg
+        viewBox="0 0 112 56"
+        className="w-full h-11 mt-1.5 overflow-visible"
+        aria-hidden="true"
+      >
+        {/* Background track */}
+        <path
+          d={`M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${cx + r} ${cy}`}
+          fill="none"
+          stroke="#1e293b"
+          strokeWidth="4.5"
+          strokeLinecap="round"
+        />
+        {/* Active calibrated fill arc */}
+        <motion.path
+          d={`M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${cx + r} ${cy}`}
+          fill="none"
+          stroke={strokeColor}
+          strokeWidth="4.5"
+          strokeLinecap="round"
+          strokeDasharray={arcLen}
+          initial={{ strokeDashoffset: arcLen }}
+          animate={{ strokeDashoffset: dashOffset }}
+          transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
+        />
+        {/* Warn & Danger threshold ticks */}
+        <line
+          x1={wIn.x}
+          y1={wIn.y}
+          x2={wOut.x}
+          y2={wOut.y}
+          stroke="#f59e0b"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+        />
+        <line
+          x1={dIn.x}
+          y1={dIn.y}
+          x2={dOut.x}
+          y2={dOut.y}
+          stroke="#f43f5e"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+        />
+      </svg>
     );
   };
 
@@ -147,12 +211,24 @@ export const ProductPage: React.FC<ProductPageProps> = ({ onNavigate }) => {
       <section className="relative bg-[#0B0F14] text-white pt-10 sm:pt-14 pb-12 sm:pb-16 overflow-hidden border-b border-slate-800">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_78%_18%,rgba(16,185,129,0.12),transparent_58%)]"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_78%_18%,rgba(16,185,129,0.14),transparent_58%)]"
         />
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgba(148,163,184,0.04)_1px,transparent_1px),linear-gradient(to_bottom,rgba(148,163,184,0.04)_1px,transparent_1px)] bg-[size:64px_64px]"
         />
+        {/* Subtle Precision Instrument Rings Behind Hero Console */}
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 600 600"
+          className="pointer-events-none hidden lg:block absolute -right-20 -top-24 w-[620px] h-[620px] opacity-[0.18]"
+        >
+          <circle cx="300" cy="300" r="260" fill="none" stroke="#10b981" strokeWidth="0.75" strokeDasharray="4 8" />
+          <circle cx="300" cy="300" r="205" fill="none" stroke="#334155" strokeWidth="0.75" />
+          <circle cx="300" cy="300" r="145" fill="none" stroke="#1e293b" strokeWidth="0.75" strokeDasharray="2 6" />
+          <line x1="300" y1="20" x2="300" y2="580" stroke="#1e293b" strokeWidth="0.75" />
+          <line x1="20" y1="300" x2="580" y2="300" stroke="#1e293b" strokeWidth="0.75" />
+        </svg>
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
             {/* Left Editorial Headline & Clear Primary Action */}
@@ -279,24 +355,24 @@ export const ProductPage: React.FC<ProductPageProps> = ({ onNavigate }) => {
                   </div>
                 )}
 
-                {/* Live 3 Primary Gas Readouts (1px Hairline Divided Cells) */}
+                {/* Live 3 Primary Gas Readouts with Calibrated Radial Micro-Gauges */}
                 <div className="grid grid-cols-3 gap-px bg-slate-800 rounded-lg border border-slate-800 overflow-hidden">
                   <div className="bg-[#0B0F14] p-3.5 sm:p-4">
                     <div className="flex items-center justify-between text-[11px] font-mono text-slate-400">
                       <span>CO</span>
                       <span>ZE07</span>
                     </div>
-                    <div className="text-xl sm:text-2xl font-bold font-mono tabular-nums mt-1.5">
-                      {renderHeroValue(liveReading?.co_ppm, liveReading?.co_valid)}
-                    </div>
-                    <div className="text-[11px] font-mono text-slate-400">ppm · warn 35</div>
-                    {renderThresholdBar(
+                    {renderRadialGauge(
                       liveReading?.co_ppm,
                       120,
                       SHARED_THRESHOLDS.co.warnEnter,
                       SHARED_THRESHOLDS.co.dangerEnter,
                       liveReading?.co_valid
                     )}
+                    <div className="text-xl sm:text-2xl font-bold font-mono tabular-nums mt-0.5 text-center">
+                      {renderHeroValue(liveReading?.co_ppm, liveReading?.co_valid)}
+                    </div>
+                    <div className="text-[11px] font-mono text-slate-400 text-center">ppm · warn 35</div>
                   </div>
 
                   <div className="bg-[#0B0F14] p-3.5 sm:p-4">
@@ -304,17 +380,17 @@ export const ProductPage: React.FC<ProductPageProps> = ({ onNavigate }) => {
                       <span>VOC Ind.</span>
                       <span>MQ-135</span>
                     </div>
-                    <div className="text-xl sm:text-2xl font-bold font-mono tabular-nums mt-1.5">
-                      {renderHeroValue(liveReading?.voc_ppm, liveReading?.voc_valid)}
-                    </div>
-                    <div className="text-[11px] font-mono text-slate-400">idx · warn 200</div>
-                    {renderThresholdBar(
+                    {renderRadialGauge(
                       liveReading?.voc_ppm,
                       SHARED_THRESHOLDS.voc.maxScale,
                       SHARED_THRESHOLDS.voc.warnEnter,
                       SHARED_THRESHOLDS.voc.dangerEnter,
                       liveReading?.voc_valid
                     )}
+                    <div className="text-xl sm:text-2xl font-bold font-mono tabular-nums mt-0.5 text-center">
+                      {renderHeroValue(liveReading?.voc_ppm, liveReading?.voc_valid)}
+                    </div>
+                    <div className="text-[11px] font-mono text-slate-400 text-center">idx · warn 200</div>
                   </div>
 
                   <div className="bg-[#0B0F14] p-3.5 sm:p-4">
@@ -322,17 +398,17 @@ export const ProductPage: React.FC<ProductPageProps> = ({ onNavigate }) => {
                       <span>LPG</span>
                       <span>MQ-6</span>
                     </div>
-                    <div className="text-xl sm:text-2xl font-bold font-mono tabular-nums mt-1.5">
-                      {renderHeroValue(liveReading?.lpg_ppm, liveReading?.lpg_valid)}
-                    </div>
-                    <div className="text-[11px] font-mono text-slate-400">ppm · warn 500</div>
-                    {renderThresholdBar(
+                    {renderRadialGauge(
                       liveReading?.lpg_ppm,
                       SHARED_THRESHOLDS.lpg.maxScale,
                       SHARED_THRESHOLDS.lpg.warnEnter,
                       SHARED_THRESHOLDS.lpg.dangerEnter,
                       liveReading?.lpg_valid
                     )}
+                    <div className="text-xl sm:text-2xl font-bold font-mono tabular-nums mt-0.5 text-center">
+                      {renderHeroValue(liveReading?.lpg_ppm, liveReading?.lpg_valid)}
+                    </div>
+                    <div className="text-[11px] font-mono text-slate-400 text-center">ppm · warn 500</div>
                   </div>
                 </div>
 
@@ -396,28 +472,39 @@ export const ProductPage: React.FC<ProductPageProps> = ({ onNavigate }) => {
                   </button>
                 </div>
 
-                {/* 3-Node Architecture Hairline Spec Strip */}
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-px bg-slate-800 rounded-lg border border-slate-800 overflow-hidden text-[11px] font-mono">
-                  <div className="bg-[#0B0F14] px-3 py-2.5">
-                    <div className="font-semibold text-white flex items-center gap-1.5">
-                      <Cpu className="w-3 h-3 text-emerald-400 shrink-0" />
-                      <span>nano_node</span>
+                {/* Animated 3-Node Architecture Hairline Conduit */}
+                <div className="space-y-1.5">
+                  <svg viewBox="0 0 420 14" className="hidden sm:block w-full h-3.5" aria-hidden="true">
+                    <line x1="70" y1="7" x2="210" y2="7" stroke="#1e293b" strokeWidth="1.5" />
+                    <line x1="70" y1="7" x2="210" y2="7" stroke="#10b981" strokeWidth="1.5" className="sb-flow-dash" />
+                    <line x1="210" y1="7" x2="350" y2="7" stroke="#1e293b" strokeWidth="1.5" />
+                    <line x1="210" y1="7" x2="350" y2="7" stroke="#f59e0b" strokeWidth="1.5" className="sb-flow-dash-slow" />
+                    <circle cx="70" cy="7" r="2.5" fill="#10b981" />
+                    <circle cx="210" cy="7" r="2.5" fill="#f8fafc" />
+                    <circle cx="350" cy="7" r="2.5" fill="#f59e0b" />
+                  </svg>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-px bg-slate-800 rounded-lg border border-slate-800 overflow-hidden text-[11px] font-mono">
+                    <div className="bg-[#0B0F14] px-3 py-2.5">
+                      <div className="font-semibold text-white flex items-center gap-1.5">
+                        <Cpu className="w-3 h-3 text-emerald-400 shrink-0" />
+                        <span>nano_node</span>
+                      </div>
+                      <div className="text-slate-400 text-[11px] mt-0.5 truncate">A0 · A1 · D2 · A2–A5 RNG</div>
                     </div>
-                    <div className="text-slate-400 text-[11px] mt-0.5 truncate">A0 · A1 · D2 · A2–A5 RNG</div>
-                  </div>
-                  <div className="bg-[#0B0F14] px-3 py-2.5">
-                    <div className="font-semibold text-white flex items-center gap-1.5">
-                      <Volume2 className="w-3 h-3 text-slate-300 shrink-0" />
-                      <span>dev_master</span>
+                    <div className="bg-[#0B0F14] px-3 py-2.5">
+                      <div className="font-semibold text-white flex items-center gap-1.5">
+                        <Volume2 className="w-3 h-3 text-slate-300 shrink-0" />
+                        <span>dev_master</span>
+                      </div>
+                      <div className="text-slate-400 text-[11px] mt-0.5 truncate">ST7789 · 5× Touch · GPIO 13</div>
                     </div>
-                    <div className="text-slate-400 text-[11px] mt-0.5 truncate">ST7789 · 5× Touch · GPIO 13</div>
-                  </div>
-                  <div className="bg-[#0B0F14] px-3 py-2.5">
-                    <div className="font-semibold text-white flex items-center gap-1.5">
-                      <HardDrive className="w-3 h-3 text-slate-300 shrink-0" />
-                      <span>cam_gateway</span>
+                    <div className="bg-[#0B0F14] px-3 py-2.5">
+                      <div className="font-semibold text-white flex items-center gap-1.5">
+                        <HardDrive className="w-3 h-3 text-slate-300 shrink-0" />
+                        <span>cam_gateway</span>
+                      </div>
+                      <div className="text-slate-400 text-[11px] mt-0.5 truncate">UART1 · 1-Bit SD · GPIO4 Off</div>
                     </div>
-                    <div className="text-slate-400 text-[11px] mt-0.5 truncate">UART1 · 1-Bit SD · GPIO4 Off</div>
                   </div>
                 </div>
               </div>
@@ -634,32 +721,47 @@ export const ProductPage: React.FC<ProductPageProps> = ({ onNavigate }) => {
             </div>
 
             <div className="flex items-center gap-1 p-1 bg-white rounded-lg border border-slate-200 self-start md:self-auto">
-              <button
-                type="button"
-                onClick={() => setDataTab('live')}
-                className={`px-4 py-2 rounded-md text-xs font-semibold transition-colors whitespace-nowrap min-h-[36px] cursor-pointer ${
-                  dataTab === 'live' ? 'bg-slate-950 text-white' : 'text-slate-600 hover:text-slate-950'
-                }`}
-              >
-                Live Stream &amp; Charts
-              </button>
-              <button
-                type="button"
-                onClick={() => setDataTab('history')}
-                className={`px-4 py-2 rounded-md text-xs font-semibold transition-colors whitespace-nowrap min-h-[36px] cursor-pointer ${
-                  dataTab === 'history' ? 'bg-slate-950 text-white' : 'text-slate-600 hover:text-slate-950'
-                }`}
-              >
-                Historical Audit Ledger
-              </button>
+              {[
+                { id: 'live' as const, label: 'Live Stream & Charts' },
+                { id: 'history' as const, label: 'Historical Audit Ledger' },
+              ].map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => setDataTab(t.id)}
+                  className={`relative px-4 py-2 rounded-md text-xs font-semibold transition-colors whitespace-nowrap min-h-[36px] cursor-pointer ${
+                    dataTab === t.id ? 'text-white' : 'text-slate-600 hover:text-slate-950'
+                  }`}
+                >
+                  {dataTab === t.id && (
+                    <motion.span
+                      layoutId="data-tab-pill"
+                      transition={{ type: 'spring', stiffness: 450, damping: 34 }}
+                      className="absolute inset-0 rounded-md bg-slate-950"
+                      aria-hidden="true"
+                    />
+                  )}
+                  <span className="relative z-10">{t.label}</span>
+                </button>
+              ))}
             </div>
           </div>
 
-          {dataTab === 'live' ? (
-            <LiveTelemetryExperience telemetry={telemetry} />
-          ) : (
-            <DataHistorySection />
-          )}
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={dataTab}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+            >
+              {dataTab === 'live' ? (
+                <LiveTelemetryExperience telemetry={telemetry} />
+              ) : (
+                <DataHistorySection />
+              )}
+            </motion.div>
+          </AnimatePresence>
         </div>
       </section>
 
@@ -711,39 +813,46 @@ export const ProductPage: React.FC<ProductPageProps> = ({ onNavigate }) => {
               </div>
 
               <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg border border-slate-200 self-start lg:self-auto overflow-x-auto max-w-full">
-                <button
-                  type="button"
-                  onClick={() => setEngineeringTab('explorer')}
-                  className={`px-4 py-2 rounded-md text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                    engineeringTab === 'explorer' ? 'bg-slate-950 text-white' : 'text-slate-600 hover:text-slate-950'
-                  }`}
-                >
-                  Component Explorer
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setEngineeringTab('pipeline')}
-                  className={`px-4 py-2 rounded-md text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                    engineeringTab === 'pipeline' ? 'bg-slate-950 text-white' : 'text-slate-600 hover:text-slate-950'
-                  }`}
-                >
-                  7-Stage Pipeline
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setEngineeringTab('circuit')}
-                  className={`px-4 py-2 rounded-md text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                    engineeringTab === 'circuit' ? 'bg-slate-950 text-white' : 'text-slate-600 hover:text-slate-950'
-                  }`}
-                >
-                  Circuit CAD (f3.0rev4.0)
-                </button>
+                {[
+                  { id: 'explorer' as const, label: 'Component Explorer' },
+                  { id: 'pipeline' as const, label: '7-Stage Pipeline' },
+                  { id: 'circuit' as const, label: 'Circuit CAD (f3.0rev4.0)' },
+                ].map((tab) => (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setEngineeringTab(tab.id)}
+                    className={`relative px-4 py-2 rounded-md text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                      engineeringTab === tab.id ? 'text-white' : 'text-slate-600 hover:text-slate-950'
+                    }`}
+                  >
+                    {engineeringTab === tab.id && (
+                      <motion.span
+                        layoutId="engineering-tab-pill"
+                        transition={{ type: 'spring', stiffness: 450, damping: 34 }}
+                        className="absolute inset-0 rounded-md bg-slate-950"
+                        aria-hidden="true"
+                      />
+                    )}
+                    <span className="relative z-10">{tab.label}</span>
+                  </button>
+                ))}
               </div>
             </div>
 
-            {engineeringTab === 'explorer' && <InteractiveHardwareExplorer />}
-            {engineeringTab === 'pipeline' && <InteractiveSystemArchitecture />}
-            {engineeringTab === 'circuit' && <CircuitDiagramViewer />}
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={engineeringTab}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+              >
+                {engineeringTab === 'explorer' && <InteractiveHardwareExplorer />}
+                {engineeringTab === 'pipeline' && <InteractiveSystemArchitecture />}
+                {engineeringTab === 'circuit' && <CircuitDiagramViewer />}
+              </motion.div>
+            </AnimatePresence>
           </div>
 
           <TechnicalSpecsSection />

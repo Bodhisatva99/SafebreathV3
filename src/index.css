@@ -34,8 +34,85 @@ input[type="range"]:focus-visible {
   outline-offset: 2px;
 }
 
+/* Directional SVG signal flow & telemetry animations */
+@keyframes sb-trace-flow {
+  from {
+    stroke-dashoffset: 32;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes sb-trace-reverse {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: 32;
+  }
+}
+
+@keyframes sb-scan-sweep {
+  0% {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.35;
+  }
+  80% {
+    opacity: 0.35;
+  }
+  100% {
+    transform: translateY(420%);
+    opacity: 0;
+  }
+}
+
+@keyframes sb-sound-bar {
+  0%, 100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.sb-flow-dash {
+  stroke-dasharray: 5 11;
+  animation: sb-trace-flow 1.35s linear infinite;
+}
+
+.sb-flow-dash-slow {
+  stroke-dasharray: 4 12;
+  animation: sb-trace-flow 2.1s linear infinite;
+}
+
+.sb-flow-reverse {
+  stroke-dasharray: 5 11;
+  animation: sb-trace-reverse 1.35s linear infinite;
+}
+
+.sb-scanline {
+  animation: sb-scan-sweep 7s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.sb-acoustic-bar {
+  transform-origin: bottom;
+  animation: sb-sound-bar 0.55s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  .sb-flow-dash,
+  .sb-flow-dash-slow,
+  .sb-flow-reverse,
+  .sb-scanline,
+  .sb-acoustic-bar {
+    animation: none !important;
   }
 }

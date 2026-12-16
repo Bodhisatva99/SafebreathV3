@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
 import {
   Play,
   Pause,
@@ -589,95 +590,162 @@ export const PrecisionHardwareSimulator: React.FC = () => {
                 </div>
               </div>
 
-              <div className="py-2 space-y-2">
-                {sensorFault ? (
-                  <div className="text-center py-3 text-rose-300 font-bold space-y-1 bg-rose-950/50 rounded-lg border border-rose-500/40">
-                    <div className="text-sm text-rose-400">*** SENSOR FAULT ***</div>
-                    <div className="text-[11px]">MQ-6 ADC=0 (OPEN CIRCUIT)</div>
-                    <div className="text-[10px] text-amber-300">VERIFY WIRING INTEGRITY</div>
-                  </div>
-                ) : staleTimeout ? (
-                  <div className="text-center py-3 text-amber-300 font-bold space-y-1 bg-amber-950/40 rounded-lg border border-amber-500/40">
-                    <div className="text-sm text-amber-400">*** COMM TIMEOUT ***</div>
-                    <div className="text-[11px]">DATA AGE &gt; 3500 MS</div>
-                    <div className="text-[10px] text-slate-300">WAITING NANO UART0...</div>
-                  </div>
-                ) : ipsPage === 0 ? (
-                  <div className="grid grid-cols-3 gap-2 text-center">
-                    <div
-                      className={`p-2 rounded-lg border ${
-                        coState === 'DANGER'
-                          ? 'bg-rose-600 text-white border-rose-400 font-bold'
-                          : coState === 'WARNING'
-                          ? 'bg-amber-500/20 text-amber-200 border-amber-400/50'
-                          : 'bg-slate-900 border-slate-700'
-                      }`}
+              <div className="py-2 min-h-[104px] flex flex-col justify-center">
+                <AnimatePresence mode="wait">
+                  {sensorFault ? (
+                    <motion.div
+                      key="ips-fault"
+                      initial={{ opacity: 0, scale: 0.98 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={{ opacity: 0 }}
+                      transition={{ duration: 0.16 }}
+                      className="text-center py-3 text-rose-300 font-bold space-y-1 bg-rose-950/50 rounded-lg border border-rose-500/40"
                     >
-                      <div className={`text-[9px] ${coState === 'DANGER' ? 'text-rose-100' : 'text-slate-400'}`}>CO ppm</div>
-                      <div className="text-base font-bold tabular-nums">{coPpm}</div>
-                    </div>
+                      <div className="text-sm text-rose-400">*** SENSOR FAULT ***</div>
+                      <div className="text-[11px]">MQ-6 ADC=0 (OPEN CIRCUIT)</div>
+                      <div className="text-[10px] text-amber-300">VERIFY WIRING INTEGRITY</div>
+                    </motion.div>
+                  ) : staleTimeout ? (
+                    <motion.div
+                      key="ips-stale"
+                      initial={{ opacity: 0, scale: 0.98 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={{ opacity: 0 }}
+                      transition={{ duration: 0.16 }}
+                      className="text-center py-3 text-amber-300 font-bold space-y-1 bg-amber-950/40 rounded-lg border border-amber-500/40"
+                    >
+                      <div className="text-sm text-amber-400">*** COMM TIMEOUT ***</div>
+                      <div className="text-[11px]">DATA AGE &gt; 3500 MS</div>
+                      <div className="text-[10px] text-slate-300">WAITING NANO UART0...</div>
+                    </motion.div>
+                  ) : ipsPage === 0 ? (
+                    <motion.div
+                      key="ips-page-0"
+                      initial={{ opacity: 0, x: 8 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      exit={{ opacity: 0, x: -8 }}
+                      transition={{ duration: 0.16 }}
+                      className="grid grid-cols-3 gap-2 text-center"
+                    >
+                      <div
+                        className={`p-2 rounded-lg border space-y-1 ${
+                          coState === 'DANGER'
+                            ? 'bg-rose-600 text-white border-rose-400 font-bold'
+                            : coState === 'WARNING'
+                            ? 'bg-amber-500/20 text-amber-200 border-amber-400/50'
+                            : 'bg-slate-900 border-slate-700'
+                        }`}
+                      >
+                        <div className={`text-[10px] ${coState === 'DANGER' ? 'text-rose-100' : 'text-slate-400'}`}>CO ppm</div>
+                        <div className="text-base font-bold tabular-nums">{coPpm}</div>
+                        <div className="h-1 rounded-full bg-white/10 overflow-hidden">
+                          <div
+                            className={`h-full transition-all duration-200 ${coState === 'DANGER' ? 'bg-white' : coState === 'WARNING' ? 'bg-amber-400' : 'bg-emerald-400'}`}
+                            style={{ width: `${Math.min(100, (coPpm / 120) * 100)}%` }}
+                          />
+                        </div>
+                      </div>
 
-                    <div
-                      className={`p-2 rounded-lg border ${
-                        vocState === 'DANGER'
-                          ? 'bg-rose-600 text-white border-rose-400 font-bold'
-                          : vocState === 'WARNING'
-                          ? 'bg-amber-500/20 text-amber-200 border-amber-400/50'
-                          : 'bg-slate-900 border-emerald-500/30'
-                      }`}
-                    >
-                      <div className={`text-[9px] ${vocState === 'DANGER' ? 'text-rose-100' : 'text-emerald-400'}`}>VOC ind</div>
-                      <div className="text-base font-bold tabular-nums">{vocPpm}</div>
-                    </div>
+                      <div
+                        className={`p-2 rounded-lg border space-y-1 ${
+                          vocState === 'DANGER'
+                            ? 'bg-rose-600 text-white border-rose-400 font-bold'
+                            : vocState === 'WARNING'
+                            ? 'bg-amber-500/20 text-amber-200 border-amber-400/50'
+                            : 'bg-slate-900 border-emerald-500/30'
+                        }`}
+                      >
+                        <div className={`text-[10px] ${vocState === 'DANGER' ? 'text-rose-100' : 'text-emerald-400'}`}>VOC ind</div>
+                        <div className="text-base font-bold tabular-nums">{vocPpm}</div>
+                        <div className="h-1 rounded-full bg-white/10 overflow-hidden">
+                          <div
+                            className={`h-full transition-all duration-200 ${vocState === 'DANGER' ? 'bg-white' : vocState === 'WARNING' ? 'bg-amber-400' : 'bg-emerald-400'}`}
+                            style={{ width: `${Math.min(100, (vocPpm / 600) * 100)}%` }}
+                          />
+                        </div>
+                      </div>
 
-                    <div
-                      className={`p-2 rounded-lg border ${
-                        lpgState === 'DANGER'
-                          ? 'bg-rose-600 text-white border-rose-400 font-bold'
-                          : lpgState === 'WARNING'
-                          ? 'bg-amber-500/20 text-amber-200 border-amber-400/50'
-                          : 'bg-slate-900 border-slate-700'
-                      }`}
+                      <div
+                        className={`p-2 rounded-lg border space-y-1 ${
+                          lpgState === 'DANGER'
+                            ? 'bg-rose-600 text-white border-rose-400 font-bold'
+                            : lpgState === 'WARNING'
+                            ? 'bg-amber-500/20 text-amber-200 border-amber-400/50'
+                            : 'bg-slate-900 border-slate-700'
+                        }`}
+                      >
+                        <div className={`text-[10px] ${lpgState === 'DANGER' ? 'text-rose-100' : 'text-slate-400'}`}>LPG ppm</div>
+                        <div className="text-base font-bold tabular-nums">{lpgPpm}</div>
+                        <div className="h-1 rounded-full bg-white/10 overflow-hidden">
+                          <div
+                            className={`h-full transition-all duration-200 ${lpgState === 'DANGER' ? 'bg-white' : lpgState === 'WARNING' ? 'bg-amber-400' : 'bg-sky-400'}`}
+                            style={{ width: `${Math.min(100, (lpgPpm / 2500) * 100)}%` }}
+                          />
+                        </div>
+                      </div>
+                    </motion.div>
+                  ) : ipsPage === 1 ? (
+                    <motion.div
+                      key="ips-page-1"
+                      initial={{ opacity: 0, x: 8 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      exit={{ opacity: 0, x: -8 }}
+                      transition={{ duration: 0.16 }}
+                      className="grid grid-cols-2 gap-2.5 text-center"
                     >
-                      <div className={`text-[9px] ${lpgState === 'DANGER' ? 'text-rose-100' : 'text-slate-400'}`}>LPG ppm</div>
-                      <div className="text-base font-bold tabular-nums">{lpgPpm}</div>
-                    </div>
-                  </div>
-                ) : ipsPage === 1 ? (
-                  <div className="grid grid-cols-2 gap-2.5 text-center">
-                    <div
-                      className={`p-2.5 rounded-lg border ${
-                        tempState === 'DANGER'
-                          ? 'bg-rose-600 text-white border-rose-400'
-                          : 'bg-slate-900 border-slate-700'
-                      }`}
+                      <div
+                        className={`p-2.5 rounded-lg border space-y-1 ${
+                          tempState === 'DANGER'
+                            ? 'bg-rose-600 text-white border-rose-400'
+                            : 'bg-slate-900 border-slate-700'
+                        }`}
+                      >
+                        <div className="text-[10px] text-slate-300">DHT22 TEMP (&plusmn;0.5&deg;C)</div>
+                        <div className="text-lg font-bold tabular-nums">{tempC}.0 &deg;C</div>
+                        <div className="h-1 rounded-full bg-white/10 overflow-hidden">
+                          <div
+                            className={`h-full transition-all duration-200 ${tempState === 'DANGER' ? 'bg-white' : tempC >= 40 ? 'bg-amber-400' : 'bg-emerald-400'}`}
+                            style={{ width: `${Math.min(100, (tempC / 60) * 100)}%` }}
+                          />
+                        </div>
+                        <div className="text-[10px] text-slate-400">Latch &ge; 45&deg;C</div>
+                      </div>
+                      <div className="p-2.5 rounded-lg border bg-slate-900 border-slate-700 space-y-1">
+                        <div className="text-[10px] text-slate-300">DHT22 RH (&plusmn;2%)</div>
+                        <div className="text-lg font-bold tabular-nums">{humidity}.0 %</div>
+                        <div className="h-1 rounded-full bg-white/10 overflow-hidden">
+                          <div
+                            className="h-full bg-sky-400 transition-all duration-200"
+                            style={{ width: `${Math.min(100, humidity)}%` }}
+                          />
+                        </div>
+                        <div className="text-[10px] text-slate-400">Nano D2 Single-Wire</div>
+                      </div>
+                    </motion.div>
+                  ) : (
+                    <motion.div
+                      key="ips-page-2"
+                      initial={{ opacity: 0, x: 8 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      exit={{ opacity: 0, x: -8 }}
+                      transition={{ duration: 0.16 }}
+                      className="rounded-lg bg-slate-900 border border-white/10 p-2.5 space-y-1 text-[10px]"
                     >
-                      <div className="text-[9px] text-slate-300">DHT22 TEMP (&plusmn;0.5&deg;C)</div>
-                      <div className="text-lg font-bold tabular-nums mt-0.5">{tempC}.0 &deg;C</div>
-                      <div className="text-[9px] text-slate-400">Latch &ge; 45&deg;C</div>
-                    </div>
-                    <div className="p-2.5 rounded-lg border bg-slate-900 border-slate-700">
-                      <div className="text-[9px] text-slate-300">DHT22 RH (&plusmn;2%)</div>
-                      <div className="text-lg font-bold tabular-nums mt-0.5">{humidity}.0 %</div>
-                      <div className="text-[9px] text-slate-400">Nano D2 Single-Wire</div>
-                    </div>
-                  </div>
-                ) : (
-                  <div className="rounded-lg bg-slate-900 border border-white/10 p-2.5 space-y-1 text-[10px]">
-                    <div className="flex justify-between">
-                      <span className="text-slate-400">ST7789 SPI:</span>
-                      <span className="text-slate-200">SCK18 MOSI19 DC14 RST21</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-slate-400">5x TTP223:</span>
-                      <span className="text-emerald-300">25, 26, 27, 32, 33 (Act-HIGH)</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-slate-400">UART0 / 1 / 2:</span>
-                      <span className="text-slate-200">1/3 · 22/23 · 16/17</span>
-                    </div>
-                  </div>
-                )}
+                      <div className="flex justify-between">
+                        <span className="text-slate-400">ST7789 SPI:</span>
+                        <span className="text-slate-200">SCK18 MOSI19 DC14 RST21</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-slate-400">5x TTP223:</span>
+                        <span className="text-emerald-300">25, 26, 27, 32, 33 (Act-HIGH)</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-slate-400">UART0 / 1 / 2:</span>
+                        <span className="text-slate-200">1/3 · 22/23 · 16/17</span>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </div>
 
               <div className="flex items-center justify-between border-t border-white/10 pt-2 text-[10px]">
@@ -725,48 +793,53 @@ export const PrecisionHardwareSimulator: React.FC = () => {
               </div>
 
               <div className="grid grid-cols-5 gap-1.5">
-                <button
+                <motion.button
                   type="button"
+                  whileTap={{ scale: 0.94 }}
                   onClick={() => handleTouchKey('UP')}
                   className="flex flex-col items-center justify-center py-2 px-1 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-950 transition-colors cursor-pointer"
                   title="TTP223 UP -> GPIO 25"
                 >
                   <ChevronUp className="w-3.5 h-3.5" />
-                  <span className="text-[9px] font-mono font-bold mt-0.5">UP</span>
-                  <span className="text-[8px] font-mono text-slate-400">G25</span>
-                </button>
-                <button
+                  <span className="text-[10px] font-mono font-bold mt-0.5">UP</span>
+                  <span className="text-[10px] font-mono text-slate-500">G25</span>
+                </motion.button>
+                <motion.button
                   type="button"
+                  whileTap={{ scale: 0.94 }}
                   onClick={() => handleTouchKey('DOWN')}
                   className="flex flex-col items-center justify-center py-2 px-1 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-950 transition-colors cursor-pointer"
                   title="TTP223 DOWN -> GPIO 26"
                 >
                   <ChevronDown className="w-3.5 h-3.5" />
-                  <span className="text-[9px] font-mono font-bold mt-0.5">DOWN</span>
-                  <span className="text-[8px] font-mono text-slate-400">G26</span>
-                </button>
-                <button
+                  <span className="text-[10px] font-mono font-bold mt-0.5">DOWN</span>
+                  <span className="text-[10px] font-mono text-slate-500">G26</span>
+                </motion.button>
+                <motion.button
                   type="button"
+                  whileTap={{ scale: 0.94 }}
                   onClick={() => handleTouchKey('LEFT')}
                   className="flex flex-col items-center justify-center py-2 px-1 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-950 transition-colors cursor-pointer"
                   title="TTP223 LEFT -> GPIO 27"
                 >
                   <ChevronLeft className="w-3.5 h-3.5" />
-                  <span className="text-[9px] font-mono font-bold mt-0.5">LEFT</span>
-                  <span className="text-[8px] font-mono text-slate-400">G27</span>
-                </button>
-                <button
+                  <span className="text-[10px] font-mono font-bold mt-0.5">LEFT</span>
+                  <span className="text-[10px] font-mono text-slate-500">G27</span>
+                </motion.button>
+                <motion.button
                   type="button"
+                  whileTap={{ scale: 0.94 }}
                   onClick={() => handleTouchKey('RIGHT')}
                   className="flex flex-col items-center justify-center py-2 px-1 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-950 transition-colors cursor-pointer"
                   title="TTP223 RIGHT -> GPIO 32"
                 >
                   <ChevronRight className="w-3.5 h-3.5" />
-                  <span className="text-[9px] font-mono font-bold mt-0.5">RIGHT</span>
-                  <span className="text-[8px] font-mono text-slate-400">G32</span>
-                </button>
-                <button
+                  <span className="text-[10px] font-mono font-bold mt-0.5">RIGHT</span>
+                  <span className="text-[10px] font-mono text-slate-500">G32</span>
+                </motion.button>
+                <motion.button
                   type="button"
+                  whileTap={{ scale: 0.94 }}
                   onClick={() => handleTouchKey('SELECT')}
                   className={`flex flex-col items-center justify-center py-2 px-1 rounded-lg border transition-colors cursor-pointer ${
                     sirenMuted && isAlarmActive
@@ -776,9 +849,9 @@ export const PrecisionHardwareSimulator: React.FC = () => {
                   title="TTP223 SELECT -> GPIO 33"
                 >
                   <Check className="w-3.5 h-3.5 text-emerald-700" />
-                  <span className="text-[9px] font-mono font-bold mt-0.5">SELECT</span>
-                  <span className="text-[8px] font-mono text-slate-400">G33</span>
-                </button>
+                  <span className="text-[10px] font-mono font-bold mt-0.5">SELECT</span>
+                  <span className="text-[10px] font-mono text-slate-500">G33</span>
+                </motion.button>
               </div>
             </div>
           </div>
@@ -803,7 +876,15 @@ export const PrecisionHardwareSimulator: React.FC = () => {
                       : 'bg-slate-50 text-slate-950 border-slate-200'
                   }`}
                 >
-                  <Volume2 className="w-5 h-5" />
+                  {(isAlarmActive || isWarnOrStaleActive) && !sirenMuted ? (
+                    <div className="flex items-end gap-0.5 h-4" aria-hidden="true">
+                      <span className="w-1 h-2.5 bg-white rounded-full sb-acoustic-bar" />
+                      <span className="w-1 h-4 bg-white rounded-full sb-acoustic-bar" style={{ animationDelay: '0.15s' }} />
+                      <span className="w-1 h-3 bg-white rounded-full sb-acoustic-bar" style={{ animationDelay: '0.3s' }} />
+                    </div>
+                  ) : (
+                    <Volume2 className="w-5 h-5" />
+                  )}
                 </div>
                 <div>
                   <div className="text-[11px] font-mono text-slate-500">

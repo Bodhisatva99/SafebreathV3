@@ -1,4 +1,5 @@
 import React, { useState, useId } from 'react';
+import { motion } from 'motion/react';
 import { RefreshCw, AlertCircle, ShieldAlert, ShieldCheck, Clock, Cpu } from 'lucide-react';
 import { useLiveTelemetry, LiveTelemetryState } from '../lib/useLiveTelemetry';
 import {
@@ -293,10 +294,14 @@ export const LiveTelemetryExperience: React.FC<LiveTelemetryExperienceProps> = (
           )}
 
           {areaPath && <path d={areaPath} fill={`url(#${gradId})`} />}
-          <polyline
+          <motion.polyline
+            key={`${id}-${data.length}`}
+            initial={{ opacity: 0.7 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.25 }}
             fill="none"
             stroke={stroke}
-            strokeWidth="1.8"
+            strokeWidth="1.9"
             strokeLinecap="round"
             strokeLinejoin="round"
             points={linePoints}
@@ -304,7 +309,10 @@ export const LiveTelemetryExperience: React.FC<LiveTelemetryExperienceProps> = (
 
           {/* Interactive Crosshair Vertical Rule + Active Marker */}
           {hoverIdx !== null && activePoint && (
-            <line
+            <motion.line
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.12 }}
               x1={activePoint.x}
               y1={padTop}
               x2={activePoint.x}
@@ -314,10 +322,22 @@ export const LiveTelemetryExperience: React.FC<LiveTelemetryExperienceProps> = (
               strokeDasharray="2 2"
             />
           )}
-          <circle
-            cx={activePoint.x}
-            cy={activePoint.y}
-            r={hoverIdx !== null ? 4 : 3}
+          {isRealtimeConnected && hoverIdx === null && (
+            <motion.circle
+              cx={activePoint.x}
+              cy={activePoint.y}
+              fill="none"
+              stroke={stroke}
+              strokeWidth="1.25"
+              initial={{ r: 3.5, opacity: 0.65 }}
+              animate={{ r: 8.5, opacity: 0 }}
+              transition={{ duration: 1.8, repeat: Infinity, ease: 'easeOut' }}
+            />
+          )}
+          <motion.circle
+            animate={{ cx: activePoint.x, cy: activePoint.y }}
+            transition={{ type: 'spring', stiffness: 450, damping: 32 }}
+            r={hoverIdx !== null ? 4.2 : 3.2}
             fill={stroke}
             stroke="#ffffff"
             strokeWidth="1.5"
@@ -623,25 +643,30 @@ export const LiveTelemetryExperience: React.FC<LiveTelemetryExperienceProps> = (
           <div className="sm:w-44 space-y-1.5">
             <div className="flex justify-between text-[11px] font-mono text-slate-400">
               <span>0°C</span>
-              <span>40°C</span>
+              <span className="text-amber-700">40°C</span>
               <span>60°C</span>
             </div>
-            <div className="h-2 rounded-full bg-slate-200 overflow-hidden relative">
-              <div
-                className={`h-full transition-all duration-300 ${
-                  currentLog && currentLog.temp >= 45
-                    ? 'bg-rose-600'
-                    : currentLog && currentLog.temp >= 40
-                    ? 'bg-amber-500'
-                    : 'bg-slate-800'
-                }`}
-                style={{
+            <div className="h-2.5 rounded-full bg-slate-200 overflow-hidden relative">
+              {/* Calibrated threshold tick lines (40C warn / 45C danger) */}
+              <div className="absolute top-0 bottom-0 left-[66.6%] w-px bg-amber-600/70 z-10" aria-hidden="true" />
+              <div className="absolute top-0 bottom-0 left-[75%] w-px bg-rose-600/70 z-10" aria-hidden="true" />
+              <motion.div
+                initial={false}
+                animate={{
                   width: `${
                     currentLog && Number.isFinite(currentLog.temp)
                       ? Math.max(4, Math.min(100, (currentLog.temp / 60) * 100))
                       : 0
                   }%`,
                 }}
+                transition={{ duration: 0.4, ease: 'easeOut' }}
+                className={`h-full rounded-full ${
+                  currentLog && currentLog.temp >= 45
+                    ? 'bg-rose-600'
+                    : currentLog && currentLog.temp >= 40
+                    ? 'bg-amber-500'
+                    : 'bg-slate-800'
+                }`}
               />
             </div>
           </div>
@@ -682,16 +707,19 @@ export const LiveTelemetryExperience: React.FC<LiveTelemetryExperienceProps> = (
               <span>50%</span>
               <span>100%</span>
             </div>
-            <div className="h-2 rounded-full bg-slate-200 overflow-hidden">
-              <div
-                className="h-full bg-emerald-600 transition-all duration-300"
-                style={{
+            <div className="h-2.5 rounded-full bg-slate-200 overflow-hidden relative">
+              <div className="absolute top-0 bottom-0 left-1/2 w-px bg-slate-400/50 z-10" aria-hidden="true" />
+              <motion.div
+                initial={false}
+                animate={{
                   width: `${
                     currentLog && Number.isFinite(currentLog.hum)
                       ? Math.max(4, Math.min(100, currentLog.hum))
                       : 0
                   }%`,
                 }}
+                transition={{ duration: 0.4, ease: 'easeOut' }}
+                className="h-full rounded-full bg-emerald-600"
               />
             </div>
           </div>

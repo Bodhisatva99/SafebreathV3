@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
 import { HARDWARE_COMPONENTS } from '../data/hardwareData';
 import {
   Cpu,
@@ -48,19 +49,29 @@ export const InteractiveHardwareExplorer: React.FC = () => {
         {HARDWARE_COMPONENTS.map((item) => {
           const isSelected = item.id === selectedId;
           return (
-            <button
+            <motion.button
               type="button"
               key={item.id}
+              whileTap={{ scale: 0.97 }}
               onClick={() => setSelectedId(item.id)}
-              className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
+              className={`relative px-3 py-1.5 text-xs font-medium rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
                 isSelected
-                  ? 'bg-white text-slate-950 shadow-xs font-semibold'
+                  ? 'text-slate-950 font-semibold'
                   : 'text-slate-600 hover:text-slate-950 hover:bg-white/60'
               }`}
             >
-              {getComponentIcon(item.category)}
-              <span>{item.name}</span>
-            </button>
+              {isSelected && (
+                <motion.span
+                  layoutId="hardware-explorer-chip"
+                  transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                  className="absolute inset-0 bg-white rounded-lg shadow-xs"
+                />
+              )}
+              <span className="relative z-10 flex items-center gap-1.5">
+                {getComponentIcon(item.category)}
+                <span>{item.name}</span>
+              </span>
+            </motion.button>
           );
         })}
       </div>
@@ -127,7 +138,7 @@ export const InteractiveHardwareExplorer: React.FC = () => {
                 fill="none"
                 stroke={traceActive(['ze07-co']) ? '#059669' : '#cbd5e1'}
                 strokeWidth={traceActive(['ze07-co']) ? '2' : '1.4'}
-                strokeDasharray="4 2"
+                className={traceActive(['ze07-co']) ? 'sb-flow-dash' : undefined}
               />
               <text x="255" y="13" textAnchor="middle" fill="#64748b" fontSize="9" fontFamily="IBM Plex Mono, monospace">
                 ZE07 UART2 (GPIO 16 RX / 17 TX · 9600)
@@ -137,23 +148,26 @@ export const InteractiveHardwareExplorer: React.FC = () => {
               <path
                 d="M 225 0 L 225 32 L 155 32 L 155 54"
                 fill="none"
-                stroke={traceActive(['mq-135', 'arduino-nano']) ? '#0f172a' : '#cbd5e1'}
+                stroke={traceActive(['mq-135', 'arduino-nano']) ? '#059669' : '#cbd5e1'}
                 strokeWidth={traceActive(['mq-135', 'arduino-nano']) ? '2' : '1.4'}
+                className={traceActive(['mq-135', 'arduino-nano']) ? 'sb-flow-dash' : undefined}
               />
               <path
                 d="M 375 0 L 375 34 L 185 34 L 185 54"
                 fill="none"
-                stroke={traceActive(['mq-6', 'arduino-nano']) ? '#0f172a' : '#cbd5e1'}
+                stroke={traceActive(['mq-6', 'arduino-nano']) ? '#059669' : '#cbd5e1'}
                 strokeWidth={traceActive(['mq-6', 'arduino-nano']) ? '2' : '1.4'}
+                className={traceActive(['mq-6', 'arduino-nano']) ? 'sb-flow-dash' : undefined}
               />
               <path
                 d="M 525 0 L 525 38 L 215 38 L 215 54"
                 fill="none"
-                stroke={traceActive(['dht22', 'arduino-nano']) ? '#0f172a' : '#cbd5e1'}
+                stroke={traceActive(['dht22', 'arduino-nano']) ? '#0284c7' : '#cbd5e1'}
                 strokeWidth={traceActive(['dht22', 'arduino-nano']) ? '2' : '1.4'}
+                className={traceActive(['dht22', 'arduino-nano']) ? 'sb-flow-dash' : undefined}
               />
               <circle cx="430" cy="50" r="2.5" fill={traceActive(['ze07-co']) ? '#059669' : '#cbd5e1'} />
-              <circle cx="155" cy="50" r="2.5" fill={traceActive(['mq-135', 'arduino-nano']) ? '#0f172a' : '#cbd5e1'} />
+              <circle cx="155" cy="50" r="2.5" fill={traceActive(['mq-135', 'arduino-nano']) ? '#059669' : '#cbd5e1'} />
             </svg>
 
             {/* Layer 02: Controllers */}
@@ -223,6 +237,7 @@ export const InteractiveHardwareExplorer: React.FC = () => {
                       y2="50"
                       stroke={active ? '#059669' : '#cbd5e1'}
                       strokeWidth={active ? '2' : '1.4'}
+                      className={active ? 'sb-flow-dash' : undefined}
                     />
                     <circle cx={branch.x} cy="46" r="2.5" fill={active ? '#059669' : '#cbd5e1'} />
                   </g>
@@ -241,9 +256,10 @@ export const InteractiveHardwareExplorer: React.FC = () => {
                   const comp = HARDWARE_COMPONENTS.find((c) => c.id === id)!;
                   const isCurrent = comp.id === selectedId;
                   return (
-                    <button
+                    <motion.button
                       type="button"
                       key={id}
+                      whileTap={{ scale: 0.97 }}
                       onClick={() => setSelectedId(id)}
                       className={`p-3 rounded-xl border text-left transition-colors cursor-pointer ${
                         isCurrent
@@ -260,7 +276,7 @@ export const InteractiveHardwareExplorer: React.FC = () => {
                       <div className="text-[11px] text-slate-500 font-mono truncate">
                         {comp.busType.split(' ')[0]}
                       </div>
-                    </button>
+                    </motion.button>
                   );
                 })}
               </div>
@@ -279,49 +295,60 @@ export const InteractiveHardwareExplorer: React.FC = () => {
             </span>
           </div>
 
-          <div className="space-y-1">
-            <div className="flex items-center gap-2">
-              {getComponentIcon(selectedComponent.category)}
-              <h3 className="text-lg font-bold text-slate-950">{selectedComponent.name}</h3>
-            </div>
-            <p className="text-xs text-slate-500 font-medium">{selectedComponent.title}</p>
-          </div>
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={selectedComponent.id}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: 0.18, ease: 'easeOut' }}
+              className="space-y-5"
+            >
+              <div className="space-y-1">
+                <div className="flex items-center gap-2">
+                  {getComponentIcon(selectedComponent.category)}
+                  <h3 className="text-lg font-bold text-slate-950">{selectedComponent.name}</h3>
+                </div>
+                <p className="text-xs text-slate-500 font-medium">{selectedComponent.title}</p>
+              </div>
 
-          <p className="text-xs text-slate-600 leading-relaxed pt-1">
-            {selectedComponent.role}
-          </p>
+              <p className="text-xs text-slate-600 leading-relaxed pt-1">
+                {selectedComponent.role}
+              </p>
 
-          <div className="divide-y divide-slate-100 border-t border-b border-slate-200 font-mono text-xs">
-            <div className="py-3 flex flex-col gap-0.5">
-              <span className="text-[11px] font-sans text-slate-500 font-medium">Signal Output</span>
-              <span className="font-semibold text-slate-900 text-xs">
-                {selectedComponent.dataProduced}
-              </span>
-            </div>
+              <div className="divide-y divide-slate-100 border-t border-b border-slate-200 font-mono text-xs">
+                <div className="py-3 flex flex-col gap-0.5">
+                  <span className="text-[11px] font-sans text-slate-500 font-medium">Signal Output</span>
+                  <span className="font-semibold text-slate-900 text-xs">
+                    {selectedComponent.dataProduced}
+                  </span>
+                </div>
 
-            <div className="py-3 flex flex-col gap-0.5">
-              <span className="text-[11px] font-sans text-slate-500 font-medium">Hardware Target</span>
-              <span className="font-semibold text-emerald-700 text-xs">
-                {selectedComponent.dataDestination}
-              </span>
-            </div>
+                <div className="py-3 flex flex-col gap-0.5">
+                  <span className="text-[11px] font-sans text-slate-500 font-medium">Hardware Target</span>
+                  <span className="font-semibold text-emerald-700 text-xs">
+                    {selectedComponent.dataDestination}
+                  </span>
+                </div>
 
-            <div className="py-3 flex flex-col gap-0.5">
-              <span className="text-[11px] font-sans text-slate-500 font-medium">Electrical Bus</span>
-              <span className="font-semibold text-slate-900 text-xs">
-                {selectedComponent.busType}
-              </span>
-            </div>
-          </div>
+                <div className="py-3 flex flex-col gap-0.5">
+                  <span className="text-[11px] font-sans text-slate-500 font-medium">Electrical Bus</span>
+                  <span className="font-semibold text-slate-900 text-xs">
+                    {selectedComponent.busType}
+                  </span>
+                </div>
+              </div>
 
-          <div className="text-xs">
-            <span className="text-[11px] font-sans font-medium text-slate-500 block mb-1.5">
-              Operating Parameters
-            </span>
-            <p className="text-[11px] font-mono text-slate-700 bg-slate-50 p-3.5 rounded-xl border border-slate-200 leading-relaxed">
-              {selectedComponent.specs}
-            </p>
-          </div>
+              <div className="text-xs">
+                <span className="text-[11px] font-sans font-medium text-slate-500 block mb-1.5">
+                  Operating Parameters
+                </span>
+                <p className="text-[11px] font-mono text-slate-700 bg-slate-50 p-3.5 rounded-xl border border-slate-200 leading-relaxed">
+                  {selectedComponent.specs}
+                </p>
+              </div>
+            </motion.div>
+          </AnimatePresence>
         </div>
       </div>
     </div>

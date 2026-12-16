@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { motion } from 'motion/react';
 import { Sliders, Volume2, Smartphone, RotateCcw } from 'lucide-react';
 import {
   SHARED_THRESHOLDS,
@@ -163,20 +164,28 @@ export const SafetyStateEngine: React.FC = () => {
               { id: 'lpg' as const, label: 'LPG', def: 350 },
               { id: 'temp' as const, label: 'Ambient Temp', def: 26 },
             ]
-          ).map((tab) => (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => handleHazardSelect(tab.id, tab.def)}
-              className={`px-3.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                selectedHazard === tab.id
-                  ? 'bg-white text-slate-900 shadow-xs font-semibold'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
+          ).map((tab) => {
+            const isTabActive = selectedHazard === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => handleHazardSelect(tab.id, tab.def)}
+                className={`relative px-3.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  isTabActive ? 'text-slate-900 font-semibold' : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                {isTabActive && (
+                  <motion.span
+                    layoutId="hysteresis-hazard-tab"
+                    transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                    className="absolute inset-0 bg-white rounded-md shadow-xs"
+                  />
+                )}
+                <span className="relative z-10">{tab.label}</span>
+              </button>
+            );
+          })}
         </div>
       </div>
 
@@ -287,18 +296,27 @@ export const SafetyStateEngine: React.FC = () => {
               </text>
 
               {/* Vertical Marker Line for Active Slider Position */}
-              <line
-                x1={xCurrent}
+              <motion.line
+                animate={{ x1: xCurrent, x2: xCurrent }}
+                transition={{ type: 'spring', stiffness: 400, damping: 32 }}
                 y1={padT - 4}
-                x2={xCurrent}
                 y2={h - padB + 4}
                 stroke={status.dot}
-                strokeWidth="1"
+                strokeWidth="1.2"
                 strokeDasharray="2 2"
               />
-              <circle
-                cx={xCurrent}
-                cy={yCurrent}
+              {latchedState !== 'SAFE' && (
+                <motion.circle
+                  animate={{ cx: xCurrent, cy: yCurrent }}
+                  transition={{ type: 'spring', stiffness: 400, damping: 32 }}
+                  r="10"
+                  fill={status.dot}
+                  fillOpacity="0.16"
+                />
+              )}
+              <motion.circle
+                animate={{ cx: xCurrent, cy: yCurrent }}
+                transition={{ type: 'spring', stiffness: 400, damping: 32 }}
                 r="5"
                 fill={status.dot}
                 stroke="#ffffff"
@@ -408,6 +426,27 @@ export const SafetyStateEngine: React.FC = () => {
                 <span className="text-slate-500 flex items-center gap-1.5 shrink-0">
                   <Volume2 className="w-3.5 h-3.5 text-slate-600" />
                   Driver Output
+                  {latchedState !== 'SAFE' && (
+                    <span className="inline-flex items-end gap-0.5 h-3 ml-1" aria-hidden="true">
+                      <span
+                        className={`w-0.5 h-2 rounded-full sb-acoustic-bar ${
+                          latchedState === 'DANGER' ? 'bg-rose-600' : 'bg-amber-600'
+                        }`}
+                      />
+                      <span
+                        className={`w-0.5 h-3 rounded-full sb-acoustic-bar ${
+                          latchedState === 'DANGER' ? 'bg-rose-600' : 'bg-amber-600'
+                        }`}
+                        style={{ animationDelay: '0.16s' }}
+                      />
+                      <span
+                        className={`w-0.5 h-2.5 rounded-full sb-acoustic-bar ${
+                          latchedState === 'DANGER' ? 'bg-rose-600' : 'bg-amber-600'
+                        }`}
+                        style={{ animationDelay: '0.32s' }}
+                      />
+                    </span>
+                  )}
                 </span>
                 <span className="text-right font-semibold text-slate-900">{status.buzzer}</span>
               </div>

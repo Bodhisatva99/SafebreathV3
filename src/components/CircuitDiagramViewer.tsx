@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
 import {
   Zap,
   Maximize2,
@@ -443,7 +444,8 @@ export const CircuitDiagramViewer: React.FC = () => {
                 {/* 1. MQ-135 AO to Arduino Nano A0 */}
                 {(activeNet === 'all' || activeNet === 'analog') && (
                   <g className="transition-opacity">
-                    <path d="M 150 155 L 150 190" fill="none" stroke="#10b981" strokeWidth="2.5" />
+                    <path d="M 150 155 L 150 190" fill="none" stroke="#064e3b" strokeWidth="2.5" />
+                    <path d="M 150 155 L 150 190" fill="none" stroke="#10b981" strokeWidth="2.5" className="sb-flow-dash" />
                     <circle cx="150" cy="172" r="3" fill="#10b981" />
                     <text x="156" y="176" fill="#10b981" fontSize="10" fontFamily="IBM Plex Mono, monospace">AO → Nano A0 (32x)</text>
                   </g>
@@ -452,7 +454,8 @@ export const CircuitDiagramViewer: React.FC = () => {
                 {/* 2. MQ-6 AO to Arduino Nano A1 */}
                 {(activeNet === 'all' || activeNet === 'analog') && (
                   <g className="transition-opacity">
-                    <path d="M 150 490 L 150 460" fill="none" stroke="#10b981" strokeWidth="2.5" />
+                    <path d="M 150 490 L 150 460" fill="none" stroke="#064e3b" strokeWidth="2.5" />
+                    <path d="M 150 490 L 150 460" fill="none" stroke="#10b981" strokeWidth="2.5" className="sb-flow-dash" />
                     <circle cx="150" cy="475" r="3" fill="#10b981" />
                     <text x="156" y="479" fill="#10b981" fontSize="10" fontFamily="IBM Plex Mono, monospace">AO → Nano A1 (32x)</text>
                   </g>
@@ -461,7 +464,8 @@ export const CircuitDiagramViewer: React.FC = () => {
                 {/* 3. DHT22 Data to Arduino Nano D2 */}
                 {(activeNet === 'all' || activeNet === 'digital') && (
                   <g className="transition-opacity">
-                    <path d="M 80 610 L 80 460" fill="none" stroke="#3b82f6" strokeWidth="2" strokeDasharray="4 2" />
+                    <path d="M 80 610 L 80 460" fill="none" stroke="#1e3a8a" strokeWidth="2" />
+                    <path d="M 80 610 L 80 460" fill="none" stroke="#3b82f6" strokeWidth="2" className="sb-flow-dash" />
                     <circle cx="80" cy="535" r="3" fill="#3b82f6" />
                     <text x="86" y="540" fill="#3b82f6" fontSize="10" fontFamily="IBM Plex Mono, monospace">DHT22 DATA → D2</text>
                   </g>
@@ -470,9 +474,11 @@ export const CircuitDiagramViewer: React.FC = () => {
                 {/* 4. ZE07-CO UART2 Crossed to ESP32 Main Controller (GPIO 16 RX / GPIO 17 TX @ 9600) */}
                 {(activeNet === 'all' || activeNet === 'uart') && (
                   <g className="transition-opacity">
-                    <path d="M 420 145 L 420 170" fill="none" stroke="#f59e0b" strokeWidth="2.5" />
+                    <path d="M 420 145 L 420 170" fill="none" stroke="#78350f" strokeWidth="2.5" />
+                    <path d="M 420 145 L 420 170" fill="none" stroke="#f59e0b" strokeWidth="2.5" className="sb-flow-dash" />
                     <text x="352" y="160" fill="#f59e0b" fontSize="10" fontFamily="IBM Plex Mono, monospace">TX → GPIO 16(RX)</text>
-                    <path d="M 500 145 L 500 170" fill="none" stroke="#f59e0b" strokeWidth="2" strokeDasharray="3 2" />
+                    <path d="M 500 145 L 500 170" fill="none" stroke="#78350f" strokeWidth="2" />
+                    <path d="M 500 170 L 500 145" fill="none" stroke="#f59e0b" strokeWidth="2" className="sb-flow-dash-slow" />
                     <text x="506" y="160" fill="#f59e0b" fontSize="10" fontFamily="IBM Plex Mono, monospace">RX ← GPIO 17(TX)</text>
                   </g>
                 )}
@@ -480,12 +486,14 @@ export const CircuitDiagramViewer: React.FC = () => {
                 {/* 5. Nano UART0 (D1 TX / D0 RX) Crossed to ESP32 GPIO 3 (RX) / GPIO 1 (TX) @ 115200 */}
                 {(activeNet === 'all' || activeNet === 'uart') && (
                   <g className="transition-opacity">
-                    <path d="M 260 280 L 340 280" fill="none" stroke="#f59e0b" strokeWidth="2.5" />
+                    <path d="M 260 280 L 340 280" fill="none" stroke="#78350f" strokeWidth="2.5" />
+                    <path d="M 260 280 L 340 280" fill="none" stroke="#f59e0b" strokeWidth="2.5" className="sb-flow-dash" />
                     <rect x="278" y="269" width="44" height="20" rx="4" fill="#1e293b" stroke="#f59e0b" strokeWidth="1.5" />
                     <text x="300" y="282" textAnchor="middle" fill="#fbbf24" fontSize="8" fontFamily="IBM Plex Mono, monospace" fontWeight="bold">1k/2k DIV</text>
                     <text x="262" y="262" fill="#f59e0b" fontSize="9" fontFamily="IBM Plex Mono, monospace">TX(D1) → GPIO 3(RX)</text>
 
-                    <path d="M 340 320 L 260 320" fill="none" stroke="#f59e0b" strokeWidth="2" strokeDasharray="4 2" />
+                    <path d="M 340 320 L 260 320" fill="none" stroke="#78350f" strokeWidth="2" />
+                    <path d="M 340 320 L 260 320" fill="none" stroke="#f59e0b" strokeWidth="2" className="sb-flow-dash-slow" />
                     <circle cx="300" cy="320" r="3" fill="#f59e0b" />
                     <text x="262" y="335" fill="#f59e0b" fontSize="9" fontFamily="IBM Plex Mono, monospace">RX(D0) ← GPIO 1(TX)</text>
                   </g>
@@ -494,7 +502,8 @@ export const CircuitDiagramViewer: React.FC = () => {
                 {/* 6. ESP32 SPI Display Bus -> 1.3" ST7789 (SCK 18, MOSI 19, DC 14, RST 21, CS -1) */}
                 {(activeNet === 'all' || activeNet === 'spi') && (
                   <g className="transition-opacity">
-                    <path d="M 590 205 L 618 205 L 618 90 L 650 90" fill="none" stroke="#a855f7" strokeWidth="2.5" />
+                    <path d="M 590 205 L 618 205 L 618 90 L 650 90" fill="none" stroke="#581c87" strokeWidth="2.5" />
+                    <path d="M 590 205 L 618 205 L 618 90 L 650 90" fill="none" stroke="#a855f7" strokeWidth="2.5" className="sb-flow-dash" />
                     <text x="594" y="140" fill="#c084fc" fontSize="9" fontFamily="IBM Plex Mono, monospace">SPI: 18/19 (SCK/MOSI)</text>
                     <path d="M 590 222 L 632 222 L 632 115 L 650 115" fill="none" stroke="#a855f7" strokeWidth="2" strokeDasharray="3 2" />
                     <text x="594" y="156" fill="#c084fc" fontSize="9" fontFamily="IBM Plex Mono, monospace">DC14 RST21 CS(-1)</text>
@@ -504,7 +513,8 @@ export const CircuitDiagramViewer: React.FC = () => {
                 {/* 7. 5x TTP223 Touch Buttons -> ESP32 GPIO 25, 26, 27, 32, 33 */}
                 {(activeNet === 'all' || activeNet === 'digital') && (
                   <g className="transition-opacity">
-                    <path d="M 650 430 L 590 430" fill="none" stroke="#38bdf8" strokeWidth="2.5" />
+                    <path d="M 650 430 L 590 430" fill="none" stroke="#0c4a6e" strokeWidth="2.5" />
+                    <path d="M 650 430 L 590 430" fill="none" stroke="#38bdf8" strokeWidth="2.5" className="sb-flow-dash-slow" />
                     <circle cx="620" cy="430" r="3" fill="#38bdf8" />
                     <text x="592" y="420" fill="#38bdf8" fontSize="8.5" fontFamily="IBM Plex Mono, monospace">5x Touch: 25,26,27,32,33</text>
                   </g>
@@ -513,7 +523,8 @@ export const CircuitDiagramViewer: React.FC = () => {
                 {/* 8. ESP32 Buzzer Signal (GPIO 13 -> Buzzer) */}
                 {(activeNet === 'all' || activeNet === 'digital') && (
                   <g className="transition-opacity">
-                    <path d="M 590 475 L 620 475 L 620 570 L 650 570" fill="none" stroke="#ef4444" strokeWidth="2.5" />
+                    <path d="M 590 475 L 620 475 L 620 570 L 650 570" fill="none" stroke="#7f1d1d" strokeWidth="2.5" />
+                    <path d="M 590 475 L 620 475 L 620 570 L 650 570" fill="none" stroke="#ef4444" strokeWidth="2.5" className="sb-flow-dash" />
                     <rect x="594" y="512" width="52" height="18" rx="4" fill="#1e293b" stroke="#ef4444" strokeWidth="1.5" />
                     <text x="620" y="524" textAnchor="middle" fill="#fca5a5" fontSize="8" fontFamily="IBM Plex Mono, monospace" fontWeight="bold">DRIVER</text>
                     <text x="592" y="468" fill="#ef4444" fontSize="9" fontFamily="IBM Plex Mono, monospace">GPIO 13 → Siren</text>
@@ -523,9 +534,11 @@ export const CircuitDiagramViewer: React.FC = () => {
                 {/* 9. ESP32 UART1 (22 TX / 23 RX) Crossed to ESP32-CAM (3 RX / 1 TX) @ 115200 */}
                 {(activeNet === 'all' || activeNet === 'uart') && (
                   <g className="transition-opacity">
-                    <path d="M 590 278 L 650 278" fill="none" stroke="#f59e0b" strokeWidth="2.5" />
+                    <path d="M 590 278 L 650 278" fill="none" stroke="#78350f" strokeWidth="2.5" />
+                    <path d="M 590 278 L 650 278" fill="none" stroke="#f59e0b" strokeWidth="2.5" className="sb-flow-dash" />
                     <text x="592" y="270" fill="#f59e0b" fontSize="8.5" fontFamily="IBM Plex Mono, monospace">22(TX)→3(RX)</text>
-                    <path d="M 650 308 L 590 308" fill="none" stroke="#f59e0b" strokeWidth="2" strokeDasharray="3 2" />
+                    <path d="M 650 308 L 590 308" fill="none" stroke="#78350f" strokeWidth="2" />
+                    <path d="M 650 308 L 590 308" fill="none" stroke="#f59e0b" strokeWidth="2" className="sb-flow-dash-slow" />
                     <text x="592" y="322" fill="#f59e0b" fontSize="8.5" fontFamily="IBM Plex Mono, monospace">23(RX)←1(TX)</text>
                   </g>
                 )}
@@ -607,20 +620,31 @@ export const CircuitDiagramViewer: React.FC = () => {
 
         {/* Right: Component Pinout & Electrical Characteristics Inspector (4 Cols) */}
         <div className="lg:col-span-4 bg-white rounded-xl border border-slate-200 p-6 space-y-6">
-          <div className="pb-3 border-b border-slate-100">
-            <div className="flex items-center justify-between mb-1">
-              <span className="text-xs font-sans text-emerald-700 font-semibold">f3.0rev4.0 Component Pinout</span>
-              <span className="text-xs font-mono text-slate-600 font-semibold">
-                {selectedComp.voltage}
-              </span>
-            </div>
-            <h4 className="text-lg font-bold text-slate-900">{selectedComp.name}</h4>
-            <div className="text-xs text-slate-500 font-medium">{selectedComp.type}</div>
-          </div>
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={selectedComp.id}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+              className="space-y-4"
+            >
+              <div className="pb-3 border-b border-slate-100">
+                <div className="flex items-center justify-between mb-1">
+                  <span className="text-xs font-sans text-emerald-700 font-semibold">f3.0rev4.0 Component Pinout</span>
+                  <span className="text-xs font-mono text-slate-600 font-semibold">
+                    {selectedComp.voltage}
+                  </span>
+                </div>
+                <h4 className="text-lg font-bold text-slate-900">{selectedComp.name}</h4>
+                <div className="text-xs text-slate-500 font-medium">{selectedComp.type}</div>
+              </div>
 
-          <div className="text-xs text-slate-600 leading-relaxed bg-slate-50 p-3.5 rounded-xl border border-slate-200">
-            {selectedComp.role}
-          </div>
+              <div className="text-xs text-slate-600 leading-relaxed bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                {selectedComp.role}
+              </div>
+            </motion.div>
+          </AnimatePresence>
 
           {/* Pin Connections Table */}
           <div className="space-y-3">

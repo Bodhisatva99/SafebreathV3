@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { motion } from 'motion/react';
 import { Wifi, Database, BellRing, CheckCircle2, ShieldCheck, ExternalLink, Copy, Check } from 'lucide-react';
 import { DownloadAppButton } from './DownloadAppButton';
 import { SafeBreathShieldSymbol, SafeBreath3DAppIcon } from './SafeBreathLogo';
@@ -174,10 +175,47 @@ export const EcosystemSection: React.FC<EcosystemSectionProps> = ({
                 </span>
               </div>
 
-              {/* Air Safety Dial */}
-              <div className="rounded-xl bg-white/[0.04] border border-white/10 p-4 text-center space-y-1.5">
-                <div className="text-[10px] font-mono uppercase tracking-wider text-slate-400">
-                  ENVIRONMENT STATUS {reading ? `· #${reading.id}` : ''}
+              {/* Air Safety Dial with Animated Radial SVG Arc */}
+              <div className="rounded-xl bg-white/[0.04] border border-white/10 p-4 text-center space-y-1.5 relative overflow-hidden">
+                <div className="text-[11px] font-mono text-slate-400">
+                  Environment Status {reading ? `· #${reading.id}` : ''}
+                </div>
+                <div className="relative mx-auto w-44 h-12 flex items-end justify-center">
+                  <svg viewBox="0 0 120 56" className="w-36 h-14 overflow-visible" aria-hidden="true">
+                    <path
+                      d="M 14 50 A 46 46 0 0 1 106 50"
+                      fill="none"
+                      stroke="rgba(255,255,255,0.1)"
+                      strokeWidth="4.5"
+                      strokeLinecap="round"
+                    />
+                    <motion.path
+                      d="M 14 50 A 46 46 0 0 1 106 50"
+                      fill="none"
+                      stroke={
+                        !reading
+                          ? '#64748b'
+                          : isDanger || isFault
+                          ? '#f43f5e'
+                          : isWarnOrStaleOrUnknown
+                          ? '#f59e0b'
+                          : '#10b981'
+                      }
+                      strokeWidth="4.5"
+                      strokeLinecap="round"
+                      initial={{ pathLength: 0 }}
+                      animate={{
+                        pathLength: !reading
+                          ? 0.2
+                          : isDanger || isFault
+                          ? 0.94
+                          : isWarnOrStaleOrUnknown
+                          ? 0.65
+                          : 0.35,
+                      }}
+                      transition={{ duration: 0.7, ease: 'easeOut' }}
+                    />
+                  </svg>
                 </div>
                 {isLoading ? (
                   <div className="h-8 w-36 mx-auto rounded-md bg-white/10 animate-pulse" />
@@ -381,7 +419,7 @@ export const EcosystemSection: React.FC<EcosystemSectionProps> = ({
 
           {/* 4-Step Pipeline Strip (Monochrome Architectural Discipline) */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-px bg-slate-200 rounded-xl overflow-hidden border border-slate-200">
-            <div className="p-4 space-y-1.5 bg-white">
+            <div className="p-4 space-y-1.5 bg-white hover:bg-slate-50/70 transition-colors">
               <div className="flex items-center justify-between">
                 <span className="text-[11px] font-mono font-bold text-emerald-700">01. Edge</span>
                 <SafeBreathShieldSymbol size={16} />
@@ -390,7 +428,7 @@ export const EcosystemSection: React.FC<EcosystemSectionProps> = ({
               <div className="text-[11px] text-slate-500">&lt;10 ms MCU target</div>
             </div>
 
-            <div className="p-4 space-y-1.5 bg-white">
+            <div className="p-4 space-y-1.5 bg-white hover:bg-slate-50/70 transition-colors">
               <div className="flex items-center justify-between">
                 <span className="text-[11px] font-mono font-bold text-slate-600">02. Gateway</span>
                 <Wifi className="w-4 h-4 text-slate-700" />
@@ -399,7 +437,7 @@ export const EcosystemSection: React.FC<EcosystemSectionProps> = ({
               <div className="text-[11px] text-slate-500">Wi-Fi + SD_MMC flash</div>
             </div>
 
-            <div className="p-4 space-y-1.5 bg-white">
+            <div className="p-4 space-y-1.5 bg-white hover:bg-slate-50/70 transition-colors">
               <div className="flex items-center justify-between">
                 <span className="text-[11px] font-mono font-bold text-slate-600">03. Cloud</span>
                 <Database className="w-4 h-4 text-slate-700" />
@@ -408,7 +446,7 @@ export const EcosystemSection: React.FC<EcosystemSectionProps> = ({
               <div className="text-[11px] text-slate-500">PostgreSQL audit ledger</div>
             </div>
 
-            <div className="p-4 space-y-1.5 bg-white">
+            <div className="p-4 space-y-1.5 bg-white hover:bg-slate-50/70 transition-colors">
               <div className="flex items-center justify-between">
                 <span className="text-[11px] font-mono font-bold text-slate-900">04. Client</span>
                 <ShieldCheck className="w-4 h-4 text-emerald-700" />

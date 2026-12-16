@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { motion } from 'motion/react';
 import { NavSection } from '../types';
 import { Play, Menu, X } from 'lucide-react';
 import { DownloadAppButton } from './DownloadAppButton';
@@ -63,7 +64,12 @@ export const Header: React.FC<HeaderProps> = ({ currentSection, onNavigate }) =>
               >
                 <span>{link.label}</span>
                 {isActive && (
-                  <span aria-hidden="true" className="absolute bottom-0 left-0 right-0 h-[2px] bg-emerald-500" />
+                  <motion.span
+                    layoutId="header-active-underline"
+                    transition={{ type: 'spring', stiffness: 460, damping: 36 }}
+                    aria-hidden="true"
+                    className="absolute bottom-0 left-0 right-0 h-[2px] bg-emerald-500"
+                  />
                 )}
               </button>
             );
