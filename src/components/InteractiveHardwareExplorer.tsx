@@ -70,7 +70,7 @@ export const InteractiveHardwareExplorer: React.FC = () => {
         {/* Left: Interactive PCB Interconnect Bus Diagram */}
         <div className="lg:col-span-7 bg-white rounded-xl border border-slate-200 p-6 sm:p-7 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 pb-3 border-b border-slate-200">
-            <span className="font-mono font-semibold text-slate-900 uppercase tracking-wider">
+            <span className="font-sans font-semibold text-slate-900">
               Hardware Bus Topology · Firmware f3.0rev4.0
             </span>
             <span className="font-mono text-[11px] text-slate-500">Click node to trace active signal path</span>
@@ -104,7 +104,7 @@ export const InteractiveHardwareExplorer: React.FC = () => {
                         </span>
                         {getComponentIcon(comp.category)}
                       </div>
-                      <div className="text-[10px] text-slate-500 font-mono truncate">
+                      <div className="text-[11px] text-slate-500 font-mono truncate">
                         {id === 'ze07-co'
                           ? 'UART2 (9600)'
                           : id === 'mq-135'
@@ -129,7 +129,7 @@ export const InteractiveHardwareExplorer: React.FC = () => {
                 strokeWidth={traceActive(['ze07-co']) ? '2' : '1.4'}
                 strokeDasharray="4 2"
               />
-              <text x="255" y="13" textAnchor="middle" fill="#64748b" fontSize="9" fontFamily="JetBrains Mono, monospace">
+              <text x="255" y="13" textAnchor="middle" fill="#64748b" fontSize="9" fontFamily="IBM Plex Mono, monospace">
                 ZE07 UART2 (GPIO 16 RX / 17 TX · 9600)
               </text>
 
@@ -203,7 +203,7 @@ export const InteractiveHardwareExplorer: React.FC = () => {
                 stroke="#cbd5e1"
                 strokeWidth="1.5"
               />
-              <text x="190" y="11" textAnchor="middle" fill="#64748b" fontSize="9" fontFamily="JetBrains Mono, monospace">
+              <text x="190" y="11" textAnchor="middle" fill="#64748b" fontSize="9" fontFamily="IBM Plex Mono, monospace">
                 SPI (18/19/14/21) · 5x TOUCH (25–33) · SIREN (13) · UART1 (22/23)
               </text>
               {[
@@ -257,7 +257,7 @@ export const InteractiveHardwareExplorer: React.FC = () => {
                         </span>
                         {getComponentIcon(comp.category)}
                       </div>
-                      <div className="text-[10px] text-slate-500 font-mono truncate">
+                      <div className="text-[11px] text-slate-500 font-mono truncate">
                         {comp.busType.split(' ')[0]}
                       </div>
                     </button>
@@ -271,10 +271,10 @@ export const InteractiveHardwareExplorer: React.FC = () => {
         {/* Right: Clean Component Inspector */}
         <div className="lg:col-span-5 bg-white rounded-xl border border-slate-200 p-6 space-y-5">
           <div className="flex items-center justify-between pb-3 border-b border-slate-200">
-            <span className="text-xs font-mono uppercase tracking-wider text-slate-500">
+            <span className="text-xs font-sans font-semibold text-slate-500">
               Component Specification
             </span>
-            <span className="text-[11px] font-mono text-slate-600 uppercase font-semibold">
+            <span className="text-[11px] font-mono text-slate-600 capitalize font-semibold">
               {selectedComponent.category}
             </span>
           </div>
@@ -293,29 +293,29 @@ export const InteractiveHardwareExplorer: React.FC = () => {
 
           <div className="divide-y divide-slate-100 border-t border-b border-slate-200 font-mono text-xs">
             <div className="py-3 flex flex-col gap-0.5">
-              <span className="text-[10px] text-slate-500 uppercase tracking-wider">Signal Output</span>
-              <span className="font-semibold text-slate-900 text-[11px]">
+              <span className="text-[11px] font-sans text-slate-500 font-medium">Signal Output</span>
+              <span className="font-semibold text-slate-900 text-xs">
                 {selectedComponent.dataProduced}
               </span>
             </div>
 
             <div className="py-3 flex flex-col gap-0.5">
-              <span className="text-[10px] text-slate-500 uppercase tracking-wider">Hardware Target</span>
-              <span className="font-semibold text-emerald-700 text-[11px]">
+              <span className="text-[11px] font-sans text-slate-500 font-medium">Hardware Target</span>
+              <span className="font-semibold text-emerald-700 text-xs">
                 {selectedComponent.dataDestination}
               </span>
             </div>
 
             <div className="py-3 flex flex-col gap-0.5">
-              <span className="text-[10px] text-slate-500 uppercase tracking-wider">Electrical Bus</span>
-              <span className="font-semibold text-slate-900 text-[11px]">
+              <span className="text-[11px] font-sans text-slate-500 font-medium">Electrical Bus</span>
+              <span className="font-semibold text-slate-900 text-xs">
                 {selectedComponent.busType}
               </span>
             </div>
           </div>
 
           <div className="text-xs">
-            <span className="text-[10px] font-mono uppercase tracking-wider text-slate-500 block mb-1.5">
+            <span className="text-[11px] font-sans font-medium text-slate-500 block mb-1.5">
               Operating Parameters
             </span>
             <p className="text-[11px] font-mono text-slate-700 bg-slate-50 p-3.5 rounded-xl border border-slate-200 leading-relaxed">

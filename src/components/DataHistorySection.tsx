@@ -357,12 +357,12 @@ export const DataHistorySection: React.FC = () => {
 
   const renderValidBadge = (flag: boolean | undefined) => {
     if (flag === true) {
-      return <span className="text-[10px] font-semibold text-emerald-700">Valid</span>;
+      return <span className="text-[11px] font-semibold text-emerald-700">Valid</span>;
     }
     if (flag === false) {
-      return <span className="text-[10px] font-semibold text-rose-700">Fault</span>;
+      return <span className="text-[11px] font-semibold text-rose-700">Fault</span>;
     }
-    return <span className="text-[10px] font-semibold text-amber-700">Unknown</span>;
+    return <span className="text-[11px] font-semibold text-amber-700">Unknown</span>;
   };
 
   const formatSubsystemText = (flag: boolean | undefined) => {
@@ -705,7 +705,7 @@ export const DataHistorySection: React.FC = () => {
 
               <div className="grid grid-cols-3 gap-3 text-center font-mono">
                 <div className="p-3 rounded-lg bg-white border border-slate-200">
-                  <span className="text-[10px] text-slate-500 block">CO</span>
+                  <span className="text-[11px] text-slate-500 block">CO</span>
                   <span className="text-base font-bold text-slate-950 mt-0.5 block tabular-nums">
                     {selectedRow.co_ppm} ppm
                   </span>
@@ -713,7 +713,7 @@ export const DataHistorySection: React.FC = () => {
                 </div>
 
                 <div className="p-3 rounded-lg bg-white border border-slate-200">
-                  <span className="text-[10px] text-slate-500 block">VOC ind.</span>
+                  <span className="text-[11px] text-slate-500 block">VOC ind.</span>
                   <span className="text-base font-bold text-slate-950 mt-0.5 block tabular-nums">
                     {selectedRow.voc_ppm}
                   </span>
@@ -721,7 +721,7 @@ export const DataHistorySection: React.FC = () => {
                 </div>
 
                 <div className="p-3 rounded-lg bg-white border border-slate-200">
-                  <span className="text-[10px] text-slate-500 block">LPG</span>
+                  <span className="text-[11px] text-slate-500 block">LPG</span>
                   <span className="text-base font-bold text-slate-950 mt-0.5 block tabular-nums">
                     {selectedRow.lpg_ppm} ppm
                   </span>
@@ -732,14 +732,14 @@ export const DataHistorySection: React.FC = () => {
               <div className="grid grid-cols-2 gap-3 text-xs font-mono">
                 <div className="p-3 rounded-lg bg-white border border-slate-200 flex items-center justify-between">
                   <div>
-                    <span className="text-[10px] text-slate-500 block">Ambient Temp</span>
+                    <span className="text-[11px] text-slate-500 block">Ambient Temp</span>
                     <span className="text-sm font-bold text-slate-950 block mt-0.5 tabular-nums">{selectedRow.temp} °C</span>
                   </div>
                   {renderValidBadge(selectedRow.dht_valid)}
                 </div>
                 <div className="p-3 rounded-lg bg-white border border-slate-200 flex items-center justify-between">
                   <div>
-                    <span className="text-[10px] text-slate-500 block">Humidity</span>
+                    <span className="text-[11px] text-slate-500 block">Humidity</span>
                     <span className="text-sm font-bold text-slate-950 block mt-0.5 tabular-nums">{selectedRow.hum} %</span>
                   </div>
                   {renderValidBadge(selectedRow.dht_valid)}

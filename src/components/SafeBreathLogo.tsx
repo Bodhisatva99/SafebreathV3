@@ -407,12 +407,12 @@ export const SafeBreathLogo: React.FC<SafeBreathLogoProps> = ({
           <span className={isLightBg ? 'text-[#0B132B]' : 'text-white'}>
             Safe
           </span>
-          {/* "Breath" with teal-to-cyan-to-blue gradient */}
+          {/* "Breath" in curated emerald-teal accent */}
           <span
             className={`bg-clip-text text-transparent ml-[0.5px] ${
               isLightBg
-                ? 'bg-gradient-to-r from-[#082F3B] via-[#058296] to-[#00AEEF]'
-                : 'bg-gradient-to-r from-[#34D399] via-[#06B6D4] to-[#38BDF8]'
+                ? 'bg-gradient-to-r from-emerald-800 via-emerald-700 to-teal-600'
+                : 'bg-gradient-to-r from-emerald-400 via-teal-300 to-emerald-300'
             }`}
           >
             Breath

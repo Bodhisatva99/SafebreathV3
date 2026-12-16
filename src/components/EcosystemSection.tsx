@@ -119,7 +119,7 @@ export const EcosystemSection: React.FC<EcosystemSectionProps> = ({
     <div className="space-y-12">
       {/* Header */}
       <div className="max-w-3xl space-y-3">
-        <div className="text-xs font-mono font-semibold uppercase tracking-wider text-emerald-700">
+        <div className="text-xs font-sans font-semibold text-emerald-700">
           Connected Ecosystem · Mobile &amp; Cloud
         </div>
         <h2 className="text-3xl sm:text-4xl lg:text-[42px] font-bold tracking-tight text-slate-950 text-balance leading-[1.08]">
@@ -204,7 +204,7 @@ export const EcosystemSection: React.FC<EcosystemSectionProps> = ({
               {/* Live Sensor Rows Inside Phone (100% Supabase-Driven) */}
               <div className="grid grid-cols-3 gap-2 text-center font-mono">
                 <div className="rounded-lg bg-white/[0.04] border border-white/10 py-2.5 px-1">
-                  <div className="text-[9px] text-slate-400">CO</div>
+                  <div className="text-[10px] text-slate-400">CO</div>
                   <div
                     className={`text-sm font-bold tabular-nums mt-0.5 ${
                       reading?.co_valid === false
@@ -220,10 +220,10 @@ export const EcosystemSection: React.FC<EcosystemSectionProps> = ({
                       coDisplay
                     )}
                   </div>
-                  <div className="text-[9px] text-slate-400">ppm</div>
+                  <div className="text-[10px] text-slate-400">ppm</div>
                 </div>
                 <div className="rounded-lg bg-white/[0.04] border border-white/10 py-2.5 px-1">
-                  <div className="text-[9px] text-slate-400">VOC Ind.</div>
+                  <div className="text-[10px] text-slate-400">VOC Ind.</div>
                   <div
                     className={`text-sm font-bold tabular-nums mt-0.5 ${
                       reading?.voc_valid === false
@@ -239,10 +239,10 @@ export const EcosystemSection: React.FC<EcosystemSectionProps> = ({
                       vocDisplay
                     )}
                   </div>
-                  <div className="text-[9px] text-emerald-400">idx</div>
+                  <div className="text-[10px] text-emerald-400">idx</div>
                 </div>
                 <div className="rounded-lg bg-white/[0.04] border border-white/10 py-2.5 px-1">
-                  <div className="text-[9px] text-slate-400">LPG</div>
+                  <div className="text-[10px] text-slate-400">LPG</div>
                   <div
                     className={`text-sm font-bold tabular-nums mt-0.5 ${
                       reading?.lpg_valid === false
@@ -258,7 +258,7 @@ export const EcosystemSection: React.FC<EcosystemSectionProps> = ({
                       lpgDisplay
                     )}
                   </div>
-                  <div className="text-[9px] text-slate-400">ppm</div>
+                  <div className="text-[10px] text-slate-400">ppm</div>
                 </div>
               </div>
 
@@ -272,7 +272,7 @@ export const EcosystemSection: React.FC<EcosystemSectionProps> = ({
                     : 'bg-slate-900/80 border-white/10'
                 }`}
               >
-                <div className="flex items-center justify-between text-[10px] font-mono">
+                <div className="flex items-center justify-between text-[11px] font-mono">
                   <span
                     className={`font-bold flex items-center gap-1 ${
                       isDanger || isFault
@@ -289,7 +289,7 @@ export const EcosystemSection: React.FC<EcosystemSectionProps> = ({
                     Fetch {fetchClock}
                   </span>
                 </div>
-                <p className="text-[10px] text-slate-300 leading-relaxed">
+                <p className="text-[11px] text-slate-300 leading-relaxed">
                   {isDanger
                     ? 'Client hazard banner rendered from live Supabase row. Server push notifications require backend FCM integration.'
                     : safety.status === 'STALE' || isFault || safety.status === 'UNKNOWN'
@@ -310,7 +310,7 @@ export const EcosystemSection: React.FC<EcosystemSectionProps> = ({
             <div className="flex items-center gap-4">
               <SafeBreath3DAppIcon size={56} className="shrink-0" />
               <div>
-                <div className="text-xs font-mono font-semibold text-emerald-700">
+                <div className="text-xs font-sans font-semibold text-emerald-700">
                   Official Android Client · {release.tagName}
                 </div>
                 <h3 className="text-2xl sm:text-3xl font-bold text-slate-950 tracking-tight">
@@ -383,7 +383,7 @@ export const EcosystemSection: React.FC<EcosystemSectionProps> = ({
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-px bg-slate-200 rounded-xl overflow-hidden border border-slate-200">
             <div className="p-4 space-y-1.5 bg-white">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] font-mono font-bold text-emerald-700">01. Edge</span>
+                <span className="text-[11px] font-mono font-bold text-emerald-700">01. Edge</span>
                 <SafeBreathShieldSymbol size={16} />
               </div>
               <div className="text-xs font-bold text-slate-950">Monitor</div>
@@ -392,7 +392,7 @@ export const EcosystemSection: React.FC<EcosystemSectionProps> = ({
 
             <div className="p-4 space-y-1.5 bg-white">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] font-mono font-bold text-slate-600">02. Gateway</span>
+                <span className="text-[11px] font-mono font-bold text-slate-600">02. Gateway</span>
                 <Wifi className="w-4 h-4 text-slate-700" />
               </div>
               <div className="text-xs font-bold text-slate-950">ESP32-CAM</div>
@@ -401,7 +401,7 @@ export const EcosystemSection: React.FC<EcosystemSectionProps> = ({
 
             <div className="p-4 space-y-1.5 bg-white">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] font-mono font-bold text-slate-600">03. Cloud</span>
+                <span className="text-[11px] font-mono font-bold text-slate-600">03. Cloud</span>
                 <Database className="w-4 h-4 text-slate-700" />
               </div>
               <div className="text-xs font-bold text-slate-950">Supabase</div>
@@ -410,7 +410,7 @@ export const EcosystemSection: React.FC<EcosystemSectionProps> = ({
 
             <div className="p-4 space-y-1.5 bg-white">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] font-mono font-bold text-slate-900">04. Client</span>
+                <span className="text-[11px] font-mono font-bold text-slate-900">04. Client</span>
                 <ShieldCheck className="w-4 h-4 text-emerald-700" />
               </div>
               <div className="text-xs font-bold text-slate-950">Android App</div>

@@ -250,7 +250,7 @@ export const CircuitDiagramViewer: React.FC = () => {
       >
         <div>
           <div
-            className={`text-xs font-mono font-semibold uppercase tracking-wider ${
+            className={`text-xs font-sans font-semibold ${
               isFullscreen ? 'text-emerald-400' : 'text-emerald-700'
             }`}
           >
@@ -354,7 +354,7 @@ export const CircuitDiagramViewer: React.FC = () => {
         }`}
       >
         <span
-          className={`text-[11px] font-mono uppercase px-2 font-semibold ${
+          className={`text-[11px] font-sans px-2 font-semibold ${
             isFullscreen ? 'text-slate-400' : 'text-slate-500'
           }`}
         >
@@ -430,12 +430,12 @@ export const CircuitDiagramViewer: React.FC = () => {
                 {/* CAD Engineering Frame Border & Zone Markers */}
                 <rect x="6" y="6" width="888" height="728" fill="none" stroke="#1e293b" strokeWidth="1" />
                 {['A', 'B', 'C', 'D', 'E'].map((col, idx) => (
-                  <text key={col} x={95 + idx * 178} y="15" textAnchor="middle" fill="#334155" fontSize="8" fontFamily="JetBrains Mono, monospace">
+                  <text key={col} x={95 + idx * 178} y="15" textAnchor="middle" fill="#475569" fontSize="8" fontFamily="IBM Plex Mono, monospace">
                     {col}
                   </text>
                 ))}
                 {['1', '2', '3', '4'].map((row, idx) => (
-                  <text key={row} x="13" y={95 + idx * 180} textAnchor="middle" fill="#334155" fontSize="8" fontFamily="JetBrains Mono, monospace">
+                  <text key={row} x="13" y={95 + idx * 180} textAnchor="middle" fill="#475569" fontSize="8" fontFamily="IBM Plex Mono, monospace">
                     {row}
                   </text>
                 ))}
@@ -609,7 +609,7 @@ export const CircuitDiagramViewer: React.FC = () => {
         <div className="lg:col-span-4 bg-white rounded-xl border border-slate-200 p-6 space-y-6">
           <div className="pb-3 border-b border-slate-100">
             <div className="flex items-center justify-between mb-1">
-              <span className="text-xs font-mono text-emerald-700 uppercase font-semibold">f3.0rev4.0 Component Pinout</span>
+              <span className="text-xs font-sans text-emerald-700 font-semibold">f3.0rev4.0 Component Pinout</span>
               <span className="text-xs font-mono text-slate-600 font-semibold">
                 {selectedComp.voltage}
               </span>

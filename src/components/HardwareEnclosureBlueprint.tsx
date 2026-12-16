@@ -134,7 +134,7 @@ export const HardwareEnclosureBlueprint: React.FC<HardwareEnclosureBlueprintProp
               strokeWidth="1.5"
               strokeDasharray="6 4"
             />
-            <text x="30" y="34" fill="#64748B" fontSize="9.5" fontFamily="IBM Plex Mono, monospace">
+            <text x="30" y="34" fill="#94A3B8" fontSize="9.5" fontFamily="IBM Plex Mono, monospace">
               PVC CARBON-FIBRE ENCLOSURE · COMMON GND BUS
             </text>
 

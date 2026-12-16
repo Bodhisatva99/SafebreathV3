@@ -150,7 +150,7 @@ export const WhyItMattersSection: React.FC<WhyItMattersSectionProps> = ({
         <>
           {/* Header */}
           <div className="max-w-3xl space-y-3">
-            <div className="text-xs font-mono font-semibold uppercase tracking-wider text-emerald-700">
+            <div className="text-xs font-sans font-semibold text-emerald-700">
               Scientific Rationale · WHO &amp; GBD Data
             </div>
 
@@ -256,7 +256,7 @@ export const WhyItMattersSection: React.FC<WhyItMattersSectionProps> = ({
               <div className="space-y-4">
                 <div className="flex items-center justify-between text-[11px] font-mono">
                   <span
-                    className={`font-bold uppercase tracking-wider ${
+                    className={`font-sans font-semibold ${
                       item.category === 'direct-hazard' ? 'text-emerald-700' : 'text-slate-600'
                     }`}
                   >
@@ -277,7 +277,7 @@ export const WhyItMattersSection: React.FC<WhyItMattersSectionProps> = ({
                 <p className="text-xs text-slate-600 leading-relaxed">{item.shortSummary}</p>
 
                 <div className="pt-3 border-t border-slate-100 text-xs text-slate-700 space-y-1">
-                  <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-400 block">
+                  <span className="text-[11px] font-sans font-semibold text-slate-500 block">
                     SafeBreath Sensing Role
                   </span>
                   <p className="text-xs leading-relaxed text-slate-600">{item.safeBreathConnection}</p>
@@ -286,14 +286,14 @@ export const WhyItMattersSection: React.FC<WhyItMattersSectionProps> = ({
                 {isExpanded && (
                   <div className="pt-3 border-t border-slate-100 space-y-3">
                     <div>
-                      <span className="text-[10px] font-mono uppercase tracking-wider text-slate-400 block mb-1">
+                      <span className="text-[11px] font-sans font-semibold text-slate-500 block mb-1">
                         Methodology &amp; Scope
                       </span>
                       <p className="text-xs text-slate-600 leading-relaxed">{item.methodologyDetails}</p>
                     </div>
 
                     <div>
-                      <span className="text-[10px] font-mono uppercase tracking-wider text-slate-400 block mb-1">
+                      <span className="text-[11px] font-sans font-semibold text-slate-500 block mb-1">
                         Source Citation
                       </span>
                       <a

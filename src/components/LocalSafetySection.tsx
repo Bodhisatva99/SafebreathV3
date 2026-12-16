@@ -6,7 +6,7 @@ export const LocalSafetySection: React.FC = () => {
     <div className="space-y-10">
       {/* Header */}
       <div className="max-w-3xl space-y-3">
-        <div className="text-xs font-mono font-semibold uppercase tracking-wider text-emerald-700">
+        <div className="text-xs font-sans font-semibold text-emerald-700">
           Autonomous Failsafe Architecture
         </div>
 
@@ -41,27 +41,27 @@ export const LocalSafetySection: React.FC = () => {
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center text-xs font-mono">
             <div className="p-3 rounded-lg bg-slate-50 border border-slate-200 space-y-1">
-              <div className="text-[10px] text-slate-400">01</div>
+              <div className="text-[11px] text-slate-500">01</div>
               <div className="font-bold text-slate-950">Sensing</div>
-              <div className="text-[10px] text-emerald-700">Multi-Gas</div>
+              <div className="text-[11px] text-emerald-700">Multi-Gas</div>
             </div>
 
             <div className="p-3 rounded-lg bg-slate-50 border border-slate-200 space-y-1">
-              <div className="text-[10px] text-slate-400">02</div>
+              <div className="text-[11px] text-slate-500">02</div>
               <div className="font-bold text-slate-950">Averaging</div>
-              <div className="text-[10px] text-emerald-700">16x ADC Avg</div>
+              <div className="text-[11px] text-emerald-700">16x ADC Avg</div>
             </div>
 
             <div className="p-3 rounded-lg bg-slate-50 border border-slate-200 space-y-1">
-              <div className="text-[10px] text-slate-400">03</div>
+              <div className="text-[11px] text-slate-500">03</div>
               <div className="font-bold text-slate-950">Hysteresis</div>
-              <div className="text-[10px] text-emerald-700">ESP32 Core</div>
+              <div className="text-[11px] text-emerald-700">ESP32 Core</div>
             </div>
 
             <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-200 space-y-1">
-              <div className="text-[10px] text-emerald-700 font-bold">04</div>
+              <div className="text-[11px] text-emerald-700 font-bold">04</div>
               <div className="font-bold text-emerald-950">85 dB @10cm</div>
-              <div className="text-[10px] text-emerald-700">Datasheet · GPIO 13</div>
+              <div className="text-[11px] text-emerald-700">GPIO 13 Siren</div>
             </div>
           </div>
 
@@ -93,27 +93,27 @@ export const LocalSafetySection: React.FC = () => {
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center text-xs font-mono">
             <div className="p-3 rounded-lg bg-slate-50 border border-slate-200 space-y-1">
-              <div className="text-[10px] text-slate-400">01</div>
+              <div className="text-[11px] text-slate-500">01</div>
               <div className="font-bold text-slate-950">Frame</div>
-              <div className="text-[10px] text-slate-600">UART Sync</div>
+              <div className="text-[11px] text-slate-600">UART Sync</div>
             </div>
 
             <div className="p-3 rounded-lg bg-slate-50 border border-slate-200 space-y-1">
-              <div className="text-[10px] text-slate-400">02</div>
+              <div className="text-[11px] text-slate-500">02</div>
               <div className="font-bold text-slate-950">MicroSD</div>
-              <div className="text-[10px] text-slate-600">1-Bit SD_MMC</div>
+              <div className="text-[11px] text-slate-600">1-Bit SD_MMC</div>
             </div>
 
             <div className="p-3 rounded-lg bg-slate-50 border border-slate-200 space-y-1">
-              <div className="text-[10px] text-slate-400">03</div>
+              <div className="text-[11px] text-slate-500">03</div>
               <div className="font-bold text-slate-950">Supabase</div>
-              <div className="text-[10px] text-slate-600">PostgreSQL</div>
+              <div className="text-[11px] text-slate-600">PostgreSQL</div>
             </div>
 
             <div className="p-3 rounded-lg bg-slate-950 border border-slate-900 space-y-1">
-              <div className="text-[10px] text-slate-400 font-bold">04</div>
+              <div className="text-[11px] text-slate-400 font-bold">04</div>
               <div className="font-bold text-white">Mobile Client</div>
-              <div className="text-[10px] text-emerald-400">FCM Req. Backend</div>
+              <div className="text-[11px] text-emerald-400">FCM Req. Backend</div>
             </div>
           </div>
 

@@ -151,7 +151,7 @@ export const InteractiveSystemArchitecture: React.FC = () => {
                   <span className="text-[11px] font-semibold text-slate-900 whitespace-nowrap">
                     {layer.name.split(' ')[0]}
                   </span>
-                  <span className="text-[10px] font-mono text-slate-500">Stage {layer.number}</span>
+                  <span className="text-[11px] font-mono text-slate-500">Stage {layer.number}</span>
                 </button>
 
                 {idx < layers.length - 1 && (
@@ -166,12 +166,12 @@ export const InteractiveSystemArchitecture: React.FC = () => {
       {/* Stage Details */}
       <div className="bg-white rounded-xl border border-slate-200 p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         <div className="lg:col-span-7 space-y-4">
-          <div className="flex flex-wrap items-center gap-3 text-xs font-mono">
-            <span className="font-bold text-emerald-700 uppercase tracking-wider">
+          <div className="flex flex-wrap items-center gap-2.5 text-xs">
+            <span className="font-sans font-semibold text-emerald-700">
               Stage {current.number} of 07
             </span>
             <span className="text-slate-300">·</span>
-            <span className="text-slate-500 uppercase tracking-wider">{current.subtitle}</span>
+            <span className="font-mono text-slate-500">{current.subtitle}</span>
           </div>
 
           <h3 className="text-2xl font-bold text-slate-950 tracking-tight">{current.name}</h3>
@@ -179,7 +179,7 @@ export const InteractiveSystemArchitecture: React.FC = () => {
           <p className="text-slate-600 text-sm leading-relaxed">{current.desc}</p>
 
           <div className="space-y-2 pt-2">
-            <span className="text-xs font-semibold text-slate-900 uppercase tracking-wider block">
+            <span className="text-xs font-sans font-semibold text-slate-700 block">
               Stage Specifications
             </span>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">

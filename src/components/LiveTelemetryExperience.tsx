@@ -189,7 +189,7 @@ export const LiveTelemetryExperience: React.FC<LiveTelemetryExperienceProps> = (
 
     return (
       <div className="space-y-1.5">
-        <div className="flex items-center justify-between text-[10px] font-mono text-slate-500 tabular-nums h-4">
+        <div className="flex items-center justify-between text-[11px] font-mono text-slate-500 tabular-nums h-4">
           {hoverIdx !== null && activePoint ? (
             <span className="text-slate-900 font-semibold truncate">
               {activeClock ? `${activeClock} · ` : ''}#{activePoint.row?.seq_id ?? '—'} ·{' '}
@@ -238,10 +238,10 @@ export const LiveTelemetryExperience: React.FC<LiveTelemetryExperienceProps> = (
           <line x1="0" y1={padTop + plotH * 0.5} x2={width} y2={padTop + plotH * 0.5} stroke="#f1f5f9" strokeWidth="1" />
 
           {/* Subtle Y-axis min/max bounds */}
-          <text x="2" y={padTop + 6} fill="#94a3b8" fontSize="7.5" fontFamily="JetBrains Mono, monospace">
+          <text x="2" y={padTop + 6} fill="#94a3b8" fontSize="7.5" fontFamily="IBM Plex Mono, monospace">
             {Math.round(effectiveMax)}
           </text>
-          <text x="2" y={height - padBottom - 2} fill="#94a3b8" fontSize="7.5" fontFamily="JetBrains Mono, monospace">
+          <text x="2" y={height - padBottom - 2} fill="#94a3b8" fontSize="7.5" fontFamily="IBM Plex Mono, monospace">
             0
           </text>
 
@@ -262,7 +262,7 @@ export const LiveTelemetryExperience: React.FC<LiveTelemetryExperienceProps> = (
             textAnchor="end"
             fill="#b45309"
             fontSize="8"
-            fontFamily="JetBrains Mono, monospace"
+            fontFamily="IBM Plex Mono, monospace"
           >
             WARN {warnLine}
           </text>
@@ -285,7 +285,7 @@ export const LiveTelemetryExperience: React.FC<LiveTelemetryExperienceProps> = (
                 y={Math.max(9, dangerY - 3)}
                 fill="#be123c"
                 fontSize="8"
-                fontFamily="JetBrains Mono, monospace"
+                fontFamily="IBM Plex Mono, monospace"
               >
                 DANGER {dangerLine}
               </text>
@@ -621,7 +621,7 @@ export const LiveTelemetryExperience: React.FC<LiveTelemetryExperienceProps> = (
           </div>
 
           <div className="sm:w-44 space-y-1.5">
-            <div className="flex justify-between text-[10px] font-mono text-slate-400">
+            <div className="flex justify-between text-[11px] font-mono text-slate-400">
               <span>0°C</span>
               <span>40°C</span>
               <span>60°C</span>
@@ -677,7 +677,7 @@ export const LiveTelemetryExperience: React.FC<LiveTelemetryExperienceProps> = (
           </div>
 
           <div className="sm:w-44 space-y-1.5">
-            <div className="flex justify-between text-[10px] font-mono text-slate-400">
+            <div className="flex justify-between text-[11px] font-mono text-slate-400">
               <span>0%</span>
               <span>50%</span>
               <span>100%</span>

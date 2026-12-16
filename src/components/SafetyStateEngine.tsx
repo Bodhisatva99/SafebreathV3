@@ -147,7 +147,7 @@ export const SafetyStateEngine: React.FC = () => {
     <div className="bg-white rounded-xl border border-slate-200 p-6 sm:p-8 space-y-7">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-200">
         <div>
-          <span className="text-xs font-mono text-emerald-700 font-semibold block">
+          <span className="text-xs font-sans text-emerald-700 font-semibold block">
             Stateful Schmitt-Trigger Hysteresis Simulator
           </span>
           <h3 className="text-xl sm:text-2xl font-bold text-slate-950 tracking-tight mt-0.5">
@@ -183,7 +183,7 @@ export const SafetyStateEngine: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         <div className="lg:col-span-7 space-y-5">
           <div className="space-y-1">
-            <span className="text-xs font-mono text-slate-500 uppercase tracking-wider">{current.sensor}</span>
+            <span className="text-xs font-mono text-slate-500">{current.sensor}</span>
             <div className="text-lg font-bold text-slate-950">{current.name}</div>
             <p className="text-xs text-slate-500 font-mono">{current.guidance}</p>
           </div>
@@ -248,7 +248,7 @@ export const SafetyStateEngine: React.FC = () => {
                     fill={rail.color}
                     fontSize="8.5"
                     fontWeight="700"
-                    fontFamily="JetBrains Mono, monospace"
+                    fontFamily="IBM Plex Mono, monospace"
                   >
                     {rail.label}
                   </text>
@@ -273,16 +273,16 @@ export const SafetyStateEngine: React.FC = () => {
               />
 
               {/* X-Axis Labels */}
-              <text x={xPos(0)} y={h - 6} textAnchor="middle" fill="#64748b" fontSize="8" fontFamily="JetBrains Mono, monospace">
+              <text x={xPos(0)} y={h - 6} textAnchor="middle" fill="#64748b" fontSize="8" fontFamily="IBM Plex Mono, monospace">
                 0
               </text>
-              <text x={xWarnEnter} y={h - 6} textAnchor="middle" fill="#b45309" fontSize="8" fontFamily="JetBrains Mono, monospace">
+              <text x={xWarnEnter} y={h - 6} textAnchor="middle" fill="#b45309" fontSize="8" fontFamily="IBM Plex Mono, monospace">
                 {current.warnEnter}
               </text>
-              <text x={xDangerEnter} y={h - 6} textAnchor="middle" fill="#be123c" fontSize="8" fontFamily="JetBrains Mono, monospace">
+              <text x={xDangerEnter} y={h - 6} textAnchor="middle" fill="#be123c" fontSize="8" fontFamily="IBM Plex Mono, monospace">
                 {current.dangerEnter}
               </text>
-              <text x={xPos(current.maxScale)} y={h - 6} textAnchor="end" fill="#64748b" fontSize="8" fontFamily="JetBrains Mono, monospace">
+              <text x={xPos(current.maxScale)} y={h - 6} textAnchor="end" fill="#64748b" fontSize="8" fontFamily="IBM Plex Mono, monospace">
                 {current.maxScale} {current.unit}
               </text>
 
@@ -385,7 +385,7 @@ export const SafetyStateEngine: React.FC = () => {
         <div className="lg:col-span-5 space-y-4">
           <div className="bg-slate-50 border border-slate-200 rounded-xl p-6 space-y-5">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-mono text-slate-500 uppercase tracking-wider">Latched State</span>
+              <span className="text-xs font-sans font-medium text-slate-500">Latched State</span>
               <span className={`text-xs font-mono font-bold ${status.text}`}>
                 {status.state === 'SAFE' ? '● ' : status.state === 'WARNING' ? '▲ ' : '✖ '}
                 {status.state}

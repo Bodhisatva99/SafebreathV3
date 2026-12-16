@@ -155,7 +155,7 @@ export const ProductPage: React.FC<ProductPageProps> = ({ onNavigate }) => {
               transition={{ duration: 0.35, ease: 'easeOut' }}
               className="lg:col-span-6 space-y-6"
             >
-              <div className="flex items-center gap-2.5 text-xs font-mono font-medium text-emerald-400">
+              <div className="flex items-center gap-2.5 text-xs font-sans font-semibold text-emerald-400">
                 <SafeBreathShieldSymbol size={18} />
                 <span>SafeBreath V3 · Firmware f3.0rev4.0</span>
               </div>
@@ -275,14 +275,14 @@ export const ProductPage: React.FC<ProductPageProps> = ({ onNavigate }) => {
                 {/* Live 3 Primary Gas Readouts (1px Hairline Divided Cells) */}
                 <div className="grid grid-cols-3 gap-px bg-slate-800 rounded-lg border border-slate-800 overflow-hidden">
                   <div className="bg-[#0B0F14] p-3.5 sm:p-4">
-                    <div className="flex items-center justify-between text-[10px] font-mono text-slate-400">
+                    <div className="flex items-center justify-between text-[11px] font-mono text-slate-400">
                       <span>CO</span>
                       <span>ZE07</span>
                     </div>
                     <div className="text-xl sm:text-2xl font-bold font-mono tabular-nums mt-1.5">
                       {renderHeroValue(liveReading?.co_ppm, liveReading?.co_valid)}
                     </div>
-                    <div className="text-[10px] font-mono text-slate-500">ppm · warn 35</div>
+                    <div className="text-[11px] font-mono text-slate-400">ppm · warn 35</div>
                     {renderThresholdBar(
                       liveReading?.co_ppm,
                       120,
@@ -293,14 +293,14 @@ export const ProductPage: React.FC<ProductPageProps> = ({ onNavigate }) => {
                   </div>
 
                   <div className="bg-[#0B0F14] p-3.5 sm:p-4">
-                    <div className="flex items-center justify-between text-[10px] font-mono text-slate-400">
+                    <div className="flex items-center justify-between text-[11px] font-mono text-slate-400">
                       <span>VOC Ind.</span>
                       <span>MQ-135</span>
                     </div>
                     <div className="text-xl sm:text-2xl font-bold font-mono tabular-nums mt-1.5">
                       {renderHeroValue(liveReading?.voc_ppm, liveReading?.voc_valid)}
                     </div>
-                    <div className="text-[10px] font-mono text-slate-500">idx · warn 200</div>
+                    <div className="text-[11px] font-mono text-slate-400">idx · warn 200</div>
                     {renderThresholdBar(
                       liveReading?.voc_ppm,
                       SHARED_THRESHOLDS.voc.maxScale,
@@ -311,14 +311,14 @@ export const ProductPage: React.FC<ProductPageProps> = ({ onNavigate }) => {
                   </div>
 
                   <div className="bg-[#0B0F14] p-3.5 sm:p-4">
-                    <div className="flex items-center justify-between text-[10px] font-mono text-slate-400">
+                    <div className="flex items-center justify-between text-[11px] font-mono text-slate-400">
                       <span>LPG</span>
                       <span>MQ-6</span>
                     </div>
                     <div className="text-xl sm:text-2xl font-bold font-mono tabular-nums mt-1.5">
                       {renderHeroValue(liveReading?.lpg_ppm, liveReading?.lpg_valid)}
                     </div>
-                    <div className="text-[10px] font-mono text-slate-500">ppm · warn 500</div>
+                    <div className="text-[11px] font-mono text-slate-400">ppm · warn 500</div>
                     {renderThresholdBar(
                       liveReading?.lpg_ppm,
                       SHARED_THRESHOLDS.lpg.maxScale,
@@ -396,21 +396,21 @@ export const ProductPage: React.FC<ProductPageProps> = ({ onNavigate }) => {
                       <Cpu className="w-3 h-3 text-emerald-400 shrink-0" />
                       <span>nano_node</span>
                     </div>
-                    <div className="text-slate-400 text-[10px] mt-0.5 truncate">A0 · A1 · D2 · A2–A5 RNG</div>
+                    <div className="text-slate-400 text-[11px] mt-0.5 truncate">A0 · A1 · D2 · A2–A5 RNG</div>
                   </div>
                   <div className="bg-[#0B0F14] px-3 py-2.5">
                     <div className="font-semibold text-white flex items-center gap-1.5">
                       <Volume2 className="w-3 h-3 text-slate-300 shrink-0" />
                       <span>dev_master</span>
                     </div>
-                    <div className="text-slate-400 text-[10px] mt-0.5 truncate">ST7789 · 5× Touch · GPIO 13</div>
+                    <div className="text-slate-400 text-[11px] mt-0.5 truncate">ST7789 · 5× Touch · GPIO 13</div>
                   </div>
                   <div className="bg-[#0B0F14] px-3 py-2.5">
                     <div className="font-semibold text-white flex items-center gap-1.5">
                       <HardDrive className="w-3 h-3 text-slate-300 shrink-0" />
                       <span>cam_gateway</span>
                     </div>
-                    <div className="text-slate-400 text-[10px] mt-0.5 truncate">UART1 · 1-Bit SD · GPIO4 Off</div>
+                    <div className="text-slate-400 text-[11px] mt-0.5 truncate">UART1 · 1-Bit SD · GPIO4 Off</div>
                   </div>
                 </div>
               </div>
@@ -453,11 +453,11 @@ export const ProductPage: React.FC<ProductPageProps> = ({ onNavigate }) => {
       </section>
 
       {/* BAND 2: Architectural Index, Field Environment Context & 5-Stage Signal Chain */}
-      <section className="bg-white py-20 sm:py-24 border-b border-slate-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
+      <section className="bg-white py-16 sm:py-20 border-b border-slate-200">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-14">
           {/* Editorial Intro Header */}
           <div className="max-w-3xl space-y-4">
-            <div className="text-xs font-mono font-semibold text-emerald-700">
+            <div className="text-xs font-sans font-semibold text-emerald-700">
               Precision Atmospheric Protection
             </div>
             <h2 className="text-3xl sm:text-4xl lg:text-[42px] font-bold tracking-tight text-slate-950 leading-[1.08] text-balance">
@@ -587,11 +587,11 @@ export const ProductPage: React.FC<ProductPageProps> = ({ onNavigate }) => {
       </section>
 
       {/* BAND 3: Live Atmospheric Telemetry & Audit Ledger */}
-      <section id="data" className="scroll-mt-16 bg-slate-50 py-20 sm:py-24 border-b border-slate-200">
+      <section id="data" className="scroll-mt-16 bg-slate-50 py-16 sm:py-20 border-b border-slate-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-5">
             <div className="max-w-2xl space-y-2.5">
-              <div className="text-xs font-mono font-semibold text-emerald-700">
+              <div className="text-xs font-sans font-semibold text-emerald-700">
                 Live Atmospheric Telemetry
               </div>
               <h2 className="text-3xl sm:text-4xl lg:text-[42px] font-bold tracking-tight text-slate-950 leading-[1.08] text-balance">
@@ -633,20 +633,20 @@ export const ProductPage: React.FC<ProductPageProps> = ({ onNavigate }) => {
       </section>
 
       {/* BAND 4: Verified Public Health Evidence */}
-      <section className="bg-white py-20 sm:py-24 border-b border-slate-200">
+      <section className="bg-white py-16 sm:py-20 border-b border-slate-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <WhyItMattersSection />
         </div>
       </section>
 
       {/* BAND 5: Autonomous Dual-Loop Safety & Threshold Hysteresis Explorer */}
-      <section id="safety" className="scroll-mt-16 bg-slate-50 py-20 sm:py-24 border-b border-slate-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
+      <section id="safety" className="scroll-mt-16 bg-slate-50 py-16 sm:py-20 border-b border-slate-200">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-14">
           <LocalSafetySection />
 
           <div className="space-y-8 pt-10 border-t border-slate-200">
             <div className="max-w-2xl space-y-2.5">
-              <div className="text-xs font-mono font-semibold text-emerald-700">
+              <div className="text-xs font-sans font-semibold text-emerald-700">
                 Onboard Safety Intelligence
               </div>
               <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-slate-950 text-balance">
@@ -663,12 +663,12 @@ export const ProductPage: React.FC<ProductPageProps> = ({ onNavigate }) => {
       </section>
 
       {/* BAND 6: Hardware Architecture, Schematics, GPIO Pinout, Bench Validation & Engineering Document Center */}
-      <section id="technology" className="scroll-mt-16 bg-white py-20 sm:py-24 border-b border-slate-200">
+      <section id="technology" className="scroll-mt-16 bg-white py-16 sm:py-20 border-b border-slate-200">
         <div id="system" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
           <div className="space-y-8">
             <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
               <div className="max-w-2xl space-y-2.5">
-                <div className="text-xs font-mono font-semibold text-emerald-700">
+                <div className="text-xs font-sans font-semibold text-emerald-700">
                   Hardware Architecture · Firmware f3.0rev4.0
                 </div>
                 <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-slate-950 text-balance">
@@ -722,7 +722,7 @@ export const ProductPage: React.FC<ProductPageProps> = ({ onNavigate }) => {
           {/* Quiet Engineering Documentation Row */}
           <div className="bg-slate-50 rounded-xl border border-slate-200 p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
             <div className="space-y-1.5 max-w-2xl">
-              <div className="text-xs font-mono font-semibold text-emerald-700">
+              <div className="text-xs font-sans font-semibold text-emerald-700">
                 Engineering Documentation · Firmware f3.0rev4.0
               </div>
               <h3 className="text-lg sm:text-xl font-bold text-slate-950">
@@ -780,18 +780,18 @@ export const ProductPage: React.FC<ProductPageProps> = ({ onNavigate }) => {
       </section>
 
       {/* BAND 7: Connected Ecosystem & Live Supabase-Fed Android Showcase */}
-      <section id="app" className="scroll-mt-16 bg-slate-50 py-20 sm:py-24 border-b border-slate-200">
+      <section id="app" className="scroll-mt-16 bg-slate-50 py-16 sm:py-20 border-b border-slate-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <EcosystemSection telemetry={telemetry} />
         </div>
       </section>
 
       {/* BAND 8: Interactive Safety Logic Simulator */}
-      <section id="simulator" className="scroll-mt-16 bg-white py-20 sm:py-24">
+      <section id="simulator" className="scroll-mt-16 bg-white py-16 sm:py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div className="max-w-2xl space-y-2.5">
-              <div className="text-xs font-mono font-semibold text-emerald-700">
+              <div className="text-xs font-sans font-semibold text-emerald-700">
                 Interactive Safety Logic Simulator · Client-Side Model
               </div>
               <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-slate-950 text-balance">
